@@ -25,7 +25,7 @@ const noopRow = () => null;
 const modules = [
     {Component: QueriesHistory, title: 'No queries', hidesSearch: true},
     {Component: SavedQueries, title: 'No saved queries', hidesSearch: true},
-    {Component: TutorialsHistory, title: 'No tutorials', hidesSearch: false},
+    {Component: TutorialsHistory, title: 'No tutorials', hidesSearch: true},
 ];
 
 describe('shared list panels', () => {

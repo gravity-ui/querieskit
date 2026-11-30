@@ -39,6 +39,7 @@ export const TutorialsHistory = <T extends TutorialHistoryRow>({
             title={title || i18n('title_tutorials')}
             logo={logo}
             search={search}
+            hideSearchWhenEmpty
             isFilterActive={hasEngines && selectedEngine !== null}
             headerActions={
                 hasEngines && engineFilter && <TutorialsEngineFilter {...engineFilter} />

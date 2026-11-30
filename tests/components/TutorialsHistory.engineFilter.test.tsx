@@ -70,13 +70,17 @@ describe('TutorialsHistory engine filter', () => {
         vi.unstubAllGlobals();
     });
 
-    it.each([null, undefined])('shows All and an unfiltered empty state for %s', async (value) => {
-        await render({engines, value, onUpdate});
-        expect(button()?.textContent).toContain('All');
-        expect(container.textContent).toContain('No tutorials');
-        expect(container.textContent).not.toContain('Nothing found');
-        expect(onUpdate).not.toHaveBeenCalled();
-    });
+    it.each([null, undefined])(
+        'hides search and engine filter for an unfiltered empty state (%s)',
+        async (value) => {
+            await render({engines, value, onUpdate});
+            expect(button()).toBeNull();
+            expect(container.querySelector('input')).toBeNull();
+            expect(container.textContent).toContain('No tutorials');
+            expect(container.textContent).not.toContain('Nothing found');
+            expect(onUpdate).not.toHaveBeenCalled();
+        },
+    );
 
     it.each([
         undefined,
@@ -91,7 +95,7 @@ describe('TutorialsHistory engine filter', () => {
     });
 
     it('preserves engine order, emits selection immediately, and follows controlled updates', async () => {
-        await render({engines, onUpdate});
+        await render({engines, onUpdate}, 'missing');
         await act(async () => button()?.click());
         expect(
             [...document.querySelectorAll('[role="option"]')].map((node) => node.textContent),
@@ -107,7 +111,8 @@ describe('TutorialsHistory engine filter', () => {
         await select('All');
         expect(onUpdate).toHaveBeenLastCalledWith(null);
         await render({engines, value: null, onUpdate});
-        expect(button()?.textContent).toContain('All');
+        expect(button()).toBeNull();
+        expect(container.querySelector('input')).toBeNull();
         expect(container.textContent).toContain('No tutorials');
     });
 
@@ -115,7 +120,7 @@ describe('TutorialsHistory engine filter', () => {
         'does not confuse the engine ID %j with All',
         async (id) => {
             const options = [{id, title: 'Custom engine'}];
-            await render({engines: options, onUpdate});
+            await render({engines: options, onUpdate}, 'missing');
             await select('Custom engine');
             expect(onUpdate).toHaveBeenLastCalledWith(id);
             await render({engines: options, value: id, onUpdate});
