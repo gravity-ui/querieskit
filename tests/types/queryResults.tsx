@@ -7,7 +7,7 @@ import {
 import {NavigationPreview} from '../../src/modules/NavigationPreview';
 import {QueryExecutionPanel} from '../../src/widgets/QueryExecutionPanel';
 import {QueryResultsTable} from '../../src/components/QueryResultsTable';
-import type {QueryResultCellSettings as RootCellSettings} from '../../src';
+import type {QueryResultSortOrder, QueryResultCellSettings as RootCellSettings} from '../../src';
 import type {QueryResultCellSettings as TableCellSettings} from '../../src/components/QueryResultsTable';
 import type {
     QueryResultCellSettings,
@@ -36,7 +36,20 @@ const settings: QueryResultCellSettings<Row> = {
     },
 };
 const props: QueryResultsProps<Row> = {
-    columns: [{name: 'value', type: ['DataType', 'Utf8']}],
+    columns: [{name: 'value', type: ['DataType', 'Utf8'], sortable: true}],
+    sortOrder: [{columnId: 'value', order: 1}],
+    onSort: (order) => {
+        checkType<QueryResultSortOrder[]>(order);
+        // @ts-expect-error Sort directions are numeric literals, not arbitrary numbers.
+        order.push({columnId: 'value', order: 2});
+    },
+    startIndex: 1,
+    visibleRowIndex: (row, index) => {
+        checkType<string>(row.id);
+        checkType<number>(index);
+        return index === 0 ? row.id : index + 1;
+    },
+    transposed: true,
     rows: [],
     pagination,
     columnVisibility,

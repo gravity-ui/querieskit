@@ -9,5 +9,7 @@
   "alert_incomplete-tag": "Неполное значение типа '{{tag}}'",
   "alert_incomplete-value": "Значение получено не полностью",
   "context_value-too-large": "Значение слишком большое для отображения в ячейке",
-  "alert_preview-error": "Не удалось открыть предпросмотр. Попробуйте ещё раз."
+  "alert_preview-error": "Не удалось открыть предпросмотр. Попробуйте ещё раз.",
+  "title_no-selected-columns": "Нет выбранных колонок",
+  "field_name": "Поле"
 }

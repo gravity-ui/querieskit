@@ -11,6 +11,8 @@
 
 ### Features
 
+- Add controlled external sorting (`sortOrder`, `onSort`, opt-in `column.sortable`), row labels (`startIndex`, `visibleRowIndex`) and `transposed` to `QueryResults` and `QueryResultsTable`. Transposition preserves original cell contexts, formatting, copy and preview; column selection continues to address source fields. Empty results and results with no selected fields have distinct states. See the [integration contract](src/modules/QueryResults/README.md#controlled-sorting-numbering-and-transposition).
+
 - Add optional `getCellValue` to shared result-cell settings. Results and navigation preview (including search) can use original application rows while retaining standard formatting, copying and preview. For example, replace `rows={sourceRows.map((row) => ({value: row.value.value}))}` with `rows={sourceRows} getCellValue={({row, column}) => row[column.name]?.value}`; use `getCellType` for wrapped type metadata. No migration is required for existing consumers.
 
 - Add editor `hiddenActions` / `hiddenPanels`, execution-panel `headerActions` / `statusContent`, and per-query `renderWorkspace` composition. The QueryPage `ExternalState` example demonstrates controlled integration with an adjacent file editor while retaining the query workspace.

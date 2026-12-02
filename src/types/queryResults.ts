@@ -49,7 +49,16 @@ export type QueryResultColumn<TRow extends Record<string, unknown>> = {
     header?: ReactNode;
     width?: number | string;
     align?: AlignType;
+    /** Enables external sorting for this field. Defaults to false. */
+    sortable?: boolean;
     render?: (context: QueryResultCellRenderContext<TRow>) => ReactNode;
+};
+
+/** One external sorting rule. Array order determines multi-column priority. */
+export type QueryResultSortOrder = {
+    columnId: string;
+    /** 1 is ascending; -1 is descending. */
+    order: 1 | -1;
 };
 
 export type QueryResultCellRenderContext<TRow extends Record<string, unknown>> = {
@@ -101,6 +110,16 @@ export type QueryResultCellSettings<TRow extends Record<string, unknown>> = {
 export type QueryResultsTableSettings<TRow extends Record<string, unknown>> =
     QueryResultCellSettings<TRow> & {
         rowKey?: (row: TRow, index: number) => string | number;
+        /** Controlled external sorting. Empty or omitted means no sorting. Rows are never reordered. */
+        sortOrder?: QueryResultSortOrder[];
+        /** Requests a new sort order; headers change only when sortOrder is updated. */
+        onSort?: (sortOrder: QueryResultSortOrder[]) => void;
+        /** First displayed row number. Defaults to zero. */
+        startIndex?: number;
+        /** Final row label, overriding startIndex + index. Does not affect row identity. */
+        visibleRowIndex?: (row: TRow, index: number) => number | string;
+        /** Swaps presentation axes, preserving source cell contexts and input row order. */
+        transposed?: boolean;
         displayIndices?: boolean;
         stripedRows?: boolean;
         /** Set to false when the surrounding layout does not need a sticky header. */

@@ -20,6 +20,11 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     loading,
     errorContent,
     rowKey,
+    sortOrder,
+    onSort,
+    startIndex,
+    visibleRowIndex,
+    transposed,
     displayIndices,
     stripedRows,
     stickyHead,
@@ -103,6 +108,11 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                 rows={rows}
                 loading={loading}
                 rowKey={rowKey}
+                sortOrder={sortOrder}
+                onSort={onSort}
+                startIndex={startIndex}
+                visibleRowIndex={visibleRowIndex}
+                transposed={transposed}
                 displayIndices={displayIndices}
                 stripedRows={stripedRows}
                 stickyHead={stickyHead}

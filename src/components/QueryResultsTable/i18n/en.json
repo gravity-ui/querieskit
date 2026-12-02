@@ -9,5 +9,7 @@
   "alert_incomplete-tag": "Incomplete '{{tag}}' type",
   "alert_incomplete-value": "Value is incomplete",
   "context_value-too-large": "Value is too large to display inline",
-  "alert_preview-error": "Unable to preview value. Try again."
+  "alert_preview-error": "Unable to preview value. Try again.",
+  "title_no-selected-columns": "No columns selected",
+  "field_name": "Field"
 }

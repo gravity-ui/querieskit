@@ -25,6 +25,12 @@
         display: inline-block;
     }
 
+    & &__index {
+        color: var(--g-color-text-secondary);
+        white-space: nowrap;
+        width: 1%;
+    }
+
     &__error {
         display: block;
     }
