@@ -152,7 +152,6 @@ export function ExternalStateExample() {
             </Flex>
             <div className="qp-external-state-example__page">
                 <QueryPage
-                    defaultSidebarCollapsed
                     sidebarProps={{tabs: []}}
                     tabsProps={{
                         activeTab: 'query',

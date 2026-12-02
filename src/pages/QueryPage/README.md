@@ -37,7 +37,7 @@ when minimum sizes do not fit; it does not automatically switch to a mobile layo
 Use [QueryPageLayout](../../modules/QueryPageLayout/README.md) for the same sidebar
 geometry with your own sidebar, header and workspace. It needs no query tab model
 or widget props. `QueryPage` composes that shell with its existing tabs, history
-actions and retained workspaces; existing consumers need no migration. Nest
+actions and retained workspaces. Nest
 `QueryWorkspaceLayout` inside the shell when you also need editor/results resizing.
 
 ## Contracts and tab lifecycle
@@ -93,16 +93,28 @@ chooses the initial value. Controlled state must be updated in its change callba
 | Location | State | Controlled prop | Initial uncontrolled prop | Callback |
 | --- | --- | --- | --- | --- |
 | Page | Sidebar width | `sidebarWidth` | `defaultSidebarWidth` (300 px) | `onSidebarWidthChange` |
-| Page | Hidden sidebar | `sidebarCollapsed` | `defaultSidebarCollapsed` (`false`) | `onSidebarCollapsedChange` |
+| Page | Split workspace | `split` | `defaultSplit` (`false`) | `onSplitChange` |
+| Page | Primary workspace fraction | `splitRatio` | `defaultSplitRatio` (0.5) | `onSplitRatioChange` |
 | Each tab item | Results height | `executionPanelHeight` | `defaultExecutionPanelHeight` (300 px) | `onExecutionPanelHeightChange` |
 
 Dimensions are numbers in pixels. Minimums are 240 px for the sidebar, 120 px for
 open results, and 160 px for the editor. Drag separators or focus them and use arrow
 keys to resize by 16 px (64 px with Shift); Home and End select minimum and maximum.
-The sidebar toggle is in the right-hand actions of the query tab strip, alongside
-`tabsProps.actions`. Hiding removes the entire sidebar and its separator from the
-layout while preserving the mounted sidebar and its preferred width. Default dimensions are not design
-measurements, and layout state is not automatically persisted in localStorage.
+The sidebar is always visible and resizable. Supply `secondaryTabsProps` with the
+same contract as `tabsProps` to enable the split button. Each group owns its selection,
+add/close callbacks, query data and results. The application supplies the second group's
+items; the library does not clone queries. IDs must be unique within each group.
+
+The split button appears in the rightmost visible tab strip. Closing split retains
+visited secondary workspaces but sets their `active` context to false. Reopening
+restores their state. The separator between workspaces is resizable; each workspace
+has a 320 px minimum, with horizontal scrolling when the viewport is too narrow.
+Default dimensions are not design measurements; layout state is not persisted.
+
+Migration: remove `sidebarCollapsed`, `defaultSidebarCollapsed`, and
+`onSidebarCollapsedChange`. Use split state props for the second workspace instead.
+Custom `QueryPageLayout` headers receive `splitToggle` and `split` instead of
+`sidebarToggle` and `sidebarCollapsed`.
 
 Use each item's `executionPanelProps.expanded` / `onExpandedChange` and
 `collapsed` / `onCollapsedChange` to control its results layout. Omitted flags are
@@ -112,7 +124,7 @@ Expanded results fill the workspace **below the query tab strip**. The shared si
 and query tabs remain accessible. Collapsed results show their header and any supplied status content;
 collapse takes precedence when both flags are true.
 
-Resizing, hiding the sidebar, and expanding or collapsing results do not unmount
+Resizing, closing split, and expanding or collapsing results do not unmount
 widgets. Nested widget policies still apply: for example, `sidebarProps.keepMounted`
 preserves visited sidebar tabs. Removing the page unmounts all workspaces.
 

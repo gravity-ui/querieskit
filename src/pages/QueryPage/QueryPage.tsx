@@ -15,6 +15,7 @@ import {useHistoryActions} from './internal/useHistoryActions';
 import {QueryWorkspace} from './internal/QueryWorkspace';
 import {QueryPagePanel} from './internal/QueryPagePanel';
 import {QueryPageLayout} from '../../modules/QueryPageLayout';
+import {useLayoutState} from '../../helpers/useLayoutState';
 import './QueryPage.scss';
 
 const block = cn('qp-query-page');
@@ -88,9 +89,13 @@ export function QueryPage<
     sidebarWidth,
     defaultSidebarWidth = 300,
     onSidebarWidthChange,
-    sidebarCollapsed,
-    defaultSidebarCollapsed = false,
-    onSidebarCollapsedChange,
+    secondaryTabsProps,
+    split,
+    defaultSplit = false,
+    onSplitChange,
+    splitRatio,
+    defaultSplitRatio,
+    onSplitRatioChange,
 }: QueryPageProps<
     THistory,
     TSaved,
@@ -109,10 +114,49 @@ export function QueryPage<
         historyActions,
     );
     const panelPrefix = useId();
-    // Match QueryTabs' controlled selection fallback without emitting a change.
-    const selected =
-        tabsProps.items.find((tab) => tab.id === tabsProps.activeTab)?.id ?? tabsProps.items[0]?.id;
-    const panelId = (id: string) => `${panelPrefix}-${encodeURIComponent(id)}`;
+    const [splitState, setSplit] = useLayoutState(split, defaultSplit, onSplitChange);
+    const splitVisible = Boolean(secondaryTabsProps) && splitState;
+    const panelId = (group: string, id: string) =>
+        `${panelPrefix}-${group}-${encodeURIComponent(id)}`;
+    const renderHeader = (group: typeof tabsProps, name: string, toggle: React.ReactNode) => (
+        <QueryTabs
+            {...group}
+            items={group.items.map((tab) => ({...tab, panelId: panelId(name, tab.id)}))}
+            className={block('tabs', group.className)}
+            actions={
+                <>
+                    {toggle}
+                    {group.actions}
+                </>
+            }
+        />
+    );
+    const renderPanels = (group: typeof tabsProps, name: string, visible: boolean) => {
+        // Match QueryTabs' controlled selection fallback without emitting a change.
+        const selected =
+            group.items.find((tab) => tab.id === group.activeTab)?.id ?? group.items[0]?.id;
+        return group.items.map((tab) => {
+            const active = visible && tab.id === selected;
+            return (
+                <QueryPagePanel
+                    key={tab.id}
+                    id={panelId(name, tab.id)}
+                    role="tabpanel"
+                    aria-label={
+                        tab.type === 'query' ? tab.title : `${tab.leftTitle} / ${tab.rightTitle}`
+                    }
+                    className={block('panel')}
+                    active={active}
+                >
+                    {tab.type === 'comparison' ? (
+                        <QueryComparison {...tab.comparisonProps} />
+                    ) : (
+                        <QueryWorkspace tab={tab} active={active} />
+                    )}
+                </QueryPagePanel>
+            );
+        });
+    };
 
     return (
         <>
@@ -129,44 +173,26 @@ export function QueryPage<
                 sidebarWidth={sidebarWidth}
                 defaultSidebarWidth={defaultSidebarWidth}
                 onSidebarWidthChange={onSidebarWidthChange}
-                sidebarCollapsed={sidebarCollapsed}
-                defaultSidebarCollapsed={defaultSidebarCollapsed}
-                onSidebarCollapsedChange={onSidebarCollapsedChange}
+                split={splitState}
+                onSplitChange={setSplit}
+                splitRatio={splitRatio}
+                defaultSplitRatio={defaultSplitRatio}
+                onSplitRatioChange={onSplitRatioChange}
                 sidebar={<QueriesSidebar {...sidebarProps} tabs={sidebarTabs} />}
-                header={({sidebarToggle}) => (
-                    <QueryTabs
-                        {...tabsProps}
-                        items={tabsProps.items.map((tab) => ({...tab, panelId: panelId(tab.id)}))}
-                        className={block('tabs', tabsProps.className)}
-                        actions={
-                            <>
-                                {sidebarToggle}
-                                {tabsProps.actions}
-                            </>
-                        }
-                    />
-                )}
+                header={({splitToggle}) => renderHeader(tabsProps, 'primary', splitToggle)}
+                secondaryHeader={
+                    secondaryTabsProps
+                        ? ({splitToggle}) =>
+                              renderHeader(secondaryTabsProps, 'secondary', splitToggle)
+                        : undefined
+                }
+                secondary={
+                    secondaryTabsProps
+                        ? renderPanels(secondaryTabsProps, 'secondary', splitVisible)
+                        : undefined
+                }
             >
-                {tabsProps.items.map((tab) => (
-                    <QueryPagePanel
-                        key={tab.id}
-                        id={panelId(tab.id)}
-                        role="tabpanel"
-                        aria-label={
-                            tab.type === 'query'
-                                ? tab.title
-                                : `${tab.leftTitle} / ${tab.rightTitle}`
-                        }
-                        className={block('panel')}
-                        active={tab.id === selected}
-                    >
-                        {tab.type === 'comparison' ? (
-                            <QueryComparison {...tab.comparisonProps} />
-                        ) : (
-                            <QueryWorkspace tab={tab} active={tab.id === selected} />
-                        )}
-                    </QueryPagePanel>
-                ))}
+                {renderPanels(tabsProps, 'primary', true)}
             </QueryPageLayout>
         </>
     );

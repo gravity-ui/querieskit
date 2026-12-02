@@ -89,6 +89,7 @@ function Example() {
         {id: '2', value: 'SELECT 2;', engineId: 'yql' as BuiltinQueryEngineId, clusterId: 'c'},
     ]);
     const [activeTab, setActiveTab] = useState('1');
+    const [secondaryValue, setSecondaryValue] = useState('SELECT 3;');
     return (
         <div style={{height: 'calc(100vh - 16px)'}}>
             <QueryPage
@@ -103,6 +104,45 @@ function Example() {
                         },
                     ],
                     keepMounted: true,
+                }}
+                secondaryTabsProps={{
+                    activeTab: '1',
+                    onActiveTabChange() {},
+                    onAddTab() {},
+                    onCloseTab() {},
+                    items: [
+                        {
+                            id: '1',
+                            type: 'query',
+                            title: 'Secondary query',
+                            status: 'draft',
+                            editorProps: {
+                                value: secondaryValue,
+                                onChange: setSecondaryValue,
+                                clusters: [],
+                                engines: [],
+                                clusterId: '',
+                                engineId: '',
+                                onClusterChange() {},
+                                onEngineChange() {},
+                                onRun() {},
+                                onFormat() {},
+                                onValidate() {},
+                            },
+                            executionPanelProps: {
+                                tabs: [
+                                    {
+                                        id: 'notes',
+                                        type: 'custom',
+                                        title: 'Notes',
+                                        renderContent: () => (
+                                            <Draft label="Secondary result draft" />
+                                        ),
+                                    },
+                                ],
+                            },
+                        },
+                    ],
                 }}
                 tabsProps={{
                     activeTab,

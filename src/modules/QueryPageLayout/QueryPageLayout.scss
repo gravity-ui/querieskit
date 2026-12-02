@@ -17,7 +17,8 @@
         border-inline-end: 1px solid var(--g-color-line-generic);
     }
 
-    &__sidebar-divider {
+    &__sidebar-divider,
+    &__split-divider {
         display: grid;
         min-height: 0;
         min-width: 0;
@@ -43,8 +44,16 @@
         min-height: 0;
     }
 
-    &__sidebar[hidden],
-    &__sidebar-divider[hidden] {
+    &__workspace_secondary {
+        grid-column: 5;
+    }
+
+    &__split-divider {
+        grid-column: 4;
+    }
+
+    &__workspace[hidden],
+    &__split-divider[hidden] {
         display: none;
     }
 }

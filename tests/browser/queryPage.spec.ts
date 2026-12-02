@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {type Page, expect, test} from '@playwright/test';
 import type {} from './fixture/query-page';
 
 async function openQueryPage(page: Page, tallTabs = false) {
@@ -31,12 +31,6 @@ test('resizes by pointer and keyboard and retains drafts through layout changes'
     await page
         .locator('.monaco-editor')
         .evaluate((element) => element.setAttribute('data-retained', 'yes'));
-    await page.getByRole('button', {name: 'Hide sidebar', exact: true}).click();
-    await expect(page.getByRole('textbox', {name: 'Sidebar draft', exact: true})).toBeHidden();
-    await page.getByRole('button', {name: 'Show sidebar', exact: true}).click();
-    await expect(page.getByRole('textbox', {name: 'Sidebar draft', exact: true})).toHaveValue(
-        'sidebar retained',
-    );
     await page.getByRole('button', {name: 'Expand panel', exact: true}).click();
     await expect(page.locator('.monaco-editor')).toBeHidden();
     await expect(page.locator('.qp-query-page__sidebar')).toBeVisible();
@@ -162,30 +156,34 @@ test('tabs own separate editors, undo history, result state and panel layout', a
     await expect(first).toBeVisible();
 });
 
-test('tab header toggle hides the entire sidebar and restores its width', async ({
-    page,
-}, testInfo) => {
+test('split workspaces retain independent drafts and keep the sidebar visible', async ({page}) => {
     await openQueryPage(page);
-    const tabs = page.locator('.qp-query-tabs');
     const sidebar = page.locator('.qp-query-page__sidebar');
-    const divider = page.getByRole('separator', {name: 'Resize sidebar'});
-    await divider.press('ArrowRight');
-    const initialSidebar = await sidebar.boundingBox();
-    expect(initialSidebar).not.toBeNull();
+    const primary = page.getByRole('tabpanel', {name: 'Query 1', exact: true});
     await page.getByRole('textbox', {name: 'Sidebar draft', exact: true}).fill('retained');
-    await tabs.getByRole('button', {name: 'Hide sidebar', exact: true}).click();
-    await expect(sidebar).toBeHidden();
-    await expect(divider).toBeHidden();
-    await expect(tabs.getByRole('button', {name: 'Show sidebar', exact: true})).toBeVisible();
-    const root = await page.locator('.qp-query-page').boundingBox();
-    const workspace = await page.locator('.qp-query-page__workspace').boundingBox();
-    if (!root || !workspace || !initialSidebar) throw new Error('Missing layout');
-    expect(workspace.x).toBe(root.x);
-    expect(workspace.width).toBe(root.width);
-    await page.screenshot({path: testInfo.outputPath('sidebar-hidden.png')});
-    await tabs.getByRole('button', {name: 'Show sidebar', exact: true}).click();
+    await page.getByRole('button', {name: 'Split workspace', exact: true}).click();
+    const secondary = page.getByRole('tabpanel', {name: 'Secondary query', exact: true});
     await expect(sidebar).toBeVisible();
-    expect((await sidebar.boundingBox())?.width).toBe(initialSidebar.width);
+    await expect(primary).toBeVisible();
+    await expect(secondary).toBeVisible();
+    const editor = secondary.locator('.monaco-editor');
+    await editor.locator('.view-lines').click({position: {x: 100, y: 10}});
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.insertText(' -- secondary draft');
+    await editor.evaluate((element) => element.setAttribute('data-retained', 'secondary'));
+    await secondary
+        .getByRole('textbox', {name: 'Secondary result draft', exact: true})
+        .fill('second result');
+    await expect(primary.locator('.view-lines')).not.toContainText('secondary draft');
+    await page.getByRole('button', {name: 'Close split workspace', exact: true}).click();
+    await expect(editor).toBeHidden();
+    await expect(sidebar).toBeVisible();
+    await page.getByRole('button', {name: 'Split workspace', exact: true}).click();
+    await expect(editor).toHaveAttribute('data-retained', 'secondary');
+    await expect(editor.locator('.view-lines')).toContainText('secondary draft');
+    await expect(
+        secondary.getByRole('textbox', {name: 'Secondary result draft', exact: true}),
+    ).toHaveValue('second result');
     await expect(page.getByRole('textbox', {name: 'Sidebar draft', exact: true})).toHaveValue(
         'retained',
     );

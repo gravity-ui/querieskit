@@ -45,6 +45,7 @@ type Assert<T extends true> = T;
 // extension points, controlled state and each of the eight custom data types.
 export type ContractChecks = [
     Assert<Equal<QueryPageWorkspaceContext, EntrypointWorkspaceContext>>,
+    Assert<Equal<NonNullable<Props['secondaryTabsProps']>, Props['tabsProps']>>,
     Assert<Equal<PageTab, QueryPageTab<Settings, Row, Meta>>>,
     Assert<
         Equal<Props['sidebarProps'], QueriesSidebarProps<History, Saved, Item, Cluster, Tutorial>>
@@ -87,7 +88,11 @@ export const inferredFromEntrypoint = (
         sidebarProps={sidebar}
         tabsProps={tabs}
         onSidebarWidthChange={(value) => value.toFixed()}
-        onSidebarCollapsedChange={(value) => value.valueOf()}
+        secondaryTabsProps={tabs}
+        split={true}
+        onSplitChange={(value) => value.valueOf()}
+        splitRatio={0.5}
+        onSplitRatioChange={(value) => value.toFixed()}
     />
 );
 

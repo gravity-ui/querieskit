@@ -44,7 +44,7 @@ const preset = createQueryEditorPreset({
 });
 
 type ExampleProps = {
-    sidebarHidden?: boolean;
+    initialSplit?: boolean;
     resultsCollapsed?: boolean;
     resultsExpanded?: boolean;
     controlled?: boolean;
@@ -55,7 +55,7 @@ type ExampleProps = {
 };
 
 function Example({
-    sidebarHidden = false,
+    initialSplit = false,
     resultsCollapsed = false,
     resultsExpanded = false,
     controlled = false,
@@ -191,15 +191,20 @@ function Example({
     };
     const sidebarTabs = useQueriesSidebarTabs();
     const [sidebarWidth, setSidebarWidth] = useState(300);
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(sidebarHidden);
+    const [split, setSplit] = useState(initialSplit);
+    const [secondaryDrafts, setSecondaryDrafts] = useState([
+        {id: 'secondary-1', value: 'SELECT 2;'},
+    ]);
+    const [secondaryActive, setSecondaryActive] = useState('secondary-1');
+    const secondaryNextId = useRef(2);
     const expandedControlled = controlled || resultsExpanded;
 
     return (
         <Flex direction="column" gap={3}>
             {controlled && (
                 <Flex gap={3} alignItems="center" wrap>
-                    <Button onClick={() => setSidebarCollapsed((value) => !value)}>
-                        Toggle sidebar externally
+                    <Button onClick={() => setSplit((value) => !value)}>
+                        Toggle split externally
                     </Button>
                     <Button
                         onClick={() => {
@@ -217,13 +222,48 @@ function Example({
             )}
             <div className="qp-query-page-story">
                 <QueryPage
-                    defaultSidebarCollapsed={sidebarHidden}
+                    defaultSplit={initialSplit}
                     sidebarWidth={controlled ? sidebarWidth : undefined}
                     onSidebarWidthChange={controlled ? setSidebarWidth : action('sidebarWidth')}
-                    sidebarCollapsed={controlled ? sidebarCollapsed : undefined}
-                    onSidebarCollapsedChange={
-                        controlled ? setSidebarCollapsed : action('sidebarCollapsed')
-                    }
+                    split={controlled ? split : undefined}
+                    onSplitChange={controlled ? setSplit : action('split')}
+                    secondaryTabsProps={{
+                        activeTab: secondaryActive,
+                        onActiveTabChange: setSecondaryActive,
+                        onAddTab: () => {
+                            const id = `secondary-${secondaryNextId.current++}`;
+                            setSecondaryDrafts((items) => [...items, {id, value: ''}]);
+                            setSecondaryActive(id);
+                        },
+                        onCloseTab: (id) => {
+                            if (secondaryDrafts.length === 1) return;
+                            const remaining = secondaryDrafts.filter((item) => item.id !== id);
+                            setSecondaryDrafts(remaining);
+                            if (secondaryActive === id) setSecondaryActive(remaining[0].id);
+                        },
+                        items: secondaryDrafts.map((draft) => ({
+                            id: draft.id,
+                            type: 'query',
+                            title: `Independent query ${draft.id}`,
+                            status: 'draft',
+                            editorProps: {
+                                value: draft.value,
+                                onChange: (value) =>
+                                    setSecondaryDrafts((items) =>
+                                        items.map((item) =>
+                                            item.id === draft.id ? {...item, value} : item,
+                                        ),
+                                    ),
+                                clusters: CLUSTERS,
+                                onClusterChange: action('secondaryCluster'),
+                                engines,
+                                onEngineChange: action('secondaryEngine'),
+                                onRun: action('secondaryRun'),
+                            },
+                            executionPanelProps: {tabs: []},
+                        })),
+                        hideCloseOnLastTab: true,
+                    }}
                     sidebarProps={{
                         header: <Text variant="subheader-2">Queries</Text>,
                         keepMounted: true,
@@ -445,7 +485,7 @@ export const IndependentTabs: Story = {
         },
     },
 };
-export const HiddenSidebar: Story = {args: {sidebarHidden: true}};
+export const SplitWorkspaces: Story = {args: {initialSplit: true}};
 export const CollapsedResults: Story = {args: {resultsCollapsed: true}};
 export const ExpandedResults: Story = {args: {resultsExpanded: true}};
 export const ControlledLayout: Story = {args: {controlled: true}};
