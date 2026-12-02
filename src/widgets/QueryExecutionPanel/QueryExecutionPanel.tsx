@@ -193,6 +193,7 @@ export function QueryExecutionPanel<
                             value={tab.id}
                             hidden={collapsed || tab.id !== selected || showState}
                             className={block('panel', {
+                                inset: tab.type !== 'progress',
                                 padded: ['info', 'meta', 'charts', 'custom'].includes(tab.type),
                             })}
                         >
