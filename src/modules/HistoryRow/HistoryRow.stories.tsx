@@ -104,3 +104,16 @@ export const EditingMode: Story = {
         },
     },
 };
+
+/** Editing keeps the same list-row height and leaves room for the actions menu. */
+export const EditingNarrow: Story = {
+    ...Narrow,
+    args: {...Narrow.args, ...EditingMode.args},
+    decorators: [
+        (Story) => (
+            <div style={{width: 240, height: 52}}>
+                <Story />
+            </div>
+        ),
+    ],
+};

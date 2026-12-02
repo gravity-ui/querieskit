@@ -40,7 +40,7 @@ export const HistoryRow = <T extends QueryHistoryRow>({
         >
             <QueryStatusIcon status={status} />
             <Flex direction="column" gap={1} className={block('right-column')}>
-                <Flex gap={1} className={block('header')}>
+                <Flex gap={1} alignItems="center" className={block('header')}>
                     <Flex className={block('title')}>
                         <EditableRowTitle item={item} editing={editing} />
                     </Flex>
