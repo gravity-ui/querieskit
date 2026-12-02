@@ -50,6 +50,9 @@ const props: QueryResultsProps<Row> = {
         return index === 0 ? row.id : index + 1;
     },
     transposed: true,
+    onTransposedChange: (transposed) => {
+        checkType<boolean>(transposed);
+    },
     rows: [],
     pagination,
     columnVisibility,

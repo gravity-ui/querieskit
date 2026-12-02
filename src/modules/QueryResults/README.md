@@ -67,6 +67,7 @@ const columns: QueryResultColumn<Row>[] = [
   rowKey={(row) => row.id}
   visibleRowIndex={(row) => row.sourceIndex + 1}
   transposed={transposed}
+  onTransposedChange={setTransposed}
   onCellPreview={({row, column}) => {
     // Use the original zero-based source index, never the sorted input position.
     return loadPreview(row.sourceIndex, column.name);
@@ -93,7 +94,12 @@ Transposition changes only presentation:
   “No data”, even if every field is hidden. With source rows but no visible fields,
   it shows “No selected columns”. The `QueryResults` field selector remains usable;
   a standalone `QueryResultsTable` relies on the application's field controls.
-- Pass `transposed` from application state; the application owns the toggle.
+- Pass `QueryResults.onTransposedChange` to show the optional toolbar transpose
+  button before the field selector. It requests the next boolean state; the
+  application updates `transposed`. The button is selected when transposed,
+  hidden in Schema, and disabled during loading, on error, or without source rows
+  or visible fields. Omitting the callback keeps the button hidden, allowing an
+  application-owned toggle. `QueryResultsTable` has no toolbar button.
   No application feature flag is read by the library.
 
 See `Modules/QueryResults/ControlledSortingAndTranspose` for application-owned
