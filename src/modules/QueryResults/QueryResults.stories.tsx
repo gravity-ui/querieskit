@@ -18,6 +18,7 @@ import type {
     QueryResultCellSettings,
     QueryResultColumn,
     QueryResultDataType,
+    QueryResultSortOrder,
     QueryResultsView,
 } from '../../types/queryResults';
 
@@ -715,3 +716,93 @@ function SourceRowsStory() {
 }
 
 export const SourceRows: Story = {render: () => <SourceRowsStory />};
+
+type ControlledTableRow = {
+    id: string;
+    sourceIndex: number;
+    group: string;
+    amount: string;
+    details: string;
+};
+const controlledTableColumns: QueryResultColumn<ControlledTableRow>[] = [
+    {name: 'group', type: ['DataType', 'Utf8'], sortable: true},
+    {name: 'amount', type: ['DataType', 'Uint64'], sortable: true},
+    {name: 'details', type: ['DataType', 'Utf8']},
+];
+const controlledTableRows: ControlledTableRow[] = [
+    {id: 'first', sourceIndex: 0, group: 'B', amount: '18446744073709551615', details: 'First row'},
+    {
+        id: 'second',
+        sourceIndex: 1,
+        group: 'A',
+        amount: '9007199254740993',
+        details: 'Partial details',
+    },
+    {id: 'third', sourceIndex: 2, group: 'A', amount: '9007199254740992', details: 'Third row'},
+    {
+        id: 'fourth',
+        sourceIndex: 3,
+        group: 'B',
+        amount: '18446744073709551614',
+        details: 'Fourth row',
+    },
+];
+
+function ControlledTableStory() {
+    const [sortOrder, setSortOrder] = useState<QueryResultSortOrder[]>([]);
+    const [transposed, setTransposed] = useState(false);
+    const [visible, setVisible] = useState<string[]>();
+    const [count, setCount] = useState(3);
+    const [preview, setPreview] = useState('');
+    // Application-owned comparison: adjacent Uint64 values never pass through Number.
+    const sortedRows = useMemo(() => {
+        return controlledTableRows.slice(0, count).sort((left, right) => {
+            for (const {columnId, order} of sortOrder) {
+                const a = columnId === 'amount' ? BigInt(left.amount) : left.group;
+                const b = columnId === 'amount' ? BigInt(right.amount) : right.group;
+                if (a < b) return -order;
+                if (a > b) return order;
+            }
+            return left.sourceIndex - right.sourceIndex;
+        });
+    }, [count, sortOrder]);
+    return (
+        <Flex direction="column" gap={3}>
+            <Text>Ctrl/Cmd + click adds a sort column. Row labels keep the source numbering.</Text>
+            <QueryResults
+                columns={controlledTableColumns}
+                rows={sortedRows}
+                totalRows={controlledTableRows.length}
+                sortOrder={sortOrder}
+                onSort={setSortOrder}
+                transposed={transposed}
+                rowKey={(row) => row.id}
+                visibleRowIndex={(row) => `#${row.sourceIndex + 1}`}
+                columnVisibility={{value: visible, onChange: setVisible}}
+                pagination={{
+                    hasMore: count < controlledTableRows.length,
+                    onLoadMore: () => setCount(controlledTableRows.length),
+                }}
+                getCellOptions={({row, column}) => ({
+                    isIncomplete: row.id === 'second' && column.name === 'details',
+                })}
+                onCellPreview={({row, column, index}) => {
+                    setPreview(
+                        `Source row ${row.id}, field ${column.name}, input index ${index}, server index ${row.sourceIndex}`,
+                    );
+                }}
+                actions={
+                    <Flex gap={2}>
+                        <Button onClick={() => setTransposed((value) => !value)}>
+                            {transposed ? 'Show rows' : 'Transpose'}
+                        </Button>
+                        <Button onClick={() => setSortOrder([])}>Reset sorting</Button>
+                    </Flex>
+                }
+            />
+            {preview && <Text>{preview}</Text>}
+        </Flex>
+    );
+}
+
+export const ControlledSortingAndTranspose: Story = {render: () => <ControlledTableStory />};

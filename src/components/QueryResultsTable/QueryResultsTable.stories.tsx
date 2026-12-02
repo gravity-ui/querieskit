@@ -32,3 +32,7 @@ export const Default: Story = {
 };
 export const Empty: Story = {args: {...Default.args, rows: []}};
 export const Error: Story = {args: {...Default.args, errorContent: 'Result is unavailable'}};
+
+export const NumberedPage: Story = {args: {...Default.args, startIndex: 101}};
+export const Transposed: Story = {args: {...Default.args, startIndex: 101, transposed: true}};
+export const NoSelectedColumns: Story = {args: {...Default.args, columns: []}};

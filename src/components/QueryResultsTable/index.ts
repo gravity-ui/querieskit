@@ -8,4 +8,5 @@ export type {
     QueryResultCellSettings,
     QueryResultsTableSettings,
     QueryResultFormatterSettings,
+    QueryResultSortOrder,
 } from '../../types/queryResults';

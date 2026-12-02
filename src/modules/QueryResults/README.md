@@ -11,6 +11,104 @@ row indices off by default; results keep them on. See the
 [NavigationPreview migration guide](../NavigationPreview/README.md) for typed
 columns and settings passed directly or through `createTableDetailConfig`.
 
+## Controlled sorting, numbering and transposition
+
+`QueryResults` and `QueryResultsTable` accept the same optional controls. Existing
+consumers keep unsortable columns, zero-based indices and the ordinary orientation.
+
+| Prop | Contract |
+| --- | --- |
+| `column.sortable` | Defaults to `false`. The application enables sorting for supported field types. |
+| `sortOrder` | Ordered `QueryResultSortOrder[]`: `{columnId: string, order: 1 \| -1}`. `1` means ascending, `-1` descending. `[]` clears sorting. |
+| `onSort` | Receives the requested array; the application updates `sortOrder` and supplies sorted `rows`. |
+| `startIndex` | Defaults to `0`. The displayed row label is `startIndex + index` without an override. |
+| `visibleRowIndex` | `(row, index) => number \| string`, returning the final label. `startIndex` is not added to it. |
+| `transposed` | Defaults to `false`. Displays source fields as rows and source rows as columns. |
+
+Sorting is strictly controlled and external: QueriesKit never sorts `rows`, and
+headers retain the supplied state until the application updates it. Omitting
+`sortOrder` means an empty controlled order, not an uncontrolled mode. External
+means outside QueriesKit; the application may sort locally or request server data.
+Keep type-specific rules, including exact `int64`/`uint64` comparison, nulls and
+invalid numbers, in the application. Do not convert large integers to `Number`.
+
+A normal header click selects a single column and cycles ascending → descending →
+unsorted. Ctrl/Cmd + click changes multiple-column sorting. Array order defines
+priority: new columns append, changing direction retains priority, and removal
+followed by addition appends the column again. The underlying table hides sorting
+actions and indicators for zero or one source row; the supplied order is retained
+and is shown again when more rows arrive.
+
+Column visibility does not clear sorting. A hidden source field can still appear
+in `sortOrder`. When a field is removed from the source schema, the application
+removes its sort rule. QueriesKit does not emit `onSort` for schema or visibility
+updates.
+
+Keep identity and numbering separate. `rowKey` identifies a source row;
+`visibleRowIndex` can display its original number after reordering, or a formatted
+label. Neither the displayed label nor a cell callback's `index` is a server row ID.
+
+```tsx
+import {QueryResults} from '@gravity-ui/querieskit/modules/QueryResults';
+import type {QueryResultColumn, QueryResultSortOrder} from '@gravity-ui/querieskit';
+
+type Row = {id: string; sourceIndex: number; amount: string};
+const columns: QueryResultColumn<Row>[] = [
+  {name: 'amount', type: ['DataType', 'Uint64'], sortable: true},
+];
+
+// State, comparison and loading belong to the application.
+// sortOrder: QueryResultSortOrder[]; rows: Row[] already in the requested order.
+<QueryResults<Row>
+  columns={columns}
+  rows={rows}
+  sortOrder={sortOrder}
+  onSort={setSortOrder}
+  rowKey={(row) => row.id}
+  visibleRowIndex={(row) => row.sourceIndex + 1}
+  transposed={transposed}
+  onCellPreview={({row, column}) => {
+    // Use the original zero-based source index, never the sorted input position.
+    return loadPreview(row.sourceIndex, column.name);
+  }}
+/>;
+```
+
+Transposition changes only presentation:
+
+- Source `rows` are already sorted before they enter the component. Transposed
+  columns cannot be sorted; the supplied sort state is preserved for the normal view.
+- Column headers use the source row labels from `visibleRowIndex` or
+  `startIndex + index`, independently of `rowKey`.
+- `getCellValue`, `getCellType`, `getCellOptions`, `onCellPreview` and custom
+  `column.render` receive the original source row and source column. `index` remains
+  the position in the current input `rows`, before transposition. Standard cells
+  keep their types, copy behavior, local expansion and preview actions. Custom
+  renderers still replace the standard cell pipeline.
+- `QueryResults.columnVisibility` always selects original source fields, which
+  become visible rows when transposed. Schema still describes the source schema;
+  the row counter and pagination still refer to source rows. Appending source rows
+  creates more transposed columns.
+- Error/loading states take precedence. With no source rows, the result shows
+  “No data”, even if every field is hidden. With source rows but no visible fields,
+  it shows “No selected columns”. The `QueryResults` field selector remains usable;
+  a standalone `QueryResultsTable` relies on the application's field controls.
+- Pass `transposed` from application state; the application owns the toggle.
+  No application feature flag is read by the library.
+
+See `Modules/QueryResults/ControlledSortingAndTranspose` for application-owned
+sorting of adjacent Uint64 values, source numbering, field selection, loading
+another portion and preview contexts in both orientations.
+
+Performance acceptance is separate from functional acceptance. No arbitrary
+transposed-column limit or silent truncation is imposed. Measure initial render,
+orientation changes, appended portions and scrolling with representative and
+maximum supported Query Tracker data, in an agreed browser, hardware environment
+and production build. Until those fixtures and thresholds are agreed and measured,
+large-result performance is unverified. Library tests use deterministic fixtures;
+application integration must additionally check server preview, state persistence,
+result switching and both values of its migration flag.
+
 ## Preparing application data for display
 
 The application supplies rows, column types and cell metadata. QueriesKit does not load results. Its standard value formatter expects YQL wire values and types; adapt data from other sources to that representation or provide `column.render`. A neutral `schemaType` changes only the Schema view, not value formatting.

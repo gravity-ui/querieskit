@@ -8,6 +8,7 @@ export type {
     QueryResultsTableSettings,
     QueryResultFormatterSettings,
     QueryResultSchemaType,
+    QueryResultSortOrder,
     QueryResultsPagination,
     QueryResultsColumnVisibility,
 } from '../../types/queryResults';
