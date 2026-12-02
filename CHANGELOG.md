@@ -23,6 +23,28 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.0.0](https://github.com/gravity-ui/querieskit/compare/v4.7.0...v5.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **QueryPage:** remove sidebarCollapsed controls and replace sidebarToggle header context with splitToggle. Supply secondaryTabsProps or secondary layout content to enable splitting.
+
+### Features
+
+* **QueriesVcs:** place provider help inside the selector ([7aae199](https://github.com/gravity-ui/querieskit/commit/7aae19966010a935fe7fffcb0d7a69409fb5f78b))
+* **QueryPage:** add split workspaces with a persistent sidebar ([469adf4](https://github.com/gravity-ui/querieskit/commit/469adf4506904cfab1b2a5c1fb54cb12b5c621cf))
+* **QueryResults:** add controlled sorting, row labels and transposition ([29e8cc8](https://github.com/gravity-ui/querieskit/commit/29e8cc81c1a4f077b32bb25ae392880193ddd666))
+* **QueryResults:** add optional transpose toolbar button ([e5c15c2](https://github.com/gravity-ui/querieskit/commit/e5c15c2f21186633858a428dbe83390079e081a5))
+
+
+### Bug Fixes
+
+* **QueriesSidebar:** correct history editing and spacing ([08644f8](https://github.com/gravity-ui/querieskit/commit/08644f80d75ee93b36ad442cb124d3c26c1f69e9))
+* **QueryEditor:** align labels, panel header and assistant icon ([48135c7](https://github.com/gravity-ui/querieskit/commit/48135c76a330a5bf9f0b3f0e072120583a2a5336))
+* **QueryTabs:** align trailing states and tab separators ([609b26e](https://github.com/gravity-ui/querieskit/commit/609b26ec360842e11588019d4eafc35e75c62e61))
+* **TutorialsHistory:** hide filters when no tutorials exist ([f68d2b1](https://github.com/gravity-ui/querieskit/commit/f68d2b12ebc0c4a77a38ac6253ebbba0f0f0df6f))
+
 ## [4.7.0](https://github.com/gravity-ui/querieskit/compare/v4.6.0...v4.7.0) (2026-11-27)
 
 
