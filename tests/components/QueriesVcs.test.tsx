@@ -137,6 +137,81 @@ describe('QueriesVcs', () => {
         expect(onUpdate).toHaveBeenCalledWith({providerId: 'git', branch: 'draft', path: '/'});
     });
 
+    it('shows provider help on focus without opening the selector or changing location', async () => {
+        await render({header: {providerHint: 'Configure VCS tokens in Settings.'}});
+        const help = container.querySelector<HTMLButtonElement>('[aria-label="VCS help"]');
+        const provider = container.querySelector<HTMLButtonElement>('[aria-label="VCS"]');
+        expect(help).toBeTruthy();
+        expect(provider?.contains(help)).toBe(false);
+        await act(async () => help?.focus());
+        expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
+            'Configure VCS tokens in Settings.',
+        );
+        act(() => help?.click());
+        expect(provider?.getAttribute('aria-expanded')).toBe('false');
+        expect(onUpdate).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
+        await act(async () => help?.blur());
+        await select('VCS', 'Mirror');
+        expect(onUpdate).toHaveBeenCalledWith({providerId: 'mirror', path: '/'});
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it.each([{loading: true}, {error: 'Provider failed'}])(
+        'keeps help accessible when provider selection is disabled by %j',
+        async (providerState) => {
+            await render({
+                providers: {...base().providers, ...providerState},
+                header: {providerHint: 'Configure VCS tokens in Settings.'},
+            });
+            const provider = container.querySelector<HTMLButtonElement>('[aria-label="VCS"]');
+            const help = container.querySelector<HTMLButtonElement>('[aria-label="VCS help"]');
+            expect(provider?.disabled).toBe(true);
+            expect(help?.disabled).toBe(false);
+            await act(async () => help?.focus());
+            expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
+                'Configure VCS tokens in Settings.',
+            );
+            act(() => help?.click());
+            expect(provider?.getAttribute('aria-expanded')).toBe('false');
+            expect(onUpdate).not.toHaveBeenCalled();
+        },
+    );
+
+    it('preserves keyboard opening and selection with provider help', async () => {
+        await render({header: {providerHint: 'Configure VCS tokens in Settings.'}});
+        const provider = container.querySelector<HTMLButtonElement>('[aria-label="VCS"]');
+        await act(async () => {
+            provider?.focus();
+            provider?.dispatchEvent(
+                new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}),
+            );
+        });
+        expect(provider?.getAttribute('aria-expanded')).toBe('true');
+        expect(document.querySelector('[role="listbox"]')).toBeTruthy();
+    });
+
+    it('shows provider help on hover without opening the selector', async () => {
+        vi.useFakeTimers();
+        try {
+            await render({header: {providerHint: 'Configure VCS tokens in Settings.'}});
+            const help = container.querySelector<HTMLButtonElement>('[aria-label="VCS help"]');
+            await act(async () => {
+                help?.dispatchEvent(new MouseEvent('mouseenter', {bubbles: true}));
+                await vi.advanceTimersByTimeAsync(1000);
+            });
+            expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
+                'Configure VCS tokens in Settings.',
+            );
+            expect(
+                container.querySelector('[aria-label="VCS"]')?.getAttribute('aria-expanded'),
+            ).toBe('false');
+            expect(onUpdate).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it.each([
         [
             'VCS',
@@ -472,6 +547,16 @@ describe('QueriesVcs', () => {
         );
         act(() => button?.click());
         expect(onUpdate).toHaveBeenCalledWith({...location, path: '/'});
+    });
+
+    it('passes provider hint and actions to a custom header without rendering a default hint', async () => {
+        const providerHint = <span>Custom provider hint</span>;
+        const actions = [{id: 'refresh', title: 'Refresh', onClick: vi.fn()}];
+        const renderHeader = vi.fn((context) => <div>{context.providerHint}</div>);
+        await render({header: {providerHint, actions}, renderHeader});
+        expect(renderHeader.mock.calls.at(-1)?.[0]).toMatchObject({providerHint, actions});
+        expect(container.textContent).toContain('Custom provider hint');
+        expect(container.querySelector('[aria-label="VCS help"]')).toBeNull();
     });
 
     it('renders empty file text and closes the default preview', async () => {

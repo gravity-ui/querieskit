@@ -1,5 +1,6 @@
 {
   "field_provider": "VCS",
+  "action_provider-help": "VCS help",
   "field_repository": "Repository",
   "context_loading-repositories": "Loading repositories",
   "context_no-repositories": "No repositories",

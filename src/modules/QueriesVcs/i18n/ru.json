@@ -1,5 +1,6 @@
 {
   "field_provider": "VCS",
+  "action_provider-help": "Справка о VCS",
   "field_repository": "Репозиторий",
   "context_loading-repositories": "Загрузка репозиториев",
   "context_no-repositories": "Нет репозиториев",

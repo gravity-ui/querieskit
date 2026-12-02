@@ -1,0 +1,50 @@
+.qp-vcs-provider-control {
+    position: relative;
+    min-width: 0;
+
+    &__trigger {
+        --g-button-padding: 9px;
+        --g-button-border-width: 1px;
+        // Let the custom control content fill the field instead of centering as a flex item.
+        display: block;
+        text-align: start;
+
+        &:hover:not(:disabled) {
+            --g-button-border-color: var(--g-color-line-generic-hover);
+        }
+
+        &[aria-expanded='true'],
+        &:focus-visible {
+            --g-button-border-color: var(--g-color-line-generic-active);
+        }
+    }
+
+    &__content {
+        width: 100%;
+        min-width: 0;
+        height: var(--g-button-height, 28px);
+    }
+
+    &__title {
+        flex: 1;
+        min-width: 0;
+        text-align: start;
+        padding-inline-end: var(--g-spacing-7);
+    }
+
+    &__arrow {
+        flex-shrink: 0;
+        color: var(--g-color-text-secondary);
+
+        &_disabled {
+            color: var(--g-color-text-hint);
+        }
+    }
+
+    &__hint {
+        position: absolute;
+        inset-inline-end: var(--g-spacing-6);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
