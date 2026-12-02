@@ -3,7 +3,6 @@ import React, {FC, useEffect, useState} from 'react';
 import {HistoryFilter} from '../../components/HistoryFilter';
 import {SearchWithButtons} from '../../components/SearchWithButtons';
 import type {HistoryHeaderProps as Props} from '../../types/historyHeaderProps';
-import './HistoryHeader.scss';
 import i18n from './i18n';
 import {FullSearchToggleButton} from './internal/FullSearchToggleButton';
 export type {HistoryHeaderProps as Props} from '../../types/historyHeaderProps';
