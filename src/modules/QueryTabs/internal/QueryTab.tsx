@@ -25,8 +25,7 @@ type Props = {
 export function QueryTab({item, active, closable, onSelect, onClose}: Props) {
     const descriptionId = useId();
     const modified = item.type === 'query' && item.isModified;
-    const hasTrailing = modified || closable;
-    const replaceClose = modified && !active && closable;
+    const replaceClose = modified && closable;
     const title =
         item.type === 'query'
             ? item.title
@@ -43,7 +42,6 @@ export function QueryTab({item, active, closable, onSelect, onClose}: Props) {
             className={block({
                 active,
                 'replace-close': replaceClose,
-                'without-trailing': !hasTrailing,
             })}
             data-query-tab-id={item.id}
         >
@@ -93,34 +91,37 @@ export function QueryTab({item, active, closable, onSelect, onClose}: Props) {
                 {description}
                 {modified ? `. ${i18n('context_modified')}` : ''}
             </span>
-            {hasTrailing && (
-                <Flex alignItems="center" gap={2} shrink={0} className={block('trailing')}>
-                    {modified && (
-                        <span
-                            aria-hidden="true"
-                            title={i18n('context_modified')}
-                            className={block('modified')}
-                        />
-                    )}
-                    {closable && (
-                        <Button
-                            view="flat-secondary"
-                            size="xs"
-                            className={block('close')}
-                            aria-label={i18n('action_close-tab', {title})}
-                            title={i18n('action_close-tab', {title})}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onClose(item.id);
-                            }}
-                            // The TabList keyboard handler must only receive events from tabs.
-                            onKeyDown={(event) => event.stopPropagation()}
-                        >
-                            <Icon data={XmarkIcon} size={12} />
-                        </Button>
-                    )}
-                </Flex>
-            )}
+            <Flex
+                alignItems="center"
+                justifyContent="center"
+                shrink={0}
+                className={block('trailing')}
+            >
+                {modified && (
+                    <span
+                        aria-hidden="true"
+                        title={i18n('context_modified')}
+                        className={block('modified')}
+                    />
+                )}
+                {closable && (
+                    <Button
+                        view="flat-secondary"
+                        size="xs"
+                        className={block('close')}
+                        aria-label={i18n('action_close-tab', {title})}
+                        title={i18n('action_close-tab', {title})}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onClose(item.id);
+                        }}
+                        // The TabList keyboard handler must only receive events from tabs.
+                        onKeyDown={(event) => event.stopPropagation()}
+                    >
+                        <Icon data={XmarkIcon} size={12} />
+                    </Button>
+                )}
+            </Flex>
         </Flex>
     );
 }
