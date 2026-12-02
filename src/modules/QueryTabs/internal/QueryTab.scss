@@ -1,12 +1,17 @@
 .qp-query-tab {
     position: relative;
     max-width: 280px;
-    padding-inline: var(--g-spacing-3) var(--g-spacing-1);
-    border-inline-end: 1px solid var(--g-color-line-generic);
+    padding-inline: var(--g-spacing-3);
     color: var(--g-color-text-secondary);
 
-    &_without-trailing {
-        padding-inline-end: var(--g-spacing-3);
+    &:not(&_active):not(:has(+ &_active))::after {
+        content: '';
+        position: absolute;
+        inset-block: var(--g-spacing-2);
+        inset-inline-end: 0;
+        width: 1px;
+        background: var(--g-color-line-generic);
+        pointer-events: none;
     }
 
     &:hover {
@@ -60,10 +65,16 @@
 
     &__trailing {
         position: relative;
+        width: 16px;
+        height: 16px;
         line-height: 0;
     }
 
     &__close {
+        --g-button-height: 16px;
+        --g-button-padding: 0;
+
+        width: 16px;
         opacity: 0;
     }
 
