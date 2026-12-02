@@ -173,6 +173,8 @@ export type QueryResultsProps<TRow extends Record<string, unknown>> =
         actions?: ReactNode;
         pagination?: QueryResultsPagination;
         columnVisibility?: QueryResultsColumnVisibility;
+        /** Shows the Result toolbar toggle. The application must update transposed to accept changes. */
+        onTransposedChange?: (transposed: boolean) => void;
         view?: QueryResultsView;
         defaultView?: QueryResultsView;
         onViewChange?: (view: QueryResultsView) => void;

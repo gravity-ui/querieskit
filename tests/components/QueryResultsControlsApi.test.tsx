@@ -360,6 +360,58 @@ describe.each(['table', 'results'] as const)('%s controlled result API', (surfac
     );
 
     if (surface === 'results') {
+        const transposeButton = () =>
+            container.querySelector<HTMLButtonElement>('button[aria-pressed]');
+
+        it('offers the transpose control only with a callback in the result view', () => {
+            render();
+            expect(transposeButton()).toBeNull();
+            render({transposed: true});
+            expect(transposeButton()).toBeNull();
+            const onTransposedChange = vi.fn();
+            render({onTransposedChange});
+            expect(transposeButton()).not.toBeNull();
+            expect(transposeButton()?.getAttribute('aria-label')).toBeTruthy();
+            render({onTransposedChange, view: 'schema'});
+            expect(transposeButton()).toBeNull();
+            expect(onTransposedChange).not.toHaveBeenCalled();
+        });
+
+        it('requests transpose changes without optimistically changing the controlled state', () => {
+            const onTransposedChange = vi.fn();
+            render({onTransposedChange});
+            expect(transposeButton()?.getAttribute('aria-pressed')).toBe('false');
+            act(() => transposeButton()?.click());
+            expect(onTransposedChange).toHaveBeenLastCalledWith(true);
+            expect(transposeButton()?.getAttribute('aria-pressed')).toBe('false');
+            header('first');
+            render({onTransposedChange, transposed: true});
+            expect(transposeButton()?.getAttribute('aria-pressed')).toBe('true');
+            header('0');
+            act(() => transposeButton()?.click());
+            expect(onTransposedChange).toHaveBeenLastCalledWith(false);
+            expect(transposeButton()?.getAttribute('aria-pressed')).toBe('true');
+            render({onTransposedChange, transposed: false});
+            expect(transposeButton()?.getAttribute('aria-pressed')).toBe('false');
+            header('first');
+        });
+
+        it.each<Partial<QueryResultsProps<Row>>>([
+            {loading: true},
+            {errorContent: 'Request failed'},
+            {rows: []},
+            {columns: []},
+            {columnVisibility: {value: [], onChange: vi.fn()}},
+        ])('disables the transpose control when transposition is unavailable: %j', (props) => {
+            const onTransposedChange = vi.fn();
+            render({...props, onTransposedChange});
+            expect(transposeButton()?.disabled).toBe(true);
+            act(() => transposeButton()?.click());
+            expect(onTransposedChange).not.toHaveBeenCalled();
+            render({onTransposedChange});
+            expect(transposeButton()?.disabled).toBe(false);
+        });
+
         it('keeps visibility, schema, counters and pagination in source coordinates', () => {
             const onChange = vi.fn();
             const onLoadMore = vi.fn();

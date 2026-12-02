@@ -1,10 +1,11 @@
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Button, Flex, SegmentedRadioGroup, Text} from '@gravity-ui/uikit';
+import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import {QueryResultsTable} from '../../components/QueryResultsTable';
 import {FieldsSelector} from '../../components/FieldsSelector';
 import type {QueryResultsProps, QueryResultsView} from '../../types/queryResults';
 import {QueryResultsSchema} from './internal/QueryResultsSchema';
+import {TransposeIcon} from './internal/TransposeIcon';
 import i18n from './i18n';
 
 import './QueryResults.scss';
@@ -24,7 +25,8 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     onSort,
     startIndex,
     visibleRowIndex,
-    transposed,
+    transposed = false,
+    onTransposedChange,
     displayIndices,
     stripedRows,
     stickyHead,
@@ -166,23 +168,51 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                         {pagination.buttonLabel ?? i18n('action_load-more')}
                     </Button>
                 )}
-                {view === 'result' && columnVisibility && (
-                    <FieldsSelector
-                        fields={columns.map((column) => ({
-                            id: column.name,
-                            title: column.header ?? column.name,
-                            searchText:
-                                typeof column.header === 'string' ? column.header : column.name,
-                        }))}
-                        value={columnVisibility.value ?? columns.map((column) => column.name)}
-                        onChange={columnVisibility.onChange}
-                        buttonLabel={columnVisibility.buttonLabel}
-                        applyMode="explicit"
-                        searchable
-                        showSelectedCount
-                    />
+                {(actions || (view === 'result' && (onTransposedChange || columnVisibility))) && (
+                    <Flex gap={2} alignItems="center" className={block('actions')}>
+                        {actions}
+                        {view === 'result' && onTransposedChange && (
+                            <Tooltip content={i18n('action_transpose')}>
+                                <Button
+                                    view="flat"
+                                    size="m"
+                                    selected={transposed}
+                                    aria-label={i18n('action_transpose')}
+                                    aria-pressed={transposed}
+                                    disabled={Boolean(
+                                        loading ||
+                                        errorContent ||
+                                        rows.length === 0 ||
+                                        displayedColumns.length === 0,
+                                    )}
+                                    onClick={() => onTransposedChange(!transposed)}
+                                >
+                                    <Icon data={TransposeIcon} size={16} />
+                                </Button>
+                            </Tooltip>
+                        )}
+                        {view === 'result' && columnVisibility && (
+                            <FieldsSelector
+                                fields={columns.map((column) => ({
+                                    id: column.name,
+                                    title: column.header ?? column.name,
+                                    searchText:
+                                        typeof column.header === 'string'
+                                            ? column.header
+                                            : column.name,
+                                }))}
+                                value={
+                                    columnVisibility.value ?? columns.map((column) => column.name)
+                                }
+                                onChange={columnVisibility.onChange}
+                                buttonLabel={columnVisibility.buttonLabel}
+                                applyMode="explicit"
+                                searchable
+                                showSelectedCount
+                            />
+                        )}
+                    </Flex>
                 )}
-                {actions && <div className={block('actions')}>{actions}</div>}
             </Flex>
             <div className={block('content')}>{content}</div>
         </Flex>

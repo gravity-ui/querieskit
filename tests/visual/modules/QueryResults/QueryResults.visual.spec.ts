@@ -35,7 +35,7 @@ test('controlled sorting and transpose retain source cells', async ({page, openS
     await page.getByRole('button', {name: 'Load more', exact: true}).click();
     await expect(header.getByText('#4', {exact: true})).toBeVisible();
     await expect(rows).toHaveCount(3);
-    await page.getByRole('button', {name: 'Show rows', exact: true}).click();
+    await page.getByRole('button', {name: 'Transpose', exact: true}).click();
     await expect(rows).toHaveCount(4);
     await expect(rows.first()).toContainText('#1');
     await expect(rows.nth(1)).toContainText('#4');

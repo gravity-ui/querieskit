@@ -776,6 +776,7 @@ function ControlledTableStory() {
                 sortOrder={sortOrder}
                 onSort={setSortOrder}
                 transposed={transposed}
+                onTransposedChange={setTransposed}
                 rowKey={(row) => row.id}
                 visibleRowIndex={(row) => `#${row.sourceIndex + 1}`}
                 columnVisibility={{value: visible, onChange: setVisible}}
@@ -793,9 +794,6 @@ function ControlledTableStory() {
                 }}
                 actions={
                     <Flex gap={2}>
-                        <Button onClick={() => setTransposed((value) => !value)}>
-                            {transposed ? 'Show rows' : 'Transpose'}
-                        </Button>
                         <Button onClick={() => setSortOrder([])}>Reset sorting</Button>
                     </Flex>
                 }

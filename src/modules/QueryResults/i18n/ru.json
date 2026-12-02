@@ -2,6 +2,7 @@
   "tab_result": "Результат",
   "tab_schema": "Схема",
   "action_load-more": "Загрузить ещё",
+  "action_transpose": "Транспонировать",
   "field_name": "Название",
   "field_type": "Тип",
   "action_expand-type": "Развернуть тип",
