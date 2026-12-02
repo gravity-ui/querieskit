@@ -17,6 +17,8 @@ function Counter({name}: {name: string}) {
 describe('QueryPageLayout', () => {
     let container: HTMLDivElement;
     let root: Root;
+    let viewportWidth: number;
+    let resize: () => void;
 
     function render(props: Partial<QueryPageLayoutProps> = {}) {
         act(() =>
@@ -59,6 +61,17 @@ describe('QueryPageLayout', () => {
     }
 
     beforeEach(() => {
+        viewportWidth = 1000;
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: () => void) {
+                    resize = callback;
+                }
+                public observe() {}
+                public disconnect() {}
+            },
+        );
         globalThis.IS_REACT_ACT_ENVIRONMENT = true;
         configure({lang: 'en'});
         vi.stubGlobal(
@@ -72,7 +85,7 @@ describe('QueryPageLayout', () => {
         vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
             this: HTMLElement,
         ) {
-            return this.classList.contains('qp-query-page-layout') ? 1000 : 0;
+            return this.classList.contains('qp-query-page-layout') ? viewportWidth : 0;
         });
         container = document.createElement('div');
         document.body.append(container);
@@ -85,130 +98,188 @@ describe('QueryPageLayout', () => {
         vi.unstubAllGlobals();
     });
 
-    it('renders a single workspace without tab semantics and provides an accessible sidebar toggle', () => {
-        render({className: 'consumer-layout'});
-        expect(container.querySelector('.consumer-layout')).not.toBeNull();
-        expect(container.textContent).toContain('workspace: 0');
-        expect(
-            container.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]'),
-        ).toBeNull();
+    it('keeps the sidebar visible and offers no split without secondary content', () => {
+        render({split: true});
         expect(sidebar().hidden).toBe(false);
+        expect(container.querySelector('[aria-label="Split workspace"]')).toBeNull();
+        expect(container.querySelector('[aria-label="Close split workspace"]')).toBeNull();
         expect(separator().getAttribute('aria-valuenow')).toBe('300');
-        expect(separator().getAttribute('aria-orientation')).toBe('vertical');
-        expect(separator().getAttribute('aria-controls')).toBe(sidebar().id);
-        expect(button('Hide sidebar').getAttribute('aria-controls')).toBe(sidebar().id);
-        expect(button('Hide sidebar').getAttribute('aria-expanded')).toBe('true');
-        expect(button('Hide sidebar').tabIndex).toBe(0);
     });
 
-    it('retains sidebar and workspace state while collapsing and reopening', () => {
-        const onSidebarCollapsedChange = vi.fn();
-        render({onSidebarCollapsedChange});
+    it('retains both workspace drafts and sidebar state across split toggles', () => {
+        const onSplitChange = vi.fn();
+        render({secondary: <Counter name="secondary" />, onSplitChange});
         const counters = Array.from(
             container.querySelectorAll<HTMLButtonElement>('[data-counter]'),
         );
         act(() => counters.forEach((counter) => counter.click()));
-        click('Hide sidebar');
-        expect(sidebar().hidden).toBe(true);
-        expect(separator().closest('[hidden]')).not.toBeNull();
-        expect(button('Show sidebar').getAttribute('aria-expanded')).toBe('false');
+        click('Split workspace');
+        const second = container.querySelector<HTMLElement>(
+            '.qp-query-page-layout__workspace_secondary',
+        )!;
+        expect(second.hidden).toBe(false);
+        expect(second.contains(button('Close split workspace'))).toBe(true);
+        expect(document.activeElement).toBe(button('Close split workspace'));
+        click('Close split workspace');
+        expect(second.hidden).toBe(true);
+        expect(document.activeElement).toBe(button('Split workspace'));
+        click('Split workspace');
         for (const counter of counters) {
             expect(container.contains(counter)).toBe(true);
             expect(counter.textContent).toContain(': 1');
         }
-        click('Show sidebar');
         expect(sidebar().hidden).toBe(false);
-        expect(separator().closest('[hidden]')).toBeNull();
-        expect(onSidebarCollapsedChange.mock.calls).toEqual([[true], [false]]);
+        expect(onSplitChange.mock.calls).toEqual([[true], [false], [true]]);
     });
 
-    it('resizes uncontrolled width within the sidebar and workspace limits', () => {
-        const onSidebarWidthChange = vi.fn();
-        render({onSidebarWidthChange});
-        key('ArrowRight');
-        expect(separator().getAttribute('aria-valuenow')).toBe('316');
-        key('ArrowRight', true);
-        expect(separator().getAttribute('aria-valuenow')).toBe('380');
-        key('Home');
-        expect(separator().getAttribute('aria-valuenow')).toBe('240');
-        key('ArrowLeft');
+    it('resizes sidebar within the limits of visible workspaces', () => {
+        render({secondary: 'Secondary'});
         key('End');
         expect(separator().getAttribute('aria-valuenow')).toBe('674');
-        expect(onSidebarWidthChange.mock.calls).toEqual([[316], [380], [240], [674]]);
-        click('Hide sidebar');
-        click('Show sidebar');
+        click('Split workspace');
+        expect(separator().getAttribute('aria-valuenow')).toBe('348');
+        click('Close split workspace');
         expect(separator().getAttribute('aria-valuenow')).toBe('674');
     });
 
-    it('leaves controlled dimensions and visibility unchanged until the parent updates props', () => {
+    it('proposes controlled split, sidebar and ratio changes without changing props', () => {
+        const onSplitChange = vi.fn();
         const onSidebarWidthChange = vi.fn();
-        const onSidebarCollapsedChange = vi.fn();
+        const onSplitRatioChange = vi.fn();
         const props = {
-            sidebarWidth: 350,
-            sidebarCollapsed: false,
+            secondary: 'Secondary',
+            sidebarWidth: 300,
+            split: false,
+            splitRatio: 0.5,
+            onSplitChange,
             onSidebarWidthChange,
-            onSidebarCollapsedChange,
+            onSplitRatioChange,
         };
         render(props);
+        click('Split workspace');
+        expect(onSplitChange).toHaveBeenCalledExactlyOnceWith(true);
+        expect(button('Split workspace')).toBeDefined();
         key('ArrowRight');
-        click('Hide sidebar');
-        expect(separator().getAttribute('aria-valuenow')).toBe('350');
-        expect(sidebar().hidden).toBe(false);
-        expect(onSidebarWidthChange).toHaveBeenCalledExactlyOnceWith(366);
-        expect(onSidebarCollapsedChange).toHaveBeenCalledExactlyOnceWith(true);
-        render({...props, sidebarWidth: 420, sidebarCollapsed: true});
-        expect(separator().getAttribute('aria-valuenow')).toBe('420');
-        expect(sidebar().hidden).toBe(true);
-        render({...props, sidebarWidth: 420});
-        expect(sidebar().hidden).toBe(false);
-        expect(separator().getAttribute('aria-valuenow')).toBe('420');
-        expect(onSidebarWidthChange).toHaveBeenCalledTimes(1);
-        expect(onSidebarCollapsedChange).toHaveBeenCalledTimes(1);
+        expect(onSidebarWidthChange).toHaveBeenCalledExactlyOnceWith(316);
+        expect(separator().getAttribute('aria-valuenow')).toBe('300');
+        render({...props, split: true});
+        const splitHandle = button('Resize workspaces');
+        act(() =>
+            splitHandle.dispatchEvent(
+                new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}),
+            ),
+        );
+        expect(onSplitRatioChange).toHaveBeenCalledExactlyOnceWith(360 / 688);
+        expect(splitHandle.getAttribute('aria-valuenow')).toBe('344');
+        render({...props, split: true, splitRatio: 360 / 688});
+        expect(splitHandle.getAttribute('aria-valuenow')).toBe('360');
     });
 
-    it('uses uncontrolled defaults only for initialization without emitting changes', () => {
-        const onSidebarWidthChange = vi.fn();
-        const onSidebarCollapsedChange = vi.fn();
+    it('does not steal focus after a deferred controlled split request', () => {
+        const onSplitChange = vi.fn();
+        const props = {secondary: 'Secondary', split: false, onSplitChange};
+        render(props);
+        act(() => button('Split workspace').focus());
+        click('Split workspace');
+        expect(onSplitChange).toHaveBeenCalledExactlyOnceWith(true);
+        const workspace = container.querySelector<HTMLButtonElement>('[data-counter="workspace"]')!;
+        act(() => workspace.focus());
+        render({...props, split: true});
+        expect(document.activeElement).toBe(workspace);
+    });
+
+    it('initializes uncontrolled split and ratio once and clamps effective sizes', () => {
+        const onSplitRatioChange = vi.fn();
         render({
-            defaultSidebarWidth: 400,
-            defaultSidebarCollapsed: true,
-            onSidebarWidthChange,
-            onSidebarCollapsedChange,
+            secondary: 'Secondary',
+            defaultSplit: true,
+            defaultSplitRatio: 0.9,
+            onSplitRatioChange,
         });
-        expect(sidebar().hidden).toBe(true);
-        expect(separator().getAttribute('aria-valuenow')).toBe('400');
-        expect(onSidebarWidthChange).not.toHaveBeenCalled();
-        expect(onSidebarCollapsedChange).not.toHaveBeenCalled();
-        render({defaultSidebarWidth: 500, defaultSidebarCollapsed: false});
-        expect(sidebar().hidden).toBe(true);
-        click('Show sidebar');
-        expect(separator().getAttribute('aria-valuenow')).toBe('400');
+        expect(button('Resize workspaces').getAttribute('aria-valuenow')).toBe('368');
+        expect(onSplitRatioChange).not.toHaveBeenCalled();
+        render({secondary: 'Secondary', defaultSplit: false, defaultSplitRatio: 0.5});
+        expect(button('Close split workspace')).toBeDefined();
+        expect(button('Resize workspaces').getAttribute('aria-valuenow')).toBe('368');
     });
 
-    it('keeps the standard toggle alongside a custom header node', () => {
-        render({header: <h1>Query editor</h1>});
-        expect(container.querySelector('h1')?.textContent).toBe('Query editor');
-        click('Hide sidebar');
-        expect(sidebar().hidden).toBe(true);
-        expect(container.querySelector('h1')?.textContent).toBe('Query editor');
-    });
-
-    it('lets the header renderer place the accessible toggle and observes collapse changes', () => {
+    it('preserves the preferred ratio across narrow and wide containers without callbacks', () => {
+        const onSplitRatioChange = vi.fn();
         render({
-            header: ({sidebarToggle, sidebarCollapsed}) => (
-                <header data-custom-header data-collapsed={sidebarCollapsed}>
-                    <h1>Workspace</h1>
-                    {sidebarToggle}
+            secondary: 'Secondary',
+            defaultSplit: true,
+            defaultSplitRatio: 0.6,
+            onSplitRatioChange,
+        });
+        expect(button('Resize workspaces').getAttribute('aria-valuenow')).toBe('368');
+        act(() => {
+            viewportWidth = 1400;
+            resize();
+        });
+        expect(Number(button('Resize workspaces').getAttribute('aria-valuenow'))).toBeCloseTo(
+            652.8,
+        );
+        act(() => {
+            viewportWidth = 500;
+            resize();
+        });
+        expect(separator().getAttribute('aria-valuenow')).toBe('240');
+        expect(button('Resize workspaces').getAttribute('aria-valuenow')).toBe('320');
+        expect(
+            container.querySelector<HTMLElement>('.qp-query-page-layout__workspace_secondary')!
+                .hidden,
+        ).toBe(false);
+        act(() => {
+            viewportWidth = 1400;
+            resize();
+        });
+        expect(Number(button('Resize workspaces').getAttribute('aria-valuenow'))).toBeCloseTo(
+            652.8,
+        );
+        expect(onSplitRatioChange).not.toHaveBeenCalled();
+    });
+
+    it('converts pointer movement to a ratio without remounting workspace content', () => {
+        const onSplitRatioChange = vi.fn();
+        render({secondary: <Counter name="secondary" />, defaultSplit: true, onSplitRatioChange});
+        const handle = button('Resize workspaces');
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const primary = container.querySelector('[data-counter="workspace"]');
+        const pointer = (type: string, x: number) =>
+            act(() => {
+                const event = new MouseEvent(type, {clientX: x, button: 0, bubbles: true});
+                Object.defineProperty(event, 'pointerId', {value: 1});
+                handle.dispatchEvent(event);
+            });
+        pointer('pointerdown', 500);
+        pointer('pointermove', 516);
+        pointer('pointerup', 516);
+        expect(onSplitRatioChange).toHaveBeenCalledExactlyOnceWith(360 / 688);
+        expect(handle.getAttribute('aria-valuenow')).toBe('360');
+        expect(container.querySelector('[data-counter="workspace"]')).toBe(primary);
+    });
+
+    it('supplies the toggle only to the rightmost visible custom header', () => {
+        render({
+            secondary: 'Secondary',
+            header: ({splitToggle, split}) => (
+                <header data-primary data-split={split}>
+                    {splitToggle}
+                </header>
+            ),
+            secondaryHeader: ({splitToggle, split}) => (
+                <header data-secondary data-split={split}>
+                    {splitToggle}
                 </header>
             ),
         });
-        const header = container.querySelector('[data-custom-header]')!;
-        expect(header.contains(button('Hide sidebar'))).toBe(true);
-        expect(header.getAttribute('data-collapsed')).toBe('false');
-        expect(container.querySelectorAll('[aria-label="Hide sidebar"]')).toHaveLength(1);
-        click('Hide sidebar');
-        expect(header.getAttribute('data-collapsed')).toBe('true');
-        expect(header.contains(button('Show sidebar'))).toBe(true);
-        expect(button('Show sidebar').getAttribute('aria-controls')).toBe(sidebar().id);
+        const primary = container.querySelector('[data-primary]')!;
+        const second = container.querySelector('[data-secondary]')!;
+        expect(primary.contains(button('Split workspace'))).toBe(true);
+        click('Split workspace');
+        expect(primary.querySelector('button')).toBeNull();
+        expect(primary.getAttribute('data-split')).toBe('true');
+        expect(second.contains(button('Close split workspace'))).toBe(true);
     });
 });

@@ -84,6 +84,8 @@ export const structuralEditor = (
 export const structuralPage = (
     <QueryPage
         {...page}
+        // This legacy compatibility case supplies only its replacement primary group.
+        secondaryTabsProps={undefined}
         tabsProps={{
             ...page.tabsProps,
             items: [

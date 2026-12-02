@@ -1,5 +1,6 @@
 {
-  "action_hide-sidebar": "Скрыть боковую панель",
-  "action_show-sidebar": "Показать боковую панель",
-  "action_resize-sidebar": "Изменить ширину боковой панели"
+  "action_resize-sidebar": "Изменить ширину боковой панели",
+  "action_open-split": "Разделить рабочую область",
+  "action_close-split": "Закрыть разделение рабочей области",
+  "action_resize-split": "Изменить ширину рабочих областей"
 }

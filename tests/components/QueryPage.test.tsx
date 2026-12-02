@@ -307,7 +307,7 @@ describe('QueryPage', () => {
         expect(tab.executionPanelProps.onCollapsedChange).not.toHaveBeenCalled();
     });
 
-    it('places the sidebar toggle in tab actions and retains consumer actions', () => {
+    it('keeps the sidebar visible and retains consumer actions without a secondary workspace', () => {
         const value = createProps();
         const customAction = vi.fn();
         value.tabsProps.actions = (
@@ -316,17 +316,96 @@ describe('QueryPage', () => {
             </button>
         );
         render(value);
-        const actions = container.querySelector('.qp-query-tabs__actions');
-        expect(actions?.contains(button('Hide sidebar'))).toBe(true);
-        expect(actions?.contains(button('Custom action'))).toBe(true);
         click('Custom action');
         expect(customAction).toHaveBeenCalledOnce();
-        click('Hide sidebar');
-        expect(sidebarHidden()).toBe(true);
-        expect(actions?.contains(button('Show sidebar'))).toBe(true);
-        expect(button('Show sidebar').getAttribute('aria-expanded')).toBe('false');
-        click('Show sidebar');
         expect(sidebarHidden()).toBe(false);
+        expect(container.querySelector('[aria-label="Split workspace"]')).toBeNull();
+    });
+
+    it('keeps split selection and callbacks independent even when group IDs overlap', () => {
+        const value = createProps();
+        addSecondTab(value);
+        const secondary = createProps().tabsProps;
+        secondary.items[0].title = 'Secondary A';
+        secondary.items.push({
+            ...createProps().tabsProps.items[0],
+            id: 'query-b',
+            title: 'Secondary B',
+        });
+        value.secondaryTabsProps = secondary;
+        value.defaultSplit = true;
+        render(value);
+        expect(panel('Query A').hidden).toBe(false);
+        expect(panel('Secondary A').hidden).toBe(false);
+        expect(panel('Query A').id).not.toBe(panel('Secondary A').id);
+        expect(button('Query A').getAttribute('aria-controls')).toBe(panel('Query A').id);
+        expect(button('Secondary A').getAttribute('aria-controls')).toBe(panel('Secondary A').id);
+        click('Secondary B');
+        expect(secondary.onActiveTabChange).toHaveBeenCalledExactlyOnceWith('query-b');
+        expect(value.tabsProps.onActiveTabChange).not.toHaveBeenCalled();
+        expect(panel('Secondary A').hidden).toBe(false);
+        secondary.activeTab = 'query-b';
+        render(value);
+        expect(panel('Secondary B').hidden).toBe(false);
+        expect(panel('Query A').hidden).toBe(false);
+        click('Close tab Secondary A');
+        expect(secondary.onCloseTab).toHaveBeenCalledExactlyOnceWith('query-a');
+        expect(value.tabsProps.onCloseTab).not.toHaveBeenCalled();
+        click('Query B');
+        expect(value.tabsProps.onActiveTabChange).toHaveBeenCalledExactlyOnceWith('query-b');
+        expect(secondary.onActiveTabChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('lazily mounts the secondary workspace and retains its state while split is closed', () => {
+        const value = createProps();
+        const secondary = createProps().tabsProps;
+        secondary.items[0].title = 'Secondary A';
+        const activity = vi.fn(({active}: {active: boolean}) => (
+            <Counter name={active ? 'secondary-active' : 'secondary-inactive'} />
+        ));
+        secondary.items[0].executionPanelProps.tabs = [
+            {id: 'activity', type: 'custom', title: 'Activity', renderContent: activity},
+        ];
+        value.secondaryTabsProps = secondary;
+        value.onSplitChange = vi.fn();
+        render(value);
+        expect(activity).not.toHaveBeenCalled();
+        const primaryEditor = panel('Query A').querySelector('[data-counter="editor"]');
+        click('Split workspace');
+        expect(activity).toHaveBeenLastCalledWith({active: true});
+        const secondaryEditor =
+            panel('Secondary A').querySelector<HTMLButtonElement>('[data-counter="editor"]')!;
+        act(() => secondaryEditor.click());
+        click('Close split workspace');
+        expect(activity).toHaveBeenLastCalledWith({active: false});
+        expect(container.contains(secondaryEditor)).toBe(true);
+        expect(sidebarHidden()).toBe(false);
+        click('Split workspace');
+        expect(panel('Secondary A').querySelector('[data-counter="editor"]')).toBe(secondaryEditor);
+        expect(secondaryEditor.textContent).toBe('editor: 1');
+        expect(panel('Query A').querySelector('[data-counter="editor"]')).toBe(primaryEditor);
+        expect(vi.mocked(value.onSplitChange).mock.calls).toEqual([[true], [false], [true]]);
+    });
+
+    it('keeps split controlled and forwards the preferred split ratio', () => {
+        const value = createProps();
+        value.secondaryTabsProps = createProps().tabsProps;
+        value.split = false;
+        value.onSplitChange = vi.fn();
+        value.splitRatio = 0.5;
+        value.onSplitRatioChange = vi.fn();
+        render(value);
+        click('Split workspace');
+        expect(value.onSplitChange).toHaveBeenCalledExactlyOnceWith(true);
+        expect(button('Split workspace').getAttribute('aria-expanded')).toBe('false');
+        value.split = true;
+        render(value);
+        const handle = separator('Resize workspaces');
+        const initial = handle.getAttribute('aria-valuenow');
+        key('Resize workspaces', 'ArrowRight');
+        expect(value.onSplitRatioChange).toHaveBeenCalledOnce();
+        expect(vi.mocked(value.onSplitRatioChange).mock.calls[0][0]).toBeGreaterThan(0.5);
+        expect(handle.getAttribute('aria-valuenow')).toBe(initial);
     });
 
     it('preserves widget state through hiding, expansion and collapse, and forwards classes and editor props', () => {
@@ -337,15 +416,13 @@ describe('QueryPage', () => {
         );
         expect(counters).toHaveLength(3);
         act(() => counters.forEach((counter) => counter.click()));
-        click('Hide sidebar');
-        expect(sidebarHidden()).toBe(true);
+        expect(sidebarHidden()).toBe(false);
         click('Expand panel');
         expect(editorHidden()).toBe(true);
         click('Collapse content');
         expect(editorHidden()).toBe(false);
         expect(container.querySelector('.qp-query-workspace_collapsed')).not.toBeNull();
         click('Expand content');
-        click('Show sidebar');
         for (const counter of counters) {
             expect(container.contains(counter)).toBe(true);
             expect(counter.textContent).toContain(': 1');
@@ -366,21 +443,17 @@ describe('QueryPage', () => {
         const expanded = vi.fn();
         const collapsed = vi.fn();
         const closed = vi.fn();
-        const sidebar = vi.fn();
-        value.onSidebarCollapsedChange = sidebar;
         Object.assign(value.tabsProps.items[0].executionPanelProps, {
             onExpandedChange: expanded,
             onCollapsedChange: collapsed,
             onClose: closed,
         });
         render(value);
-        click('Hide sidebar');
         click('Expand panel');
         click('Collapse content');
         expect(expanded.mock.calls).toEqual([[true], [false]]);
         expect(collapsed.mock.calls).toEqual([[true]]);
         expect(closed).toHaveBeenCalledOnce();
-        expect(sidebar.mock.calls).toEqual([[true]]);
         click('Expand content');
         expect(collapsed.mock.calls).toEqual([[true], [false]]);
         expect(closed).toHaveBeenCalledOnce();
@@ -388,10 +461,8 @@ describe('QueryPage', () => {
 
     it('leaves controlled visibility and dimensions unchanged until the parent rerenders', () => {
         const value = createProps();
-        value.sidebarCollapsed = false;
         value.sidebarWidth = 300;
         value.tabsProps.items[0].executionPanelHeight = 300;
-        value.onSidebarCollapsedChange = vi.fn();
         value.onSidebarWidthChange = vi.fn();
         value.tabsProps.items[0].onExecutionPanelHeightChange = vi.fn();
         value.tabsProps.items[0].executionPanelProps.expanded = false;
@@ -399,7 +470,6 @@ describe('QueryPage', () => {
         value.tabsProps.items[0].executionPanelProps.onExpandedChange = vi.fn();
         value.tabsProps.items[0].executionPanelProps.onCollapsedChange = vi.fn();
         render(value);
-        click('Hide sidebar');
         click('Expand panel');
         click('Collapse content');
         key('Resize sidebar', 'ArrowRight');
@@ -414,7 +484,6 @@ describe('QueryPage', () => {
         ).toHaveBeenCalledExactlyOnceWith(316);
         render({
             ...value,
-            sidebarCollapsed: true,
             sidebarWidth: 400,
             tabsProps: {
                 ...value.tabsProps,
@@ -430,7 +499,7 @@ describe('QueryPage', () => {
                 ],
             },
         });
-        expect(sidebarHidden()).toBe(true);
+        expect(sidebarHidden()).toBe(false);
         expect(editorHidden()).toBe(true);
         expect(
             value.tabsProps.items[0].executionPanelProps.onExpandedChange,
@@ -506,15 +575,12 @@ describe('QueryPage', () => {
 
     it('initializes uncontrolled collapse defaults without emitting events', () => {
         const value = createProps();
-        value.defaultSidebarCollapsed = true;
         value.tabsProps.items[0].executionPanelProps.defaultCollapsed = true;
-        value.onSidebarCollapsedChange = vi.fn();
         value.tabsProps.items[0].executionPanelProps.onCollapsedChange = vi.fn();
         render(value);
-        expect(sidebarHidden()).toBe(true);
+        expect(sidebarHidden()).toBe(false);
         expect(editorHidden()).toBe(false);
         expect(container.querySelector('.qp-query-workspace_collapsed')).not.toBeNull();
-        expect(value.onSidebarCollapsedChange).not.toHaveBeenCalled();
         expect(
             value.tabsProps.items[0].executionPanelProps.onCollapsedChange,
         ).not.toHaveBeenCalled();

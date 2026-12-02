@@ -16,7 +16,7 @@ function Sidebar() {
                 placeholder="Find a query"
                 controlProps={{'aria-label': 'Find a query'}}
             />
-            <Text color="secondary">The search draft survives sidebar collapse.</Text>
+            <Text color="secondary">The sidebar stays visible in split view.</Text>
         </Flex>
     );
 }
@@ -55,15 +55,15 @@ function Workspace() {
     );
 }
 
-function Example({customHeader = false, controlled = false}) {
+function Example({customHeader = false, controlled = false, secondary = false}) {
     const [sidebarWidth, setSidebarWidth] = useState(300);
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [split, setSplit] = useState(false);
     return (
         <Flex direction="column" gap={3}>
             {controlled && (
                 <Flex alignItems="center" gap={3} wrap>
-                    <Button onClick={() => setSidebarCollapsed((value) => !value)}>
-                        Toggle sidebar externally
+                    <Button onClick={() => setSplit((value) => !value)}>
+                        Toggle split externally
                     </Button>
                     <Button onClick={() => setSidebarWidth(300)}>Reset sidebar width</Button>
                     <Text>Sidebar: {Math.round(sidebarWidth)} px</Text>
@@ -74,20 +74,22 @@ function Example({customHeader = false, controlled = false}) {
                     sidebar={<Sidebar />}
                     sidebarWidth={controlled ? sidebarWidth : undefined}
                     onSidebarWidthChange={controlled ? setSidebarWidth : undefined}
-                    sidebarCollapsed={controlled ? sidebarCollapsed : undefined}
-                    onSidebarCollapsedChange={controlled ? setSidebarCollapsed : undefined}
+                    secondary={secondary ? <Workspace /> : undefined}
+                    secondaryHeader="Second workspace"
+                    split={controlled ? split : undefined}
+                    onSplitChange={controlled ? setSplit : undefined}
                     header={
                         customHeader ? (
-                            ({sidebarToggle, sidebarCollapsed: collapsed}) => (
+                            ({splitToggle, split: isSplit}) => (
                                 <Flex
                                     alignItems="center"
                                     gap={3}
                                     className="qp-query-page-layout-story__header"
                                 >
-                                    {sidebarToggle}
+                                    {splitToggle}
                                     <Text variant="subheader-2">Analytics workspace</Text>
                                     <Text color="secondary">
-                                        {collapsed ? 'Sidebar hidden' : 'Sidebar visible'}
+                                        {isSplit ? 'Split view' : 'Single workspace'}
                                     </Text>
                                 </Flex>
                             )
@@ -112,7 +114,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'A sidebar and one workspace without query tabs. Drag the sidebar separator or focus it and use arrow/Home/End keys. The nested QueryWorkspaceLayout independently resizes the editor and results.',
+                    'A visible sidebar and one or two independent workspaces without query tabs. Drag either separator or focus it and use arrow/Home/End keys. The nested QueryWorkspaceLayout independently resizes the editor and results.',
             },
         },
     },
@@ -122,5 +124,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SingleWorkspace: Story = {};
-export const CustomHeader: Story = {args: {customHeader: true}};
-export const Controlled: Story = {args: {controlled: true}};
+export const CustomHeader: Story = {args: {customHeader: true, secondary: true}};
+export const Controlled: Story = {args: {controlled: true, secondary: true}};
+export const SplitWorkspaces: Story = {args: {secondary: true}};

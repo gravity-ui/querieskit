@@ -17,8 +17,8 @@ type Assert<T extends true> = T;
 export type ContractChecks = [
     Assert<Equal<QueryPageLayoutProps, EntrypointProps>>,
     Assert<Equal<QueryPageLayoutHeaderContext, EntrypointHeaderContext>>,
-    Assert<Equal<QueryPageLayoutHeaderContext['sidebarToggle'], React.ReactNode>>,
-    Assert<Equal<QueryPageLayoutHeaderContext['sidebarCollapsed'], boolean>>,
+    Assert<Equal<QueryPageLayoutHeaderContext['splitToggle'], React.ReactNode>>,
+    Assert<Equal<QueryPageLayoutHeaderContext['split'], boolean>>,
 ];
 
 // A single workspace requires neither tab data nor placeholder callbacks.
@@ -37,13 +37,14 @@ export const headerNode = (
 export const controlled = (
     <QueryPageLayout
         sidebar={<nav />}
+        secondary={<main />}
+        splitRatio={0.5}
+        onSplitRatioChange={(ratio) => ratio.toFixed()}
         sidebarWidth={400}
-        sidebarCollapsed={false}
+        split={false}
         onSidebarWidthChange={(width) => width.toFixed()}
-        onSidebarCollapsedChange={(collapsed) => collapsed.valueOf()}
-        header={({sidebarToggle, sidebarCollapsed}) => (
-            <header aria-expanded={!sidebarCollapsed}>{sidebarToggle}</header>
-        )}
+        onSplitChange={(split) => split.valueOf()}
+        header={({splitToggle, split}) => <header aria-expanded={split}>{splitToggle}</header>}
     >
         <main />
     </QueryPageLayout>
@@ -53,7 +54,7 @@ export const uncontrolled: QueryPageLayoutProps = {
     sidebar: <nav />,
     children: <main />,
     defaultSidebarWidth: 400,
-    defaultSidebarCollapsed: true,
+    defaultSplit: true,
     className: 'consumer-layout',
 };
 

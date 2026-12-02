@@ -9,6 +9,7 @@ import type {QueryExecutionPanelProps} from './queryExecutionPanel';
 import type {SavedQuery} from './savedQueries';
 import type {TutorialHistoryRow} from './tutorial';
 import type {QueryTabItem, QueryTabsProps} from './queryTabs';
+import type {QueryPageLayoutProps} from './queryPageLayout';
 import type {QueryComparisonProps} from './queryComparison';
 
 export type QueryPageWorkspaceContext = {
@@ -97,9 +98,18 @@ export type QueryPageProps<
     /** Defaults to 300. */
     defaultSidebarWidth?: number;
     onSidebarWidthChange?: (width: number) => void;
-    sidebarCollapsed?: boolean;
-    defaultSidebarCollapsed?: boolean;
-    onSidebarCollapsedChange?: (collapsed: boolean) => void;
+    /** Independent second tab group; omit to disable the split action. */
+    secondaryTabsProps?: Omit<QueryTabsProps, 'items'> & {
+        items: QueryPageTab<TCustom, TRow, TMetaItem, TAttachment, TValue>[];
+    };
     /** Parent must supply a bounded height. */
     className?: string;
-};
+} & Pick<
+    QueryPageLayoutProps,
+    | 'split'
+    | 'defaultSplit'
+    | 'onSplitChange'
+    | 'splitRatio'
+    | 'defaultSplitRatio'
+    | 'onSplitRatioChange'
+>;
