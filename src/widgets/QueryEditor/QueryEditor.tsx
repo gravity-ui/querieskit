@@ -1,7 +1,6 @@
 import type {QuerySettingsCustomFieldsContext} from '../../types/querySettings';
 import React, {useEffect, useId, useMemo, useState} from 'react';
 import {Button, Flex, Icon} from '@gravity-ui/uikit';
-import SparklesIcon from '@gravity-ui/icons/svgs/sparkles.svg';
 import cn from 'bem-cn-lite';
 import {createEditorCommandsExtension} from '../../helpers/createEditorCommandsExtension';
 import type {EditorCommand} from '../../types/editorCommands';
@@ -14,6 +13,7 @@ import {QuerySettings} from '../../modules/QuerySettings';
 import {QueryShare} from '../../modules/QueryShare';
 import type {QueryEditorPanel, QueryEditorProps} from '../../types/queryEditor';
 import {QueryEditorToolbar} from './internal/QueryEditorToolbar';
+import {CodeAssistantIcon} from './internal/CodeAssistantIcon';
 import {QueryEditorSplit} from './internal/QueryEditorSplit';
 import i18n from './i18n';
 import './QueryEditor.scss';
@@ -232,7 +232,7 @@ export function QueryEditor<
             <Flex alignItems="center" justifyContent="end" className={block('footer')}>
                 {props.onCodeAssistantClick && (
                     <Button view="flat" onClick={props.onCodeAssistantClick}>
-                        <Icon data={SparklesIcon} size={16} />
+                        <Icon data={CodeAssistantIcon} size={16} />
                         {i18n('action_code-assistant')}
                     </Button>
                 )}

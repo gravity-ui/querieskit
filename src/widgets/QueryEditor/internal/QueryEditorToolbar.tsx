@@ -115,7 +115,7 @@ export function QueryEditorToolbar(props: Props) {
             >
                 <Select
                     view="clear"
-                    label={i18n('field_cluster')}
+                    label={`${i18n('field_cluster')}:`}
                     aria-label={i18n('field_cluster')}
                     className={block('select')}
                     value={props.clusterId === undefined ? [] : [props.clusterId]}
@@ -131,7 +131,7 @@ export function QueryEditorToolbar(props: Props) {
                 />
                 <Select
                     view="clear"
-                    label={i18n('field_engine')}
+                    label={`${i18n('field_engine')}:`}
                     aria-label={i18n('field_engine')}
                     className={block('select')}
                     value={props.engineId === undefined ? [] : [props.engineId]}
