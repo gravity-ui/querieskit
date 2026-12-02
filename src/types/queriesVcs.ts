@@ -61,6 +61,8 @@ export type VcsHeaderContext = {
     /** The standard header shows a selector only when there is more than one item. */
     repositories?: VcsSelectorConfig;
     branches: VcsSelectorConfig;
+    /** Tooltip content shown inside the provider selector, before its arrow. */
+    providerHint?: ReactNode;
     actions: NavigationAction<VcsLocation>[];
 };
 export type QueriesVcsProps<TItem extends VcsItem = VcsItem> = {
@@ -76,7 +78,11 @@ export type QueriesVcsProps<TItem extends VcsItem = VcsItem> = {
     sort?: NavigationSortConfig;
     listState?: VcsListStateConfig;
     detail?: VcsDetailConfig<TItem>;
-    header?: {actions?: NavigationAction<VcsLocation>[]};
+    header?: {
+        actions?: NavigationAction<VcsLocation>[];
+        /** Non-interactive tooltip content. The hint remains available during loading and errors. */
+        providerHint?: ReactNode;
+    };
     renderHeader?: (context: VcsHeaderContext) => ReactNode;
     renderItemIcon?: (context: VcsIconContext<TItem>) => ReactNode;
     renderRowItem?: (context: VcsRowContext<TItem>) => ReactNode;

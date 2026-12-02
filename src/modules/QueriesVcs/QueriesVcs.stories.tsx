@@ -60,6 +60,8 @@ function Demo({
     repositories,
     customHeader = false,
     selectedRepository = true,
+    providerHint,
+    providerLoading = false,
 }: {
     custom?: boolean;
     sidebar?: boolean;
@@ -67,6 +69,8 @@ function Demo({
     repositories?: VcsSelectorConfig;
     customHeader?: boolean;
     selectedRepository?: boolean;
+    providerHint?: React.ReactNode;
+    providerLoading?: boolean;
 }) {
     const [location, setLocation] = useState<VcsLocation>(
         selectedRepository ? initialLocation : {providerId: 'github', path: '/'},
@@ -81,6 +85,7 @@ function Demo({
             setLocation(next);
         },
         repositories,
+        header: {providerHint},
         renderHeader: customHeader
             ? ({location: current, onUpdate, providers, repositories: repos, branches}) => (
                   <section aria-label="Custom VCS header">
@@ -162,6 +167,7 @@ function Demo({
               )
             : undefined,
         providers: {
+            loading: providerLoading,
             items: [
                 {id: 'github', title: 'GitHub'},
                 {id: 'gitlab', title: 'GitLab'},
@@ -244,6 +250,14 @@ function Demo({
 }
 
 export const Default: Story = {render: () => <Demo />};
+export const ProviderHint: Story = {
+    render: () => <Demo narrow providerHint="You can add VCS tokens in Settings → VCS." />,
+};
+export const ProviderHintLoading: Story = {
+    render: () => (
+        <Demo narrow providerLoading providerHint="You can add VCS tokens in Settings → VCS." />
+    ),
+};
 export const CustomIconsAndPreview: Story = {render: () => <Demo custom />};
 export const InSidebar: Story = {
     args: {narrow: false, withRepositories: true},

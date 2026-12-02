@@ -50,9 +50,11 @@ const props: QueriesVcsProps<File> = {
     onUpdate: () => {},
     providers: {items: []},
     repositories: {items: [{id: 'demo', title: 'Demo', disabled: false}]},
-    renderHeader: ({repositories, location, onUpdate}) => (
+    header: {providerHint: <span>Configure VCS tokens in Settings.</span>},
+    renderHeader: ({repositories, location, onUpdate, providerHint}) => (
         <button onClick={() => onUpdate({...location, repositoryId: repositories?.items[0].id})}>
             {repositories?.items[0].title}
+            {providerHint}
         </button>
     ),
     branches: {items: []},

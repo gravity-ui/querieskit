@@ -4,6 +4,7 @@ import cn from 'bem-cn-lite';
 import {NavigationActionButtons} from '../../../components/NavigationActionButtons';
 import type {VcsHeaderContext} from '../../../types/queriesVcs';
 import i18n from '../i18n';
+import {VcsProviderControl} from './VcsProviderControl';
 import './VcsHeader.scss';
 
 const block = cn('qp-vcs-header');
@@ -13,8 +14,10 @@ export function VcsHeader({
     providers,
     repositories,
     branches,
+    providerHint,
     actions,
 }: VcsHeaderContext) {
+    const hasProviderHint = providerHint !== undefined && providerHint !== null;
     const providerUnavailable =
         !location.providerId || providers.loading || Boolean(providers.error);
     const repositoryUnavailable = Boolean(
@@ -75,6 +78,23 @@ export function VcsHeader({
                                 value={value === undefined ? [] : [value]}
                                 width="max"
                                 filterable
+                                renderControl={
+                                    id === 'provider' && hasProviderHint
+                                        ? (controlProps) => (
+                                              <VcsProviderControl
+                                                  triggerProps={controlProps.triggerProps}
+                                                  disabled={controlProps.disabled}
+                                                  controlRef={controlProps.ref}
+                                                  title={
+                                                      config.items.find((item) => item.id === value)
+                                                          ?.title ?? title
+                                                  }
+                                                  placeholder={value === undefined}
+                                                  hint={providerHint}
+                                              />
+                                          )
+                                        : undefined
+                                }
                                 loading={config.loading}
                                 disabled={disabled || config.loading || Boolean(config.error)}
                                 options={config.items.map((item) => ({

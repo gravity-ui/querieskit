@@ -183,6 +183,7 @@ export function QueriesVcs<TItem extends VcsItem = VcsItem>({
         providers,
         repositories,
         branches,
+        providerHint: header?.providerHint,
         actions: header?.actions ?? [],
     };
     const renderLayout = (content: React.ReactNode) => (
