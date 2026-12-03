@@ -58,6 +58,11 @@ class LazyLanguageLoader {
 export function registerLanguage(def: ILang): void {
     const languageId = def.id;
 
+    // Preserve the host application's language configuration and pending tokenizers.
+    if (languages.getLanguages().some(({id}) => id === languageId)) {
+        return;
+    }
+
     languageDefinitions[languageId] = def;
     languages.register(def);
 
