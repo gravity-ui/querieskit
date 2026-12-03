@@ -1,7 +1,7 @@
 import {BASE_ITEMS, QUERY} from './TutorialsHistory.stories.data';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
-import {Flex, Icon, Text} from '@gravity-ui/uikit';
+import {Alert, Button, Flex, Icon, Text} from '@gravity-ui/uikit';
 import BookOpenIcon from '@gravity-ui/icons/svgs/book-open.svg';
 import {HistoryGroupHeader, RowLink} from '../../components';
 import {TutorialsHistory} from './TutorialsHistory';
@@ -349,3 +349,56 @@ export const LoadingMore: Story = {
 };
 export const RouterLinks: Story = {render: () => <RouterLinksStory />};
 export const CustomRowRenderer: Story = {render: () => <CustomRowRendererStory />};
+
+// The application keeps successful data and owns retrying and clearing the error.
+const LoadErrorStory = ({background = false}: {background?: boolean}) => {
+    const [failed, setFailed] = useState(true);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (!loading) return undefined;
+        const timeout = window.setTimeout(() => {
+            setFailed(false);
+            setLoading(false);
+        }, 800);
+        return () => window.clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+        <div style={{width: 360, height: 500}}>
+            <TutorialsHistory
+                items={background || !failed ? ENGINE_ITEMS : []}
+                loading={loading}
+                search={{onUpdate: action('onSearchUpdate')}}
+                engineFilter={{engines: ENGINES, onUpdate: action('onEngineUpdate')}}
+                error={
+                    failed ? (
+                        <Alert
+                            theme="danger"
+                            title={
+                                background
+                                    ? 'Could not refresh tutorials'
+                                    : 'Could not load tutorials'
+                            }
+                            message={
+                                background
+                                    ? 'Previously loaded results are still available.'
+                                    : 'Try loading the list again.'
+                            }
+                            actions={
+                                <Button loading={loading} onClick={() => setLoading(true)}>
+                                    Retry
+                                </Button>
+                            }
+                        />
+                    ) : undefined
+                }
+            />
+        </div>
+    );
+};
+
+export const InitialLoadError: Story = {render: () => <LoadErrorStory />};
+export const BackgroundRefreshError: Story = {
+    render: () => <LoadErrorStory background />,
+};

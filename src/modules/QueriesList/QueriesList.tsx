@@ -37,6 +37,7 @@ export const QueriesList = <T extends QueryListRow>({
     onListItemClick,
     hasMore,
     loading,
+    error,
     onLoadMore,
     renderLink,
     className,
@@ -62,13 +63,19 @@ export const QueriesList = <T extends QueryListRow>({
     const isPanel = variant !== 'default';
     const hasSearchOrFilter =
         Boolean(searchValue.trim()) || filter?.isChanged === true || isFilterActive === true;
-    const hideSearch = hideSearchWhenEmpty && !items.length && !loading && !hasSearchOrFilter;
+    const hasError = error !== undefined && error !== null && typeof error !== 'boolean';
+    const hideSearch =
+        hideSearchWhenEmpty && !items.length && !loading && !hasSearchOrFilter && !hasError;
+    const errorContent = hasError ? (
+        <div className={block('error', {inline: items.length > 0})}>{error}</div>
+    ) : null;
     const resolvedEmptyContent = isPanel
         ? getPanelEmptyContent(hasSearchOrFilter, emptyContent)
         : emptyContent;
     const rows = (
         <RowsList
             key={listKey}
+            className={hasError ? block('rows-with-error') : undefined}
             items={items}
             rowVariant={rowVariant}
             selectedRowId={selectedRowId}
@@ -78,8 +85,8 @@ export const QueriesList = <T extends QueryListRow>({
             getRowActions={getRowActions}
             renderRow={renderRow}
             showFiltersHint={Boolean(filter) || isFilterActive === true}
-            emptyContent={resolvedEmptyContent}
-            hasMore={hasMore}
+            emptyContent={hasError ? errorContent : resolvedEmptyContent}
+            hasMore={hasError ? false : hasMore}
             loading={loading}
             onLoadMore={onLoadMore}
             renderLink={renderLink}
@@ -129,6 +136,7 @@ export const QueriesList = <T extends QueryListRow>({
                 )
             }
         >
+            {items.length > 0 && errorContent}
             {isPanel ? (
                 <div className={block('body', {'has-items': items.length > 0})}>{rows}</div>
             ) : (
