@@ -27,6 +27,7 @@ export const SavedQueries = <T extends SavedQuery>({
     onListItemClick,
     hasMore,
     loading,
+    error,
     onLoadMore,
     renderLink,
     className,
@@ -62,6 +63,7 @@ export const SavedQueries = <T extends SavedQuery>({
             onListItemClick={onListItemClick}
             hasMore={hasMore}
             loading={loading}
+            error={error}
             onLoadMore={onLoadMore}
             renderLink={renderLink}
         />

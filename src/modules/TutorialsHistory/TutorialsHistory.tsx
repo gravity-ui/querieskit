@@ -24,6 +24,7 @@ export const TutorialsHistory = <T extends TutorialHistoryRow>({
     onListItemClick,
     hasMore,
     loading,
+    error,
     onLoadMore,
     renderLink,
     className,
@@ -52,6 +53,7 @@ export const TutorialsHistory = <T extends TutorialHistoryRow>({
             emptyContent={<EmptyContent variant="no-data" title={i18n('title_no-tutorials')} />}
             hasMore={hasMore}
             loading={loading}
+            error={error}
             onLoadMore={onLoadMore}
             renderLink={renderLink}
             onListItemClick={onListItemClick}

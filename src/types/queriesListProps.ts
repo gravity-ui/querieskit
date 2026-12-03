@@ -32,6 +32,12 @@ export type QueriesListProps<T extends QueryListRow> = QueryListPanelOptions & {
     onListItemClick?: (item: QueryListItem<T>) => void;
     hasMore?: boolean;
     loading?: boolean;
+    /**
+     * Application-owned load error. Replaces empty content, or appears above existing rows.
+     * Initial loading takes priority; automatic pagination pauses until the error is cleared.
+     * Null, undefined and false mean no error. The application owns retry and retains items.
+     */
+    error?: React.ReactNode;
     onLoadMore?: () => void;
     renderLink?: QueryListLinkRenderer;
 };

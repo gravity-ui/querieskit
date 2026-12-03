@@ -27,6 +27,7 @@ export const QueriesHistory = <T extends QueryHistoryRow>({
     onListItemClick,
     hasMore,
     loading,
+    error,
     onLoadMore,
     renderLink,
     className,
@@ -59,6 +60,7 @@ export const QueriesHistory = <T extends QueryHistoryRow>({
             onListItemClick={onListItemClick}
             hasMore={hasMore}
             loading={loading}
+            error={error}
             onLoadMore={onLoadMore}
             renderLink={renderLink}
         />

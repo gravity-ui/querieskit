@@ -1,7 +1,7 @@
 import {BASE_ITEMS} from './SavedQueries.stories.data';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
-import {Text} from '@gravity-ui/uikit';
+import {Alert, Button, Text} from '@gravity-ui/uikit';
 import {action} from 'storybook/actions';
 import {QueryListFilterConfig, QueryListItem, QueryListLinkRenderer} from '../../types/queryList';
 import {SavedQuery} from '../../types/savedQueries';
@@ -271,3 +271,56 @@ export const Paginated: Story = {render: () => <PaginatedStory />};
 export const RouterLinks: Story = {render: () => <RouterLinksStory />};
 export const CustomRowRenderer: Story = {render: () => <CustomRowRendererStory />};
 export const FullSearchUnavailable: Story = {render: () => <FullSearchUnavailableStory />};
+
+// The application keeps successful data and owns retrying and clearing the error.
+const LoadErrorStory = ({background = false}: {background?: boolean}) => {
+    const [failed, setFailed] = useState(true);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (!loading) return undefined;
+        const timeout = window.setTimeout(() => {
+            setFailed(false);
+            setLoading(false);
+        }, 800);
+        return () => window.clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+        <div style={{width: 360, height: 500}}>
+            <SavedQueries
+                items={background || !failed ? BASE_ITEMS : []}
+                loading={loading}
+                search={{onUpdate: action('onSearchUpdate')}}
+                filter={{fields: filterFields, onApply: action('onFilterApply')}}
+                error={
+                    failed ? (
+                        <Alert
+                            theme="danger"
+                            title={
+                                background
+                                    ? 'Could not refresh saved queries'
+                                    : 'Could not load saved queries'
+                            }
+                            message={
+                                background
+                                    ? 'Previously loaded results are still available.'
+                                    : 'Try loading the list again.'
+                            }
+                            actions={
+                                <Button loading={loading} onClick={() => setLoading(true)}>
+                                    Retry
+                                </Button>
+                            }
+                        />
+                    ) : undefined
+                }
+            />
+        </div>
+    );
+};
+
+export const InitialLoadError: Story = {render: () => <LoadErrorStory />};
+export const BackgroundRefreshError: Story = {
+    render: () => <LoadErrorStory background />,
+};

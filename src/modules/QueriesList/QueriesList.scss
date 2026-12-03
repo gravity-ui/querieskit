@@ -1,6 +1,24 @@
 .qp-queries-list {
   height: 100%;
 
+  &__error {
+    box-sizing: border-box;
+    height: 100%;
+    overflow: auto;
+    padding: var(--g-spacing-3);
+
+    &_inline {
+      height: auto;
+      max-height: 50%;
+      flex-shrink: 0;
+    }
+  }
+
+  &__rows-with-error {
+    min-height: 0;
+    flex: 1 1 0;
+  }
+
   &__body {
     flex: 1 1 0;
     min-height: 0;
