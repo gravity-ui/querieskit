@@ -23,6 +23,13 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.1.3](https://github.com/gravity-ui/querieskit/compare/v5.1.2...v5.1.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **QueryProgress:** fit graph to compact resizable panels ([831a244](https://github.com/gravity-ui/querieskit/commit/831a2443d5a8ed2e2a11586428a32a9d1d5a1aaf))
+
 ## [5.1.2](https://github.com/gravity-ui/querieskit/compare/v5.1.1...v5.1.2) (2026-12-04)
 
 
