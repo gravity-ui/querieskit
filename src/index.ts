@@ -1,3 +1,4 @@
+export {setLang} from './i18n';
 export * from './pages';
 export * from './components';
 export * from './modules';
