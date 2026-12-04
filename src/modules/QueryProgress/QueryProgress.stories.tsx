@@ -81,3 +81,64 @@ export const PopupNearViewportBottom: Story = {
         </div>
     ),
 };
+
+function CompactResizableProgress(args: React.ComponentProps<typeof QueryProgress>) {
+    const [height, setHeight] = useState(195);
+
+    return (
+        <Flex direction="column" gap={2}>
+            <Flex gap={2}>
+                <Button onClick={() => setHeight(195)}>Height 195 px</Button>
+                <Button onClick={() => setHeight(400)}>Height 400 px</Button>
+            </Flex>
+            <div style={{height, overflow: 'hidden'}}>
+                <QueryProgress {...args} />
+            </div>
+        </Flex>
+    );
+}
+
+export const CompactResizable: Story = {
+    args: {
+        graphProps: {
+            nodes: [
+                {id: 'completed', kind: 'operation', name: 'Completed node', status: 'completed'},
+            ],
+            edges: [],
+        },
+    },
+    render: (args) => <CompactResizableProgress {...args} />,
+};
+
+export const CompactLoading: Story = {
+    render: (args) => <CompactResizableProgress {...args} />,
+    args: {graphProps: {nodes: [], edges: [], loading: true}},
+};
+
+export const CompactEmpty: Story = {
+    render: (args) => <CompactResizableProgress {...args} />,
+    args: {graphProps: {nodes: [], edges: []}},
+};
+
+export const CompactError: Story = {
+    render: (args) => <CompactResizableProgress {...args} />,
+    args: {
+        graphProps: {
+            nodes: [],
+            edges: [],
+            errorContent: (
+                <>
+                    <span>Error details start</span>
+                    {Array.from({length: 30}, (_, index) => (
+                        <React.Fragment key={index}>
+                            <br />
+                            Failed operation details {index + 1}
+                        </React.Fragment>
+                    ))}
+                    <br />
+                    <span>Error details end</span>
+                </>
+            ),
+        },
+    },
+};

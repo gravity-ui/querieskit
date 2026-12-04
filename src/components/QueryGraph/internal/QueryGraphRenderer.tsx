@@ -11,9 +11,9 @@ import {type QueryGraphBlock, QueryGraphCanvasBlock} from './QueryGraphCanvasBlo
 import {QueryGraphConnection} from './QueryGraphConnection';
 import {QueryGraphPopup} from './QueryGraphPopup';
 import type {PopupState} from './queryGraphTypes';
+import {useQueryGraphCamera} from './useQueryGraphCamera';
 import './QueryGraphRenderer.scss';
 const block = cn('qp-query-graph');
-const FIT_PADDING = 120;
 const ZOOM_STEP = 0.08;
 const POPUP_PADDING = 16;
 const popupMiddlewares = [
@@ -115,7 +115,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
         const [camera, setCamera] = useState(graph.cameraService.getCameraState());
         const {scale} = camera;
         const {scaleMin, scaleMax} = graph.cameraService.getCameraState();
-        useGraphEvent(graph, 'camera-change', (nextCamera) => {
+        const {fit, automaticRef} = useQueryGraphCamera(graph, api, active, (nextCamera) => {
             setCamera({...nextCamera});
             setHoverAnchor(undefined);
             setHoveredNodeId(undefined);
@@ -199,22 +199,24 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             if (
                 attached &&
                 active &&
-                (!centeredRef.current || becameActive || (autoCenter && changed))
+                (!centeredRef.current ||
+                    (becameActive && automaticRef.current) ||
+                    (autoCenter && changed))
             ) {
                 frame = requestAnimationFrame(() => {
-                    api.zoomToViewPort({padding: FIT_PADDING});
+                    fit();
                     centeredRef.current = true;
                 });
             }
             previousActiveRef.current = Boolean(active);
-            previousStructureRef.current = structureKey;
+            if (active) previousStructureRef.current = structureKey;
             setPopup(undefined);
             setHoverAnchor(undefined);
             setHoveredNodeId(undefined);
             return () => {
                 if (frame !== undefined) cancelAnimationFrame(frame);
             };
-        }, [active, api, attached, autoCenter, setPopup, structureKey]);
+        }, [active, attached, autoCenter, automaticRef, fit, setPopup, structureKey]);
 
         const handleClick: NonNullable<React.ComponentProps<typeof GraphCanvas>['click']> = ({
             target,
@@ -300,7 +302,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                             view="raised"
                             pin="brick-brick"
                             aria-label={i18n('action_fit')}
-                            onClick={() => api.zoomToViewPort({padding: FIT_PADDING})}
+                            onClick={fit}
                         >
                             <Icon data={SquareDashed} />
                         </Button>

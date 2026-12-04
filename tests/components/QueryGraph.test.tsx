@@ -4,6 +4,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {QueryGraph} from '../../src/components/QueryGraph/QueryGraph';
+import {QueryGraphRenderer} from '../../src/components/QueryGraph/internal/QueryGraphRenderer';
 import type {QueryGraphNode, QueryGraphProps} from '../../src/types/queryGraph';
 
 const captured = vi.hoisted(() => ({
@@ -13,8 +14,14 @@ const captured = vi.hoisted(() => ({
     setEntities: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
-    api: {zoomToViewPort: vi.fn(), getGraphColors: vi.fn(), updateGraphColors: vi.fn()},
+    api: {zoomToRect: vi.fn(), getGraphColors: vi.fn(), updateGraphColors: vi.fn()},
     graph: {
+        hitTest: {
+            waitUsableRectUpdate: (callback: (rect: object) => void) => {
+                callback({x: 0, y: 0, width: 65, height: 65});
+                return () => {};
+            },
+        },
         cameraService: {
             getCameraState: () => ({x: 0, y: 0, scale: 0.1, scaleMin: 0.05, scaleMax: 2}),
             getRelativeXY: (x: number, y: number) => [x / 0.1, y / 0.1],
@@ -126,8 +133,8 @@ describe('QueryGraph interactions', () => {
         vi.stubGlobal(
             'ResizeObserver',
             class {
-                observe() {}
-                disconnect() {}
+                public observe() {}
+                public disconnect() {}
             },
         );
         vi.clearAllMocks();
@@ -215,6 +222,38 @@ describe('QueryGraph interactions', () => {
         expect(captured.setEntities.mock.lastCall?.[0].connections[0].selected).toBe(false);
     });
 
+    it('refits a graph changed while inactive even after manual navigation', () => {
+        vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+            callback(0);
+            return 1;
+        });
+        vi.stubGlobal('cancelAnimationFrame', vi.fn());
+        const setPopup = vi.fn();
+        const renderGraph = (active: boolean, structureKey: string) =>
+            act(() =>
+                root.render(
+                    <QueryGraphRenderer
+                        nodes={nodes}
+                        blocks={[]}
+                        connections={[]}
+                        active={active}
+                        autoCenter
+                        structureKey={structureKey}
+                        setPopup={setPopup}
+                    />,
+                ),
+            );
+        renderGraph(true, 'initial');
+        act(() => captured.canvas.onStateChanged({state: 'attached'}));
+        emit('camera-change', {x: 40});
+        captured.api.zoomToRect.mockClear();
+        renderGraph(false, 'initial');
+        renderGraph(false, 'changed');
+        expect(captured.api.zoomToRect).not.toHaveBeenCalled();
+        renderGraph(true, 'changed');
+        expect(captured.api.zoomToRect).toHaveBeenCalledOnce();
+    });
+
     it('updates progress and hovered text without recalculating layout or refitting the camera', () => {
         vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
             callback(0);
@@ -223,8 +262,8 @@ describe('QueryGraph interactions', () => {
         vi.stubGlobal('cancelAnimationFrame', vi.fn());
         render();
         act(() => captured.canvas.onStateChanged({state: 'attached'}));
-        expect(captured.api.zoomToViewPort).toHaveBeenCalledTimes(1);
-        captured.api.zoomToViewPort.mockClear();
+        expect(captured.api.zoomToRect).toHaveBeenCalledTimes(1);
+        captured.api.zoomToRect.mockClear();
         emit('mouseenter', nodeEvent());
         const initialLayoutCount = captured.calculateLayout.mock.calls.length;
         const updated = nodes.map((node) => ({
@@ -239,6 +278,6 @@ describe('QueryGraph interactions', () => {
         expect(captured.setEntities.mock.lastCall?.[0].blocks[0].meta.node.progress.fraction).toBe(
             0.75,
         );
-        expect(captured.api.zoomToViewPort).not.toHaveBeenCalled();
+        expect(captured.api.zoomToRect).not.toHaveBeenCalled();
     });
 });

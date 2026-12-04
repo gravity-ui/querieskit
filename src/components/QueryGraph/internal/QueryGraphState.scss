@@ -4,10 +4,12 @@
     @include layout.root;
     &__state {
         height: 100%;
-        min-height: 360px;
+        min-height: 0;
+        box-sizing: border-box;
+        overflow: auto;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: safe center;
+        justify-content: safe center;
         padding: var(--g-spacing-6);
         text-align: center;
     }
