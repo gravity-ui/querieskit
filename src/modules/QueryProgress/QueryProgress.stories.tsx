@@ -1,5 +1,6 @@
-import React from 'react';
+import React, {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
+import {Button, Flex, SegmentedRadioGroup, Text} from '@gravity-ui/uikit';
 
 import {demoEdges, demoNodes} from '../../components/QueryGraph/story/demoData';
 import {timelineItems, timelineStatuses} from '../QueryTimeline/story/demoData';
@@ -34,4 +35,49 @@ export const Timeline: Story = {args: {defaultView: 'timeline'}};
 
 export const WithoutTimelineData: Story = {
     args: {defaultView: 'timeline', timelineProps: undefined},
+};
+
+const popupHeights = {stages: 40, details: 390, jobs: 1200};
+
+function ResizableNodePopup() {
+    const [section, setSection] = useState('details');
+    const [clicked, setClicked] = useState(false);
+
+    return (
+        <Flex direction="column" gap={3}>
+            <Text variant="subheader-1">Node details</Text>
+            <SegmentedRadioGroup value={section} onUpdate={setSection}>
+                <SegmentedRadioGroup.Option value="stages">Stages</SegmentedRadioGroup.Option>
+                <SegmentedRadioGroup.Option value="details">Details</SegmentedRadioGroup.Option>
+                <SegmentedRadioGroup.Option value="jobs">Jobs</SegmentedRadioGroup.Option>
+            </SegmentedRadioGroup>
+            <Flex
+                direction="column"
+                justifyContent="space-between"
+                style={{height: popupHeights[section as keyof typeof popupHeights], flexShrink: 0}}
+            >
+                <Text>{section} content</Text>
+                <Button onClick={() => setClicked(true)}>
+                    {clicked ? 'Last item reached' : 'Last item'}
+                </Button>
+            </Flex>
+        </Flex>
+    );
+}
+
+export const PopupNearViewportBottom: Story = {
+    args: {
+        graphProps: {
+            nodes: [{id: 'operation', kind: 'operation', name: 'Operation', status: 'running'}],
+            edges: [],
+            renderNodePopup: () => <ResizableNodePopup />,
+        },
+    },
+    render: (args) => (
+        <div style={{paddingTop: 'max(0px, calc(100vh - 420px))'}}>
+            <div style={{height: 400}}>
+                <QueryProgress {...args} />
+            </div>
+        </div>
+    ),
 };

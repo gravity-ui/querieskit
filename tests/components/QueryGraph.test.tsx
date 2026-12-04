@@ -16,7 +16,8 @@ const captured = vi.hoisted(() => ({
     api: {zoomToViewPort: vi.fn(), getGraphColors: vi.fn(), updateGraphColors: vi.fn()},
     graph: {
         cameraService: {
-            getCameraState: () => ({scale: 0.1, scaleMin: 0.05, scaleMax: 2}),
+            getCameraState: () => ({x: 0, y: 0, scale: 0.1, scaleMin: 0.05, scaleMax: 2}),
+            getRelativeXY: (x: number, y: number) => [x / 0.1, y / 0.1],
             zoom: vi.fn(),
         },
     },
@@ -50,6 +51,8 @@ vi.mock('@gravity-ui/graph/react', () => ({
 }));
 vi.mock('@gravity-ui/uikit', () => ({
     useThemeValue: () => 'light',
+    Popup: ({children, open, className}: any) =>
+        open ? <div className={className}>{children}</div> : null,
     Button: ({children, view: _view, pin: _pin, ...props}: any) => (
         <button {...props}>{children}</button>
     ),
@@ -106,7 +109,13 @@ function nodeEvent(node = nodes[0], type = 'mouseenter') {
 function emit(name: string, event: any) {
     const handler = captured.handlers.get(name);
     if (!handler) throw new Error(`Missing graph event handler: ${name}`);
-    act(() => handler(event));
+    act(() =>
+        handler(
+            name === 'camera-change'
+                ? {...captured.graph.cameraService.getCameraState(), ...event}
+                : event,
+        ),
+    );
 }
 
 describe('QueryGraph interactions', () => {
@@ -114,6 +123,13 @@ describe('QueryGraph interactions', () => {
     let root: Root;
     beforeEach(() => {
         globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                observe() {}
+                disconnect() {}
+            },
+        );
         vi.clearAllMocks();
         captured.handlers.clear();
         container = document.createElement('div');
@@ -165,6 +181,23 @@ describe('QueryGraph interactions', () => {
         expect(container.querySelector('[data-popup]')).toBeNull();
         render();
         expect(tooltip()).toBeNull();
+    });
+
+    it('keeps the popup anchored through camera changes and updates its content', () => {
+        render();
+        act(() => captured.canvas.click(nodeEvent(nodes[0], 'click')));
+        const anchor = () =>
+            container.querySelector('.qp-query-graph__popup-anchor') as HTMLElement;
+        expect(anchor().style.left).toBe('100px');
+        expect(anchor().style.top).toBe('80px');
+        emit('camera-change', {x: 20, y: 30, scale: 0.2});
+        expect(anchor().style.left).toBe('220px');
+        expect(anchor().style.top).toBe('190px');
+        expect(container.querySelector('[data-popup]')).not.toBeNull();
+        render({nodes: nodes.map((node) => ({...node, name: 'Updated'}))});
+        expect(container.querySelector('[data-popup]')?.textContent).toBe('Updated');
+        act(() => captured.canvas.click({target: undefined, sourceEvent: new MouseEvent('click')}));
+        expect(container.querySelector('[data-popup]')).toBeNull();
     });
 
     it('closes hover content when the pointer leaves the graph container', () => {
