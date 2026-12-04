@@ -1,8 +1,9 @@
 import React, {useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
+import {flip, offset, shift, size} from '@floating-ui/dom';
 import {ECanDrag, GraphState, type TMultipointConnection} from '@gravity-ui/graph';
 import {GraphCanvas, useGraph, useGraphEvent} from '@gravity-ui/graph/react';
 import {MagnifierMinus, MagnifierPlus, SquareDashed} from '@gravity-ui/icons';
-import {Button, Icon, Tooltip, useThemeValue} from '@gravity-ui/uikit';
+import {Button, Icon, Popup, Tooltip, useThemeValue} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import type {QueryGraphNode, QueryGraphProps} from '../../../types/queryGraph';
 import i18n from '../i18n';
@@ -14,6 +15,26 @@ import './QueryGraphRenderer.scss';
 const block = cn('qp-query-graph');
 const FIT_PADDING = 120;
 const ZOOM_STEP = 0.08;
+const POPUP_PADDING = 16;
+const popupMiddlewares = [
+    offset(12),
+    flip({padding: POPUP_PADDING, fallbackPlacements: ['top-start', 'bottom-end', 'top-end']}),
+    shift({padding: POPUP_PADDING}),
+    size({
+        padding: POPUP_PADDING,
+        apply({availableWidth, availableHeight, elements}) {
+            // Popup's scrollable content is inside the positioned floating element.
+            elements.floating.style.setProperty(
+                '--qp-query-graph-popup-width',
+                `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+                '--qp-query-graph-popup-height',
+                `${Math.max(0, availableHeight)}px`,
+            );
+        },
+    }),
+];
 const renderEmptyBlock = () => <React.Fragment />;
 
 type RendererProps = Pick<
@@ -52,6 +73,27 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
         const previousActiveRef = useRef(false);
         const previousStructureRef = useRef(structureKey);
         const [attached, setAttached] = useState(false);
+        const [popupAnchor, setPopupAnchor] = useState<HTMLSpanElement | null>(null);
+        const [popupBody, setPopupBody] = useState<HTMLDivElement | null>(null);
+        const popupFloatingRef = useRef<HTMLDivElement | null>(null);
+        useEffect(() => {
+            if (!popupBody) return undefined;
+            // Measure intrinsic content, not the capped scroll container. Otherwise a
+            // short-to-tall tab switch keeps the old cap and prevents flip from running.
+            let frame: number | undefined;
+            const observer = new ResizeObserver(() => {
+                if (frame !== undefined) cancelAnimationFrame(frame);
+                // Let any in-flight autoUpdate finish before invalidating its size cap.
+                frame = requestAnimationFrame(() => {
+                    popupFloatingRef.current?.style.removeProperty('--qp-query-graph-popup-height');
+                });
+            });
+            observer.observe(popupBody);
+            return () => {
+                observer.disconnect();
+                if (frame !== undefined) cancelAnimationFrame(frame);
+            };
+        }, [popupBody]);
         const [hoveredNodeId, setHoveredNodeId] = useState<string>();
         const [hoverAnchor, setHoverAnchor] = useState<{left: number; top: number}>();
         const themeValue = useThemeValue();
@@ -70,10 +112,11 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                 blockComponents: {'query-node': QueryGraphCanvasBlock},
             },
         });
-        const [scale, setScale] = useState(graph.cameraService.getCameraState().scale);
+        const [camera, setCamera] = useState(graph.cameraService.getCameraState());
+        const {scale} = camera;
         const {scaleMin, scaleMax} = graph.cameraService.getCameraState();
-        useGraphEvent(graph, 'camera-change', ({scale: nextScale}) => {
-            setScale(nextScale);
+        useGraphEvent(graph, 'camera-change', (nextCamera) => {
+            setCamera({...nextCamera});
             setHoverAnchor(undefined);
             setHoveredNodeId(undefined);
         });
@@ -186,19 +229,11 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             }
             const mouseEvent = sourceEvent as MouseEvent;
             const rect = rootRef.current.getBoundingClientRect();
-            const left = Math.min(
-                Math.max(16, mouseEvent.clientX - rect.left + 12),
-                rect.width - 456,
+            const [x, y] = graph.cameraService.getRelativeXY(
+                mouseEvent.clientX - rect.left,
+                mouseEvent.clientY - rect.top,
             );
-            const top = Math.min(
-                Math.max(16, mouseEvent.clientY - rect.top + 12),
-                rect.height - 240,
-            );
-            setPopup({
-                nodeId: state.meta.node.id,
-                left: Math.max(16, left),
-                top: Math.max(16, top),
-            });
+            setPopup({nodeId: state.meta.node.id, x, y});
             onNodeClick?.(state.meta.node, mouseEvent);
         };
 
@@ -282,10 +317,34 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                         </Button>
                     </Tooltip>
                 </div>
-                {popup && popupContent !== null && (
-                    <div className={block('popup')} style={{left: popup.left, top: popup.top}}>
-                        {popupContent}
-                    </div>
+                {active && popup && popupContent !== null && (
+                    <>
+                        <span
+                            ref={setPopupAnchor}
+                            className={block('popup-anchor')}
+                            aria-hidden
+                            style={{
+                                left: popup.x * scale + camera.x,
+                                top: popup.y * scale + camera.y,
+                            }}
+                        />
+                        <Popup
+                            open={Boolean(popupAnchor)}
+                            anchorElement={popupAnchor}
+                            strategy="fixed"
+                            placement="bottom-start"
+                            floatingMiddlewares={popupMiddlewares}
+                            floatingRef={popupFloatingRef}
+                            className={block('popup')}
+                            onOpenChange={(open) => {
+                                if (!open) setPopup(undefined);
+                            }}
+                        >
+                            <div ref={setPopupBody} className={block('popup-body')}>
+                                {popupContent}
+                            </div>
+                        </Popup>
+                    </>
                 )}
             </div>
         );
