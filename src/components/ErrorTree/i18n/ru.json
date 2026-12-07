@@ -1,6 +1,9 @@
 {
   "field_attributes": "Атрибуты",
   "field_code": "Код",
+  "action_expand-message": "Развернуть сообщение",
+  "action_collapse-message": "Свернуть сообщение",
+  "action_go-to-position": "Перейти к {{position}}",
   "action_show-all": "Показать все",
   "action_show-parent": "Показать родителя",
   "context_intermediate-messages": {

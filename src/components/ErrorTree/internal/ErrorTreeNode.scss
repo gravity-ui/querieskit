@@ -50,6 +50,11 @@
         font-family: var(--g-font-family-monospace);
     }
 
+    &__preview {
+        flex: 1 1 12em;
+        min-inline-size: 0;
+    }
+
     &__message,
     &__message-button {
         flex: 1 1 auto;

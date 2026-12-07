@@ -7,7 +7,11 @@ import './ErrorTreeChildren.scss';
 
 type ErrorTreeChildrenProps = Pick<
     ErrorTreeProps,
-    'defaultExpanded' | 'defaultInfoExpanded' | 'renderAttributes' | 'onPositionClick'
+    | 'defaultExpanded'
+    | 'defaultInfoExpanded'
+    | 'messagePreviewLength'
+    | 'renderAttributes'
+    | 'onPositionClick'
 > & {
     className?: string;
     items: ErrorTreeItem[];

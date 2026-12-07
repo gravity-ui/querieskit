@@ -1,0 +1,14 @@
+.qp-error-tree-message-preview {
+    &__toggle {
+        margin-inline-start: var(--g-spacing-1);
+    }
+
+    &__text {
+        color: var(--g-color-text-primary);
+        font-family: var(--g-font-family-monospace);
+        font-size: var(--g-text-code-2-font-size);
+        line-height: var(--g-text-code-2-line-height);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+}

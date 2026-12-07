@@ -11,6 +11,7 @@ import cn from 'bem-cn-lite';
 import type {ErrorTreeItem, ErrorTreeProps} from '../../../types/errorTree';
 import {formatAttributes} from '../helpers/formatAttributes';
 import i18n from '../i18n';
+import {MessagePreview} from './MessagePreview';
 import {ErrorTreeChildren} from './ErrorTreeChildren';
 
 import './ErrorTreeNode.scss';
@@ -25,7 +26,11 @@ const SEVERITY_ICONS = {
 
 type ErrorTreeNodeProps = Pick<
     ErrorTreeProps,
-    'defaultExpanded' | 'defaultInfoExpanded' | 'renderAttributes' | 'onPositionClick'
+    | 'defaultExpanded'
+    | 'defaultInfoExpanded'
+    | 'messagePreviewLength'
+    | 'renderAttributes'
+    | 'onPositionClick'
 > & {
     className?: string;
     item: ErrorTreeItem;
@@ -35,6 +40,63 @@ type ErrorTreeNodeProps = Pick<
     onShowParent?: () => void;
 };
 
+function renderMessage(
+    item: ErrorTreeItem,
+    previewLength: number | undefined,
+    onPositionClick: ErrorTreeProps['onPositionClick'],
+) {
+    const {message, position} = item;
+    const coordinates = position && `${position.row}:${position.column}`;
+    const navigate =
+        position && onPositionClick ? () => onPositionClick(item, position) : undefined;
+    const positionText = position && <span className={block('position')}>{coordinates}</span>;
+
+    if (previewLength !== undefined) {
+        return (
+            <>
+                {navigate ? (
+                    <Button
+                        view="flat-secondary"
+                        size="s"
+                        aria-label={i18n('action_go-to-position', {position: coordinates})}
+                        onClick={navigate}
+                    >
+                        {coordinates}
+                    </Button>
+                ) : (
+                    positionText
+                )}
+                <MessagePreview
+                    className={block('preview')}
+                    message={message}
+                    length={previewLength}
+                />
+            </>
+        );
+    }
+
+    return (
+        <>
+            {positionText}
+            {navigate ? (
+                <Button
+                    view="flat-secondary"
+                    size="s"
+                    className={block('message-button')}
+                    title={message}
+                    onClick={navigate}
+                >
+                    {message}
+                </Button>
+            ) : (
+                <span className={block('message')} title={message}>
+                    {message}
+                </span>
+            )}
+        </>
+    );
+}
+
 export function ErrorTreeNode({
     className,
     item,
@@ -42,6 +104,7 @@ export function ErrorTreeNode({
     defaultExpanded = true,
     defaultInfoExpanded = false,
     defaultNodeExpanded,
+    messagePreviewLength,
     renderAttributes,
     onPositionClick,
     renderChildren,
@@ -51,7 +114,6 @@ export function ErrorTreeNode({
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
     const hasAttributes = item.attributes !== undefined;
-    const position = item.position;
     const hasCode = item.code !== undefined;
     const formattedAttributes = hasAttributes ? formatAttributes(item.attributes) : null;
 
@@ -72,7 +134,12 @@ export function ErrorTreeNode({
     }
 
     const line = (
-        <Flex alignItems="center" gap={2} className={block('line')}>
+        <Flex
+            alignItems="center"
+            gap={2}
+            wrap={messagePreviewLength === undefined ? undefined : 'wrap'}
+            className={block('line')}
+        >
             {onShowParent && (
                 <Button
                     view="flat-secondary"
@@ -90,6 +157,7 @@ export function ErrorTreeNode({
                 size={16}
                 className={block('severity-icon', {[item.severity]: true})}
             />
+            {item.severityLabel && <Text>{item.severityLabel}</Text>}
             {hasAttributes && (
                 <Button
                     view="flat-secondary"
@@ -101,24 +169,7 @@ export function ErrorTreeNode({
                     <Icon data={attributesExpanded ? ChevronUpIcon : ChevronDownIcon} size={16} />
                 </Button>
             )}
-            {position && (
-                <span className={block('position')}>{`${position.row}:${position.column}`}</span>
-            )}
-            {position && onPositionClick ? (
-                <Button
-                    view="flat-secondary"
-                    size="s"
-                    className={block('message-button')}
-                    title={item.message}
-                    onClick={() => onPositionClick(item, position)}
-                >
-                    {item.message}
-                </Button>
-            ) : (
-                <span className={block('message')} title={item.message}>
-                    {item.message}
-                </span>
-            )}
+            {renderMessage(item, messagePreviewLength, onPositionClick)}
             {hasCode && (
                 <span className={block('code')}>{`${i18n('field_code')}: ${item.code}`}</span>
             )}
@@ -139,6 +190,7 @@ export function ErrorTreeNode({
                             level={level + 1}
                             defaultExpanded={defaultExpanded}
                             defaultInfoExpanded={defaultInfoExpanded}
+                            messagePreviewLength={messagePreviewLength}
                             renderAttributes={renderAttributes}
                             onPositionClick={onPositionClick}
                         />

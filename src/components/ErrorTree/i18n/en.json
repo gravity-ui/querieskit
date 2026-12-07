@@ -1,6 +1,9 @@
 {
   "field_attributes": "Attributes",
   "field_code": "Code",
+  "action_expand-message": "Expand message",
+  "action_collapse-message": "Collapse message",
+  "action_go-to-position": "Go to {{position}}",
   "action_show-all": "Show all",
   "action_show-parent": "Show parent",
   "context_intermediate-messages": {

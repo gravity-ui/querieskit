@@ -52,12 +52,15 @@ describe('ErrorTree', () => {
         return button(message, 'button[aria-expanded]');
     }
     function button(message: string, selector: string) {
-        const result = node(message).querySelector<HTMLButtonElement>(selector);
-        if (!result) throw new Error(`Missing button: ${message} ${selector}`);
-        return result;
+        return findButton(node(message), selector);
     }
-    function click(button: HTMLButtonElement) {
-        act(() => button.click());
+    function click(target: HTMLButtonElement) {
+        act(() => target.click());
+    }
+    function findButton(scope: Element, selector: string) {
+        const result = scope.querySelector<HTMLButtonElement>(selector);
+        if (!result) throw new Error(`Missing button: ${selector}`);
+        return result;
     }
     it('renders empty, single and multiple sources without a synthetic root', () => {
         render({roots: []});
@@ -119,5 +122,60 @@ describe('ErrorTree', () => {
         render({roots: [roots[1], roots[0]], onPositionClick, renderAttributes});
         expect(node('Message a').textContent).toContain('a: a');
         expect(node('Message b').textContent).not.toContain('b: b');
+    });
+    it('shows messages up to the preview length and expands only the selected message', () => {
+        const exact: ErrorTreeItem = {
+            id: 'exact',
+            severity: 'info',
+            severityLabel: 'nOtIcE',
+            message: 'a'.repeat(199) + '😀',
+        };
+        const preview = 'b'.repeat(199) + '😀';
+        const long = {...exact, id: 'long', message: preview + '!'};
+        const sibling = {...exact, id: 'sibling', message: 'c'.repeat(201)};
+        render({roots: [exact, long, sibling], messagePreviewLength: 200});
+        const [first, second, third] = container.querySelectorAll('.qp-error-tree__node');
+        expect(first.textContent).toContain(exact.message);
+        expect(first.textContent).toContain('nOtIcE');
+        expect(first.querySelector('button')).toBeNull();
+        expect(second.textContent).toContain(preview + '…');
+        expect(second.textContent).not.toContain(long.message);
+        const expand = findButton(second, 'button[aria-expanded="false"]');
+        click(expand);
+        expect(second.textContent).toContain(long.message);
+        expect(third.textContent).not.toContain(sibling.message);
+        click(findButton(second, 'button[aria-expanded="true"]'));
+        expect(second.textContent).not.toContain(long.message);
+    });
+    it('keeps expansion separate from position, attributes and child disclosure actions', () => {
+        const item = {...branch('a'), message: 'x'.repeat(201), children: [branch('b')]};
+        const onPositionClick = vi.fn();
+        render({roots: [item], messagePreviewLength: 200, onPositionClick});
+        const [parent, child] = container.querySelectorAll('.qp-error-tree__node');
+        click(findButton(parent, '.qp-error-tree__attributes-button'));
+        click(findButton(child, 'button[aria-expanded="false"]'));
+        const line = parent.querySelector('.qp-error-tree__line');
+        if (!line) throw new Error('Missing parent message line');
+        const expand = findButton(line, 'button[aria-expanded="false"]');
+        expand.focus();
+        expect(document.activeElement).toBe(expand);
+        click(expand);
+        expect(line.textContent).toContain(item.message);
+        click(findButton(line, 'button[aria-expanded="true"]'));
+        expect(onPositionClick).not.toHaveBeenCalled();
+        expect(parent.querySelector('.qp-error-tree__attributes')?.textContent).toContain('"a"');
+        expect(findButton(child, 'button[aria-expanded]').getAttribute('aria-expanded')).toBe(
+            'true',
+        );
+        expect(parent.querySelector('button button')).toBeNull();
+        const position = [...line.querySelectorAll('button')].find((element) =>
+            element.textContent?.includes('1:3'),
+        );
+        if (!position) throw new Error('Missing position button');
+        position.focus();
+        expect(document.activeElement).toBe(position);
+        click(position);
+        expect(onPositionClick).toHaveBeenCalledTimes(1);
+        expect(onPositionClick).toHaveBeenCalledWith(item, item.position);
     });
 });

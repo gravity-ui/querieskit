@@ -77,6 +77,24 @@ type Story = StoryObj<typeof ErrorTree>;
 
 export const Default: Story = {};
 
+export const ExpandableMessage: Story = {
+    args: {
+        messagePreviewLength: 200,
+        roots: [
+            {
+                id: 'ambiguous-column',
+                severity: 'error',
+                severityLabel: 'AnalysisError',
+                message:
+                    'The column "name" is ambiguous because both tables in the join expose a column with that name. ' +
+                    'Qualify the column with the table alias used in the FROM clause so the query can resolve ' +
+                    'which value to include in the result.',
+                position: {row: 12, column: 8},
+            },
+        ],
+    },
+};
+
 export const CustomAttributes: Story = {
     args: {
         renderAttributes: (attributes) => (

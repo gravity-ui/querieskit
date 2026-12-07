@@ -11,9 +11,17 @@ export function ErrorTree({
     className,
     defaultExpanded = true,
     defaultInfoExpanded = false,
+    messagePreviewLength,
     renderAttributes,
     onPositionClick,
 }: ErrorTreeProps) {
+    const previewLength =
+        messagePreviewLength !== undefined &&
+        Number.isSafeInteger(messagePreviewLength) &&
+        messagePreviewLength >= 0
+            ? messagePreviewLength
+            : undefined;
+
     return (
         <div className={block(null, className)}>
             {roots.map((root) => (
@@ -24,6 +32,7 @@ export function ErrorTree({
                     defaultNodeExpanded={defaultExpanded}
                     defaultExpanded={defaultExpanded}
                     defaultInfoExpanded={defaultInfoExpanded}
+                    messagePreviewLength={previewLength}
                     renderAttributes={renderAttributes}
                     onPositionClick={onPositionClick}
                 />
