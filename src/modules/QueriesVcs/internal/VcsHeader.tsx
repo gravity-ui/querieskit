@@ -1,10 +1,10 @@
 import React from 'react';
-import {Flex, Select, Spin, Text} from '@gravity-ui/uikit';
+import {CircleQuestion} from '@gravity-ui/icons';
+import {Button, Flex, Icon, Select, Spin, Text, Tooltip} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import {NavigationActionButtons} from '../../../components/NavigationActionButtons';
 import type {VcsHeaderContext} from '../../../types/queriesVcs';
 import i18n from '../i18n';
-import {VcsProviderControl} from './VcsProviderControl';
 import './VcsHeader.scss';
 
 const block = cn('qp-vcs-header');
@@ -72,40 +72,37 @@ export function VcsHeader({
                 return (
                     <Flex key={id} direction="column" gap={1}>
                         {!hidden && (
-                            <Select
-                                aria-label={title}
-                                placeholder={title}
-                                value={value === undefined ? [] : [value]}
-                                width="max"
-                                filterable
-                                renderControl={
-                                    id === 'provider' && hasProviderHint
-                                        ? (controlProps) => (
-                                              <VcsProviderControl
-                                                  triggerProps={controlProps.triggerProps}
-                                                  disabled={controlProps.disabled}
-                                                  controlRef={controlProps.ref}
-                                                  title={
-                                                      config.items.find((item) => item.id === value)
-                                                          ?.title ?? title
-                                                  }
-                                                  placeholder={value === undefined}
-                                                  hint={providerHint}
-                                              />
-                                          )
-                                        : undefined
-                                }
-                                loading={config.loading}
-                                disabled={disabled || config.loading || Boolean(config.error)}
-                                options={config.items.map((item) => ({
-                                    value: item.id,
-                                    content: item.title,
-                                    disabled: item.disabled,
-                                }))}
-                                onUpdate={([next]) => {
-                                    if (next !== value) update(next);
-                                }}
-                            />
+                            <Flex alignItems="center" gap={1}>
+                                <Select
+                                    aria-label={title}
+                                    className={block('selector')}
+                                    placeholder={title}
+                                    value={value === undefined ? [] : [value]}
+                                    width="max"
+                                    filterable
+                                    loading={config.loading}
+                                    disabled={disabled || config.loading || Boolean(config.error)}
+                                    options={config.items.map((item) => ({
+                                        value: item.id,
+                                        content: item.title,
+                                        disabled: item.disabled,
+                                    }))}
+                                    onUpdate={([next]) => {
+                                        if (next !== value) update(next);
+                                    }}
+                                />
+                                {id === 'provider' && hasProviderHint && (
+                                    <Tooltip content={providerHint}>
+                                        <Button
+                                            view="flat"
+                                            size="s"
+                                            aria-label={i18n('action_provider-help')}
+                                        >
+                                            <Icon data={CircleQuestion} size={16} />
+                                        </Button>
+                                    </Tooltip>
+                                )}
+                            </Flex>
                         )}
                         {id === 'repository' && config.loading && (
                             <Flex alignItems="center" gap={1} role="status">

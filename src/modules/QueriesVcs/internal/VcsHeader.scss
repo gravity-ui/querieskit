@@ -1,3 +1,8 @@
 .qp-vcs-header {
     min-width: 0;
+
+    &__selector {
+        flex: 1;
+        min-width: 0;
+    }
 }

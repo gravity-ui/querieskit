@@ -142,7 +142,7 @@ describe('QueriesVcs', () => {
         const help = container.querySelector<HTMLButtonElement>('[aria-label="VCS help"]');
         const provider = container.querySelector<HTMLButtonElement>('[aria-label="VCS"]');
         expect(help).toBeTruthy();
-        expect(provider?.contains(help)).toBe(false);
+        expect(help?.closest('.g-select')).toBeNull();
         await act(async () => help?.focus());
         expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
             'Configure VCS tokens in Settings.',
