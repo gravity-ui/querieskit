@@ -61,7 +61,7 @@ export type VcsHeaderContext = {
     /** The standard header shows a selector only when there is more than one item. */
     repositories?: VcsSelectorConfig;
     branches: VcsSelectorConfig;
-    /** Tooltip content shown inside the provider selector, before its arrow. */
+    /** Tooltip content shown to the right of the provider selector. */
     providerHint?: ReactNode;
     actions: NavigationAction<VcsLocation>[];
 };
