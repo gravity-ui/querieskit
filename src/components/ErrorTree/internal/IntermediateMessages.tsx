@@ -13,7 +13,11 @@ const block = cn('qp-error-tree');
 
 type IntermediateMessagesProps = Pick<
     ErrorTreeProps,
-    'defaultExpanded' | 'defaultInfoExpanded' | 'renderAttributes' | 'onPositionClick'
+    | 'defaultExpanded'
+    | 'defaultInfoExpanded'
+    | 'messagePreviewLength'
+    | 'renderAttributes'
+    | 'onPositionClick'
 > & {
     item: ErrorTreeItem;
     level: number;
@@ -24,6 +28,7 @@ export function IntermediateMessages({
     level,
     defaultExpanded = true,
     defaultInfoExpanded = false,
+    messagePreviewLength,
     renderAttributes,
     onPositionClick,
 }: IntermediateMessagesProps) {
@@ -53,6 +58,7 @@ export function IntermediateMessages({
                     defaultNodeExpanded={showAllVersion > 0 || currentDefaultExpanded}
                     defaultExpanded={defaultExpanded}
                     defaultInfoExpanded={defaultInfoExpanded}
+                    messagePreviewLength={messagePreviewLength}
                     renderAttributes={renderAttributes}
                     onPositionClick={onPositionClick}
                     onShowParent={
@@ -72,6 +78,7 @@ export function IntermediateMessages({
             hiddenItems,
             level,
             onPositionClick,
+            messagePreviewLength,
             renderAttributes,
             showAllVersion,
             terminalItem,
@@ -88,6 +95,7 @@ export function IntermediateMessages({
                 }
                 defaultExpanded={defaultExpanded}
                 defaultInfoExpanded={defaultInfoExpanded}
+                messagePreviewLength={messagePreviewLength}
                 renderAttributes={renderAttributes}
                 onPositionClick={onPositionClick}
             />
