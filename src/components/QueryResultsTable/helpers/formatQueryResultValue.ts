@@ -2,6 +2,7 @@ import unipika from '@gravity-ui/unipika';
 import type {
     QueryResultCellOptions,
     QueryResultDataType,
+    QueryResultFormattedValue,
     QueryResultFormatterSettings,
 } from '../../../types/queryResults';
 
@@ -18,6 +19,7 @@ const DEFAULT_FORMATTER_SETTINGS: QueryResultFormatterSettings = {
 export type FormattedQueryResultValue =
     | {
           html: string;
+          fullHtml?: string;
           text: string;
           error: false;
           isIncomplete: boolean;
@@ -72,13 +74,42 @@ function resolveCompleteness(
     };
 }
 
+function formatPreparedValue(
+    prepared: QueryResultFormattedValue,
+    options?: QueryResultCellOptions,
+    maxInlineTextLength?: number,
+): FormattedQueryResultValue {
+    if (
+        typeof prepared.html !== 'string' ||
+        typeof prepared.text !== 'string' ||
+        (prepared.fullHtml !== undefined && typeof prepared.fullHtml !== 'string')
+    ) {
+        return {error: true, html: '', text: ''};
+    }
+    const isIncomplete = options?.isIncomplete ?? prepared.isIncomplete ?? false;
+    const tag = options?.tag ?? prepared.tag;
+    const isTooLarge = exceedsInlineLimit(prepared.text, tag, maxInlineTextLength);
+    const hidden = isTooLarge || (isIncomplete && tag !== undefined);
+    return {
+        html: hidden ? '' : prepared.html,
+        fullHtml: hidden ? undefined : prepared.fullHtml,
+        text: options?.copyText ?? prepared.text,
+        error: false,
+        isIncomplete,
+        tag,
+        isTooLarge,
+    };
+}
+
 export function formatQueryResultValue(
     value: unknown,
     type: QueryResultDataType,
     settings?: QueryResultFormatterSettings,
     options?: QueryResultCellOptions,
     maxInlineTextLength?: number,
+    prepared?: QueryResultFormattedValue,
 ): FormattedQueryResultValue {
+    if (prepared !== undefined) return formatPreparedValue(prepared, options, maxInlineTextLength);
     const formatterSettings = {
         ...DEFAULT_FORMATTER_SETTINGS,
         ...settings,

@@ -1,12 +1,10 @@
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
+import {Flex, Text} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import {QueryResultsTable} from '../../components/QueryResultsTable';
-import {FieldsSelector} from '../../components/FieldsSelector';
 import type {QueryResultsProps, QueryResultsView} from '../../types/queryResults';
 import {QueryResultsSchema} from './internal/QueryResultsSchema';
-import {TransposeIcon} from './internal/TransposeIcon';
-import i18n from './i18n';
+import {QueryResultsToolbar} from './internal/QueryResultsToolbar';
 
 import './QueryResults.scss';
 
@@ -21,6 +19,8 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     loading,
     errorContent,
     rowKey,
+    footerRows,
+    renderColumnHeader,
     sortOrder,
     onSort,
     startIndex,
@@ -35,11 +35,18 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     collapseAfterLines,
     maxInlineTextLength,
     getCellValue,
+    getFormattedValue,
+    renderCellContent,
     getCellOptions,
     getCellType,
     onCellPreview,
     title,
     toolbarContent,
+    hideToolbar,
+    hideViewSwitcher,
+    hideRowCount,
+    renderToolbar,
+    footerContent,
     actions,
     pagination,
     columnVisibility,
@@ -61,19 +68,6 @@ export function QueryResults<TRow extends Record<string, unknown>>({
             return column ? [column] : [];
         });
     }, [columns, columnVisibility?.value]);
-
-    useLayoutEffect(() => {
-        const toolbar = toolbarRef.current;
-        if (!toolbar || stickyHead === false) return undefined;
-
-        const measure = () => setToolbarHeight(toolbar.getBoundingClientRect().height);
-        measure();
-        if (!globalThis.ResizeObserver) return undefined;
-
-        const observer = new ResizeObserver(measure);
-        observer.observe(toolbar);
-        return () => observer.disconnect();
-    }, [view, stickyHead]);
 
     const handleViewChange = useCallback(
         (nextView: string) => {
@@ -110,6 +104,8 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                 rows={rows}
                 loading={loading}
                 rowKey={rowKey}
+                footerRows={footerRows}
+                renderColumnHeader={renderColumnHeader}
                 sortOrder={sortOrder}
                 onSort={onSort}
                 startIndex={startIndex}
@@ -124,6 +120,8 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                 collapseAfterLines={collapseAfterLines}
                 maxInlineTextLength={maxInlineTextLength}
                 getCellValue={getCellValue}
+                getFormattedValue={getFormattedValue}
+                renderCellContent={renderCellContent}
                 getCellOptions={getCellOptions}
                 getCellType={getCellType}
                 onCellPreview={onCellPreview}
@@ -131,90 +129,70 @@ export function QueryResults<TRow extends Record<string, unknown>>({
         );
     }
 
+    const defaultToolbar = (
+        <QueryResultsToolbar
+            columns={columns}
+            view={view}
+            onViewChange={handleViewChange}
+            visibleRows={rows.length}
+            totalRows={totalRows}
+            hideViewSwitcher={hideViewSwitcher}
+            hideRowCount={hideRowCount}
+            toolbarContent={toolbarContent}
+            pagination={pagination}
+            actions={actions}
+            transposed={transposed}
+            onTransposedChange={onTransposedChange}
+            loading={loading}
+            errorContent={errorContent}
+            footerRows={footerRows}
+            hasVisibleColumns={displayedColumns.length > 0}
+            columnVisibility={columnVisibility}
+        />
+    );
+    let toolbar: React.ReactNode = null;
+    if (!hideToolbar) {
+        toolbar = renderToolbar ? renderToolbar({view, defaultToolbar}) : defaultToolbar;
+    }
+    const hasToolbar = toolbar !== null && toolbar !== undefined && toolbar !== false;
+
+    useLayoutEffect(() => {
+        const toolbarElement = toolbarRef.current;
+        if (!toolbarElement || stickyHead === false) {
+            setToolbarHeight(0);
+            return undefined;
+        }
+
+        const measure = () => setToolbarHeight(toolbarElement.getBoundingClientRect().height);
+        measure();
+        if (!globalThis.ResizeObserver) return undefined;
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(toolbarElement);
+        return () => observer.disconnect();
+    }, [view, stickyHead, hasToolbar]);
+
     return (
         <Flex direction="column" className={block(null, className)}>
             {title && <Text variant="subheader-1">{title}</Text>}
-            <Flex ref={toolbarRef} gap={2} wrap alignItems="center" className={block('toolbar')}>
-                <SegmentedRadioGroup
-                    value={view}
-                    onUpdate={handleViewChange}
-                    width="auto"
-                    size="m"
-                    className={block('views')}
+            {hasToolbar && (
+                <Flex
+                    ref={toolbarRef}
+                    gap={2}
+                    wrap
+                    alignItems="center"
+                    className={block('toolbar')}
                 >
-                    <SegmentedRadioGroup.Option value="result">
-                        {i18n('tab_result')}
-                    </SegmentedRadioGroup.Option>
-                    <SegmentedRadioGroup.Option value="schema">
-                        {i18n('tab_schema')}
-                    </SegmentedRadioGroup.Option>
-                </SegmentedRadioGroup>
-                <Text color="secondary" className={block('rows-info')}>
-                    {i18n('context_rows-info', {
-                        count: totalRows,
-                        visible: rows.length,
-                        total: totalRows,
-                    })}
-                </Text>
-                {toolbarContent && <div className={block('toolbar-content')}>{toolbarContent}</div>}
-                {view === 'result' && pagination?.hasMore && (
-                    <Button
-                        loading={pagination.loading}
-                        disabled={pagination.loading}
-                        onClick={() => {
-                            if (pagination.hasMore && !pagination.loading) pagination.onLoadMore();
-                        }}
-                    >
-                        {pagination.buttonLabel ?? i18n('action_load-more')}
-                    </Button>
-                )}
-                {(actions || (view === 'result' && (onTransposedChange || columnVisibility))) && (
-                    <Flex gap={2} alignItems="center" className={block('actions')}>
-                        {actions}
-                        {view === 'result' && onTransposedChange && (
-                            <Tooltip content={i18n('action_transpose')}>
-                                <Button
-                                    view="flat"
-                                    size="m"
-                                    selected={transposed}
-                                    aria-label={i18n('action_transpose')}
-                                    aria-pressed={transposed}
-                                    disabled={Boolean(
-                                        loading ||
-                                        errorContent ||
-                                        rows.length === 0 ||
-                                        displayedColumns.length === 0,
-                                    )}
-                                    onClick={() => onTransposedChange(!transposed)}
-                                >
-                                    <Icon data={TransposeIcon} size={16} />
-                                </Button>
-                            </Tooltip>
-                        )}
-                        {view === 'result' && columnVisibility && (
-                            <FieldsSelector
-                                fields={columns.map((column) => ({
-                                    id: column.name,
-                                    title: column.header ?? column.name,
-                                    searchText:
-                                        typeof column.header === 'string'
-                                            ? column.header
-                                            : column.name,
-                                }))}
-                                value={
-                                    columnVisibility.value ?? columns.map((column) => column.name)
-                                }
-                                onChange={columnVisibility.onChange}
-                                buttonLabel={columnVisibility.buttonLabel}
-                                applyMode="explicit"
-                                searchable
-                                showSelectedCount
-                            />
-                        )}
-                    </Flex>
-                )}
-            </Flex>
+                    {toolbar}
+                </Flex>
+            )}
             <div className={block('content')}>{content}</div>
+            {view === 'result' &&
+                !errorContent &&
+                footerContent !== null &&
+                footerContent !== undefined && (
+                    <div className={block('footer')}>{footerContent}</div>
+                )}
         </Flex>
     );
 }
