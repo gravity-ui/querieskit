@@ -137,7 +137,7 @@ export function QueryProgress({
                 )}
                 {(hasOpenedTimeline || view === 'timeline') && (
                     <div
-                        className={block('view', {hidden: view !== 'timeline'})}
+                        className={block('view', {timeline: true, hidden: view !== 'timeline'})}
                         hidden={view !== 'timeline'}
                     >
                         <Suspense fallback={<Loader size="m" />}>
