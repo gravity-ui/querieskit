@@ -1,6 +1,8 @@
 import type {AttachItem} from '../../types/attachments';
 import type {VcsItem} from '../../types/queriesVcs';
-import React, {useId} from 'react';
+import React, {useId, useState} from 'react';
+import {LayoutSideContentLeft} from '@gravity-ui/icons';
+import {Button, Icon} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import type {QueryHistoryRow} from '../../types/history';
 import type {NavigationCluster, NavigationItem, NavigationMetaItem} from '../../types/navigation';
@@ -16,6 +18,7 @@ import {QueryWorkspace} from './internal/QueryWorkspace';
 import {QueryPagePanel} from './internal/QueryPagePanel';
 import {QueryPageLayout} from '../../modules/QueryPageLayout';
 import {useLayoutState} from '../../helpers/useLayoutState';
+import i18n from './i18n';
 import './QueryPage.scss';
 
 const block = cn('qp-query-page');
@@ -114,6 +117,9 @@ export function QueryPage<
         historyActions,
     );
     const panelPrefix = useId();
+    const sidebarId = useId();
+    const [sidebarHidden, setSidebarHidden] = useState(false);
+    const sidebarLabel = i18n(sidebarHidden ? 'action_show-sidebar' : 'action_hide-sidebar');
     const [splitState, setSplit] = useLayoutState(split, defaultSplit, onSplitChange);
     const splitVisible = Boolean(secondaryTabsProps) && splitState;
     const panelId = (group: string, id: string) =>
@@ -123,6 +129,26 @@ export function QueryPage<
             {...group}
             items={group.items.map((tab) => ({...tab, panelId: panelId(name, tab.id)}))}
             className={block('tabs', group.className)}
+            startActions={
+                name === 'primary' ? (
+                    <>
+                        <Button
+                            view="flat-secondary"
+                            size="s"
+                            aria-label={sidebarLabel}
+                            title={sidebarLabel}
+                            aria-expanded={!sidebarHidden}
+                            aria-controls={sidebarId}
+                            onClick={() => setSidebarHidden((hidden) => !hidden)}
+                        >
+                            <Icon data={LayoutSideContentLeft} size={16} />
+                        </Button>
+                        {group.startActions}
+                    </>
+                ) : (
+                    group.startActions
+                )
+            }
             actions={
                 <>
                     {toggle}
@@ -171,6 +197,8 @@ export function QueryPage<
                     content: block('panels'),
                 }}
                 sidebarWidth={sidebarWidth}
+                sidebarId={sidebarId}
+                sidebarHidden={sidebarHidden}
                 defaultSidebarWidth={defaultSidebarWidth}
                 onSidebarWidthChange={onSidebarWidthChange}
                 split={splitState}

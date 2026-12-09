@@ -356,6 +356,42 @@ describe('QueryPage', () => {
         expect(secondary.onActiveTabChange).toHaveBeenCalledTimes(1);
     });
 
+    it('toggles the shared sidebar from the primary strip alongside consumer start actions', () => {
+        const value = createProps();
+        const onStartAction = vi.fn();
+        value.tabsProps.startActions = (
+            <button aria-label="Primary action" onClick={onStartAction} />
+        );
+        value.secondaryTabsProps = {
+            ...createProps().tabsProps,
+            startActions: <button aria-label="Secondary action" />,
+        };
+        value.defaultSplit = true;
+        render(value);
+
+        const toggle = button('Hide sidebar');
+        const sidebar = container.querySelector<HTMLElement>('.qp-query-page__sidebar')!;
+        expect(container.querySelectorAll('[aria-label="Hide sidebar"]')).toHaveLength(1);
+        expect(toggle.getAttribute('aria-controls')).toBe(sidebar.id);
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(toggle.compareDocumentPosition(button('Primary action'))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        expect(button('Secondary action')).toBeDefined();
+        click('Primary action');
+        expect(onStartAction).toHaveBeenCalledOnce();
+
+        key('Resize sidebar', 'ArrowRight');
+        click('Hide sidebar');
+        expect(sidebar.hidden).toBe(true);
+        expect(button('Show sidebar').getAttribute('aria-expanded')).toBe('false');
+        expect(separator('Resize workspaces').getAttribute('aria-valuenow')).toBe('497');
+        click('Show sidebar');
+        expect(sidebar.hidden).toBe(false);
+        expect(separator('Resize sidebar').getAttribute('aria-valuenow')).toBe('316');
+        expect(separator('Resize workspaces').getAttribute('aria-valuenow')).toBe('336');
+    });
+
     it('lazily mounts the secondary workspace and retains its state while split is closed', () => {
         const value = createProps();
         const secondary = createProps().tabsProps;

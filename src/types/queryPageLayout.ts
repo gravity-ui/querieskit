@@ -9,6 +9,10 @@ export type QueryPageLayoutHeaderContext = {
 /** A page shell independent of query widgets, tab models and application state. */
 export type QueryPageLayoutProps = {
     sidebar: ReactNode;
+    /** Optional sidebar element ID for an external visibility control. */
+    sidebarId?: string;
+    /** Hides the sidebar and its divider while preserving the mounted sidebar content. */
+    sidebarHidden?: boolean;
     children: ReactNode;
     /** Nodes use the standard header with a split toggle. A renderer owns its placement. */
     header?: ReactNode | ((context: QueryPageLayoutHeaderContext) => ReactNode);

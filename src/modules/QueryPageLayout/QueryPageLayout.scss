@@ -52,6 +52,8 @@
         grid-column: 4;
     }
 
+    &__sidebar[hidden],
+    &__sidebar-divider[hidden],
     &__workspace[hidden],
     &__split-divider[hidden] {
         display: none;
