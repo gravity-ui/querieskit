@@ -21,6 +21,30 @@ function cellMetadata(formatted: FormattedQueryResultValue) {
     return formatted.error ? {isIncomplete: false, tag: undefined} : formatted;
 }
 
+function getCellPresentation(
+    formatted: FormattedQueryResultValue,
+    expanded: boolean,
+    maxVisibleLines: number,
+    collapseAfterLines: number,
+) {
+    if (formatted.error) {
+        return {html: '', fullHtml: undefined, placeholder: false, hasMore: false};
+    }
+    const {fullHtml} = formatted;
+    const placeholder =
+        formatted.isTooLarge || (formatted.isIncomplete && formatted.tag !== undefined);
+    const hasMore =
+        !placeholder &&
+        ((fullHtml !== undefined && fullHtml !== formatted.html) ||
+            formatted.html.split('\n').length > Math.max(maxVisibleLines, collapseAfterLines));
+    return {
+        html: expanded ? (fullHtml ?? formatted.html) : formatted.html,
+        fullHtml,
+        placeholder,
+        hasMore,
+    };
+}
+
 type QueryResultCellProps<TRow extends Record<string, unknown>> =
     QueryResultCellRenderContext<TRow> &
         QueryResultCellSettings<TRow> & {
@@ -33,11 +57,14 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
     value,
     index,
     column,
+    footer,
     formatterSettings,
     maxVisibleLines,
     collapseAfterLines,
     maxInlineTextLength,
     getCellValue,
+    getFormattedValue,
+    renderCellContent,
     getCellOptions,
     getCellType,
     onCellPreview,
@@ -49,19 +76,29 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
     const request = useRef<object | null>(null);
     const context = useMemo(() => {
         try {
-            return resolveQueryResultCellContext({row, value, index, column}, getCellValue);
+            return resolveQueryResultCellContext(
+                {row, value, index, column, ...(footer ? {footer: true} : {})},
+                getCellValue,
+            );
         } catch {
             return undefined;
         }
-    }, [row, value, index, column, getCellValue]);
+    }, [row, value, index, column, footer, getCellValue]);
     const resolvedValue = context?.value;
     const resolutionError = context === undefined;
-    const type = useMemo(
-        () => (context ? resolveQueryResultCellType(context, getCellType) : column.type),
-        [context, getCellType, column.type],
-    );
+    const resolvedType = useMemo(() => {
+        try {
+            return {
+                type: context ? resolveQueryResultCellType(context, getCellType) : column.type,
+                error: false,
+            };
+        } catch {
+            return {type: column.type, error: true};
+        }
+    }, [context, getCellType, column.type]);
+    const {type} = resolvedType;
     const formatted = useMemo<FormattedQueryResultValue>(() => {
-        if (!context) return {error: true, html: '', text: ''};
+        if (!context || resolvedType.error) return {error: true, html: '', text: ''};
         try {
             return formatQueryResultValue(
                 context.value,
@@ -69,12 +106,59 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
                 formatterSettings,
                 getCellOptions?.(context),
                 maxInlineTextLength,
+                getFormattedValue?.({...context, type}),
             );
         } catch {
             return {error: true as const, html: '', text: ''};
         }
-    }, [type, formatterSettings, getCellOptions, context, maxInlineTextLength]);
+    }, [
+        type,
+        resolvedType.error,
+        formatterSettings,
+        getCellOptions,
+        getFormattedValue,
+        context,
+        maxInlineTextLength,
+    ]);
     const {isIncomplete, tag} = cellMetadata(formatted);
+    const {fullHtml, html, placeholder, hasMore} = getCellPresentation(
+        formatted,
+        expanded,
+        maxVisibleLines,
+        collapseAfterLines,
+    );
+    const renderedContent = useMemo(() => {
+        if (formatted.error || !context || placeholder) return {error: false, content: null};
+        const defaultContent = (
+            <span className="unipika" dangerouslySetInnerHTML={{__html: html}} />
+        );
+        try {
+            const replacement = renderCellContent?.({
+                ...context,
+                type,
+                isIncomplete,
+                tag,
+                expanded,
+                defaultContent,
+            });
+            return {
+                error: false,
+                content: replacement === undefined ? defaultContent : replacement,
+            };
+        } catch {
+            return {error: true, content: null};
+        }
+    }, [
+        formatted.error,
+        context,
+        placeholder,
+        html,
+        renderCellContent,
+        type,
+        isIncomplete,
+        tag,
+        expanded,
+    ]);
     // YQL types are wire tuples: equivalent inline column definitions must not
     // reset expansion or invalidate an in-flight preview on a parent render.
     const columnTypeKey = JSON.stringify(type);
@@ -94,7 +178,13 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
         resolutionError,
         index,
         column.name,
+        footer,
         columnTypeKey,
+        formatted.error,
+        formatted.html,
+        formatted.text,
+        fullHtml,
+        renderedContent.error,
         isIncomplete,
         tag,
     ]);
@@ -117,7 +207,7 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
         }
     };
 
-    if (formatted.error) {
+    if (formatted.error || renderedContent.error) {
         return (
             <span className={block('error')} role="alert">
                 {i18n('alert_format-value-error')}
@@ -126,10 +216,6 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
     }
 
     const incompleteTagged = isIncomplete && tag !== undefined;
-    const placeholder = incompleteTagged || formatted.isTooLarge;
-    const hasMore =
-        !placeholder &&
-        formatted.html.split('\n').length > Math.max(maxVisibleLines, collapseAfterLines);
     const previewLabel = i18n(previewError ? 'action_retry-preview' : 'action_preview');
     const canPreview = Boolean(onCellPreview && (isIncomplete || formatted.isTooLarge));
 
@@ -159,10 +245,7 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
                                 } as React.CSSProperties
                             }
                         >
-                            <span
-                                className="unipika"
-                                dangerouslySetInnerHTML={{__html: formatted.html}}
-                            />
+                            {renderedContent.content}
                         </div>
                     )}
                 </>

@@ -64,7 +64,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         ...rest
     } = props;
 
-    const isEmpty = loaded && data.length === 0;
+    const isEmpty = loaded && data.length === 0 && !rest.footerData?.length;
     const displayIndices = settings?.displayIndices !== false;
     const containerRef = React.useRef<HTMLDivElement>(null);
     const tableRef = React.useRef<BaseDataTable<T>>(null);

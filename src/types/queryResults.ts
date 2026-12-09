@@ -68,6 +68,8 @@ export type QueryResultCellRenderContext<TRow extends Record<string, unknown>> =
     /** Position in the current input; may change after filtering or reordering. */
     index: number;
     column: QueryResultColumn<TRow>;
+    /** True for an aggregate row; index then addresses footerRows, not source rows. */
+    footer?: boolean;
 };
 
 export type QueryResultCellOptions = {
@@ -87,6 +89,34 @@ export type QueryResultCellPreviewContext<TRow extends Record<string, unknown>> 
         tag?: string;
     };
 
+/** Prepared by an application formatter or worker. HTML must be trusted, escaped formatter output. */
+export type QueryResultFormattedValue = {
+    html: string;
+    /** Complete locally available HTML for expansion; does not imply server completeness. */
+    fullHtml?: string;
+    /** Complete available clipboard text, independent of display truncation. */
+    text: string;
+    isIncomplete?: boolean;
+    tag?: string;
+};
+
+export type QueryResultCellFormatContext<TRow extends Record<string, unknown>> =
+    QueryResultCellRenderContext<TRow> & {type: QueryResultDataType};
+
+export type QueryResultCellContentContext<TRow extends Record<string, unknown>> =
+    QueryResultCellPreviewContext<TRow> & {
+        expanded: boolean;
+        /** Standard formatted content. Return undefined to keep it, null to hide it. */
+        defaultContent: ReactNode;
+    };
+
+/** Aggregates supplied separately from source rows; never sorted, paginated or counted as rows. */
+export type QueryResultFooterRow<TRow extends Record<string, unknown>> = {
+    id: string;
+    label?: ReactNode;
+    row: TRow;
+};
+
 export type QueryResultCellSettings<TRow extends Record<string, unknown>> = {
     /**
      * Synchronously extracts a YQL wire value from the raw cell context.
@@ -94,6 +124,12 @@ export type QueryResultCellSettings<TRow extends Record<string, unknown>> = {
      * Other cell callbacks receive this value while row remains unchanged.
      */
     getCellValue?: (context: QueryResultCellRenderContext<TRow>) => unknown;
+    /** Return undefined for the standard YQL formatter. Does not change the source row. */
+    getFormattedValue?: (
+        context: QueryResultCellFormatContext<TRow>,
+    ) => QueryResultFormattedValue | undefined;
+    /** Replaces content only, retaining the standard copy, expansion and preview controls. */
+    renderCellContent?: (context: QueryResultCellContentContext<TRow>) => ReactNode;
     formatterSettings?: QueryResultFormatterSettings;
     maxVisibleLines?: number;
     /** Collapse only above this line count. Defaults to maxVisibleLines. */
@@ -109,6 +145,9 @@ export type QueryResultCellSettings<TRow extends Record<string, unknown>> = {
 /** Shared rendering and layout settings for every result table. */
 export type QueryResultsTableSettings<TRow extends Record<string, unknown>> =
     QueryResultCellSettings<TRow> & {
+        footerRows?: Array<QueryResultFooterRow<TRow>>;
+        /** Replaces the complete header, including the default type tooltip. */
+        renderColumnHeader?: (column: QueryResultColumn<TRow>) => ReactNode;
         rowKey?: (row: TRow, index: number) => string | number;
         /** Controlled external sorting. Empty or omitted means no sorting. Rows are never reordered. */
         sortOrder?: QueryResultSortOrder[];
@@ -129,7 +168,7 @@ export type QueryResultsTableSettings<TRow extends Record<string, unknown>> =
 export type QueryResultsTableProps<TRow extends Record<string, unknown>> =
     QueryResultsTableSettings<TRow> & {
         columns: Array<QueryResultColumn<TRow>>;
-        /** Original rows. Cell values (or getCellValue results) must use YQL wire representation. */
+        /** Source rows. Standard formatting expects YQL wire values; getFormattedValue can adapt prepared data. */
         rows: TRow[];
         loading?: boolean;
         loaded?: boolean;
@@ -163,12 +202,18 @@ export type QueryResultsColumnVisibility = {
 export type QueryResultsProps<TRow extends Record<string, unknown>> =
     QueryResultsTableSettings<TRow> & {
         columns: Array<QueryResultColumn<TRow>>;
-        /** Original rows. Cell values (or getCellValue results) must use YQL wire representation. */
+        /** Source rows. Standard formatting expects YQL wire values; getFormattedValue can adapt prepared data. */
         rows: TRow[];
         totalRows?: number;
         loading?: boolean;
         errorContent?: ReactNode;
         title?: ReactNode;
+        hideViewSwitcher?: boolean;
+        hideRowCount?: boolean;
+        /** Replaces the standard toolbar contents; null intentionally renders no toolbar. */
+        renderToolbar?: (context: {view: QueryResultsView; defaultToolbar: ReactNode}) => ReactNode;
+        /** Content below the Result table, for example application-owned numbered pagination. */
+        footerContent?: ReactNode;
         toolbarContent?: ReactNode;
         actions?: ReactNode;
         pagination?: QueryResultsPagination;

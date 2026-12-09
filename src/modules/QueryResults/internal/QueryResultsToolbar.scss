@@ -1,0 +1,15 @@
+.qp-query-results-toolbar {
+    &__views,
+    &__rows-info,
+    &__actions {
+        flex-shrink: 0;
+    }
+
+    &__content {
+        min-width: 0;
+    }
+
+    &__actions {
+        margin-left: auto;
+    }
+}

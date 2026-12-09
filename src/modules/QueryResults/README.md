@@ -90,15 +90,16 @@ Transposition changes only presentation:
   become visible rows when transposed. Schema still describes the source schema;
   the row counter and pagination still refer to source rows. Appending source rows
   creates more transposed columns.
-- Error/loading states take precedence. With no source rows, the result shows
-  “No data”, even if every field is hidden. With source rows but no visible fields,
+- Error/loading states take precedence. With neither source nor aggregate rows,
+  the result shows “No data”, even if every field is hidden. With rows but no visible fields,
   it shows “No selected columns”. The `QueryResults` field selector remains usable;
   a standalone `QueryResultsTable` relies on the application's field controls.
 - Pass `QueryResults.onTransposedChange` to show the optional toolbar transpose
   button before the field selector. It requests the next boolean state; the
   application updates `transposed`. The button is selected when transposed,
-  hidden in Schema, and disabled during loading, on error, or without source rows
-  or visible fields. Omitting the callback keeps the button hidden, allowing an
+  hidden in Schema, and disabled during loading, on error, without both source and
+  aggregate rows, or without visible fields. Omitting the callback keeps the button
+  hidden, allowing an
   application-owned toggle. `QueryResultsTable` has no toolbar button.
   No application feature flag is read by the library.
 
@@ -425,3 +426,102 @@ children, depth-four nesting, long names, scroll/resize, state preservation and
 settings. Use Storybook's theme control to check light and dark themes. Expand
 types before and after resizing and verify sticky header alignment. The real panel
 integration is **Widgets/QueryExecutionPanel/Schema / Default Schema**.
+
+## Integrating an existing result viewer
+
+The optional adapters below let an application retain its own formatter, result
+navigation and numbered pagination. Existing consumers keep the standard toolbar,
+YQL formatter and row rendering when these options are omitted.
+
+| Option                                  | Contract                                                                                                                                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hideViewSwitcher` / `hideRowCount`     | Hide individual standard controls without removing other actions.                                                                                                |
+| `renderToolbar({view, defaultToolbar})` | Replaces toolbar contents; return `defaultToolbar` to retain or compose them. `null` or `undefined` removes the toolbar.         |
+| `footerContent`                         | Application content below the Result table, for example numbered pagination. Hidden in Schema and on result error.                                               |
+| `getFormattedValue(context)`            | Supplies prepared HTML and text, bypassing Unipika conversion. Return `undefined` to use the standard formatter.                                                 |
+| `renderCellContent(context)`            | Replaces only the value's content, retaining the cell's copy, expansion and preview controls. Return `undefined` for `defaultContent`, or `null` for no content. |
+| `footerRows`                            | Separate aggregate rows with stable `id`, optional `label`, and source `row`. They do not contribute to `totalRows` or pagination.                               |
+| `renderColumnHeader(column)`            | Replaces the complete header, including the default type tooltip, in either orientation. Can render `DataTypePopup` or an application header.                    |
+
+To hide the complete toolbar, pass `renderToolbar={() => null}`.
+
+### Prepared values and custom visualizations
+
+`getFormattedValue` receives the resolved cell context and its effective `type`.
+It can read an application-owned wrapper or cached worker output from the source
+row. It does not have to reconstruct YQL wire values from already converted
+Unipika nodes. The same hook works in `QueryResultsTable` and `NavigationPreview`;
+preview search uses prepared `text`, ignoring clipboard overrides.
+
+The result has required `html` and `text`, and optional `fullHtml`, `isIncomplete`
+and `tag`. **HTML must be trusted, escaped formatter output.** Arbitrary backend
+strings are not HTML: escape them in the formatter or use React content through
+`renderCellContent`. `text` is literal clipboard text, including an intentional
+empty string. `fullHtml` is a locally available expansion of `html`; it does not
+mark a server-truncated value complete or initiate a request.
+
+Cell options override prepared `text` (via `copyText`), `isIncomplete` and `tag`.
+For example, `getCellOptions={() => ({copyText: ''})}` deliberately copies an empty
+string. Incomplete values remain non-copyable. Unipika formatter settings do not
+apply to prepared HTML. Preview and line collapsing retain their standard
+behavior. `maxInlineTextLength` still replaces large content with the preview
+placeholder; omit it when full local expansion should be available instead.
+
+`renderCellContent` receives the resolved source context, effective type,
+completeness, tag, `expanded`, and `defaultContent`. Use it for charts, histograms
+or annotations without rebuilding cell actions. For non-wire chart payloads,
+provide `getFormattedValue` as well, so the standard formatter does not attempt
+to decode the payload. Formatting/content callback errors are isolated to the
+cell. By contrast, the existing `column.render` intentionally replaces the
+entire cell pipeline, including these new hooks.
+
+```tsx
+import {QueryResults} from '@gravity-ui/querieskit/modules/QueryResults';
+import type {QueryResultFormattedValue} from '@gravity-ui/querieskit';
+
+type Row = {id: string; sourceIndex: number; amount: QueryResultFormattedValue};
+
+// rows and aggregates may hold escaped formatter output prepared by a worker.
+// The application keeps original values separately for sorting and export.
+<QueryResults<Row>
+  columns={[{name: 'amount', type: ['DataType', 'Decimal', '22', '9'], sortable: true}]}
+  rows={pageRows}
+  rowKey={(row) => row.id}
+  visibleRowIndex={(row) => row.sourceIndex + 1}
+  getFormattedValue={({row}) => row.amount}
+  footerRows={[{id: 'totals', label: 'Totals', row: aggregateRow}]}
+  hideViewSwitcher
+  hideRowCount
+  footerContent={<ApplicationPagination />}
+/>;
+```
+
+### Aggregate rows and application state
+
+Normal orientation renders aggregates in the table footer; their labels appear
+in the index column and are hidden when `displayIndices={false}`. Transposition appends
+aggregate columns after the current source rows, with `label` (or `id`) as the
+header. Column visibility applies equally to ordinary and aggregate cells.
+Aggregates can be displayed without ordinary rows. Loading and errors keep their
+normal precedence. With no visible fields the no-selected-columns state remains
+available, including for aggregates-only results.
+
+Cell callbacks receive the original aggregate `row`, `footer: true`, and an
+`index` within `footerRows`. Ordinary callbacks keep their existing context.
+Use `footer` when resolving cell metadata or handling preview; a footer index is
+not a server row number. Footer IDs must be unique within `footerRows` and are
+namespaced separately from source row identities. Keep aggregate objects stable
+and replace them immutably when their values change.
+
+Sorting, slicing pages, loading and aggregate calculation remain outside the
+library. Sort the complete local result before slicing a page, retain stable
+source row identities, and supply aggregates separately. For server pagination,
+continue using the application's offset/limit or cursor requests. `footerContent`
+does not change `pagination`: the latter remains the existing Load more contract.
+
+When migrating YQL, retain unique internal column keys independently of display
+names, since result columns can have duplicate labels. Connect existing presets,
+download/export actions, number/JSON/YSON formatting settings and full-result
+navigation in the application adapter. Keep scalar/untyped results in their
+existing view. The library does not import YQL services, user settings or chart
+runtimes.

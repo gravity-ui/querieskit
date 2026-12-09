@@ -10,23 +10,14 @@
         background: var(--g-color-base-background);
     }
 
-    &__views,
-    &__rows-info,
-    &__actions {
-        flex-shrink: 0;
-    }
-
-    &__toolbar-content {
-        min-width: 0;
-    }
-
-    &__actions {
-        margin-left: auto;
-    }
-
     &__table {
         // Share the outer scroll container with the toolbar for sticky positioning.
         overflow: visible;
+    }
+
+    &__footer {
+        padding-block: var(--g-spacing-2);
+        min-width: 0;
     }
 
     &__content {
