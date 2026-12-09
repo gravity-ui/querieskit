@@ -100,7 +100,9 @@ chooses the initial value. Controlled state must be updated in its change callba
 Dimensions are numbers in pixels. Minimums are 240 px for the sidebar, 120 px for
 open results, and 160 px for the editor. Drag separators or focus them and use arrow
 keys to resize by 16 px (64 px with Shift); Home and End select minimum and maximum.
-The sidebar is always visible and resizable. Supply `secondaryTabsProps` with the
+The sidebar starts open. The first button in the primary tab strip hides or shows
+it, preserving its contents and preferred width. Custom `tabsProps.startActions`
+appear immediately after this button. Supply `secondaryTabsProps` with the
 same contract as `tabsProps` to enable the split button. Each group owns its selection,
 add/close callbacks, query data and results. The application supplies the second group's
 items; the library does not clone queries. IDs must be unique within each group.

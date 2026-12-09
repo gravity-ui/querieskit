@@ -13,12 +13,19 @@ const MIN_SIDEBAR = 240;
 const MIN_WORKSPACE = 320;
 const DIVIDER = 6;
 
-function getDimensions(
-    containerWidth: number,
-    preferredWidth: number,
-    preferredRatio: number,
-    isSplit: boolean,
-) {
+function getDimensions({
+    containerWidth,
+    preferredWidth,
+    preferredRatio,
+    isSplit,
+    sidebarHidden,
+}: {
+    containerWidth: number;
+    preferredWidth: number;
+    preferredRatio: number;
+    isSplit: boolean;
+    sidebarHidden: boolean;
+}) {
     const maxWidth = containerWidth
         ? Math.max(
               MIN_SIDEBAR,
@@ -29,7 +36,12 @@ function getDimensions(
         MIN_SIDEBAR,
         Math.min(maxWidth ?? Infinity, Number.isFinite(preferredWidth) ? preferredWidth : 300),
     );
-    const workspaceWidth = Math.max(MIN_WORKSPACE * 2, containerWidth - width - DIVIDER * 2);
+    const sidebarWidth = sidebarHidden ? 0 : width;
+    const sidebarDividerWidth = sidebarHidden ? 0 : DIVIDER;
+    const workspaceWidth = Math.max(
+        MIN_WORKSPACE * 2,
+        containerWidth - sidebarWidth - sidebarDividerWidth - DIVIDER,
+    );
     const primaryWidth = Math.max(
         MIN_WORKSPACE,
         Math.min(
@@ -37,11 +49,19 @@ function getDimensions(
             workspaceWidth * (Number.isFinite(preferredRatio) ? preferredRatio : 0.5),
         ),
     );
-    return {maxWidth, width, workspaceWidth, primaryWidth};
+    const sidebarColumns = `${sidebarWidth}px ${sidebarDividerWidth}px`;
+    const lastColumn = `minmax(${MIN_WORKSPACE}px, 1fr)`;
+    const gridTemplateColumns = isSplit
+        ? `${sidebarColumns} ${primaryWidth}px ${DIVIDER}px ${lastColumn}`
+        : `${sidebarColumns} ${lastColumn}`;
+
+    return {maxWidth, width, workspaceWidth, primaryWidth, gridTemplateColumns};
 }
 
 export function QueryPageLayout({
     sidebar,
+    sidebarId: providedSidebarId,
+    sidebarHidden = false,
     header,
     secondaryHeader,
     children,
@@ -58,7 +78,8 @@ export function QueryPageLayout({
     className,
     classNames,
 }: QueryPageLayoutProps) {
-    const sidebarId = useId();
+    const generatedSidebarId = useId();
+    const sidebarId = providedSidebarId ?? generatedSidebarId;
     const primaryId = useId();
     const secondaryId = useId();
     const toggleRef = useRef<HTMLButtonElement>(null);
@@ -77,12 +98,13 @@ export function QueryPageLayout({
     );
     const canSplit = secondary !== undefined;
     const isSplit = canSplit && requestedSplit;
-    const {maxWidth, width, workspaceWidth, primaryWidth} = getDimensions(
-        rootSize.width,
+    const {maxWidth, width, workspaceWidth, primaryWidth, gridTemplateColumns} = getDimensions({
+        containerWidth: rootSize.width,
         preferredWidth,
         preferredRatio,
         isSplit,
-    );
+        sidebarHidden,
+    });
     useLayoutEffect(() => {
         const previousToggle = restoreToggleFocus.current;
         restoreToggleFocus.current = null;
@@ -127,18 +149,18 @@ export function QueryPageLayout({
         );
     return (
         <div ref={rootRef} className={block(null, className)}>
-            <div
-                className={block('layout', classNames?.layout)}
-                style={{
-                    gridTemplateColumns: isSplit
-                        ? `${width}px ${DIVIDER}px ${primaryWidth}px ${DIVIDER}px minmax(${MIN_WORKSPACE}px, 1fr)`
-                        : `${width}px ${DIVIDER}px minmax(${MIN_WORKSPACE}px, 1fr)`,
-                }}
-            >
-                <div id={sidebarId} className={block('sidebar', classNames?.sidebar)}>
+            <div className={block('layout', classNames?.layout)} style={{gridTemplateColumns}}>
+                <div
+                    id={sidebarId}
+                    hidden={sidebarHidden}
+                    className={block('sidebar', classNames?.sidebar)}
+                >
                     {sidebar}
                 </div>
-                <div className={block('sidebar-divider', classNames?.sidebarDivider)}>
+                <div
+                    hidden={sidebarHidden}
+                    className={block('sidebar-divider', classNames?.sidebarDivider)}
+                >
                     <ResizeHandle
                         orientation="vertical"
                         value={width}

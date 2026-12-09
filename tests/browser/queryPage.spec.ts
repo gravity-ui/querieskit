@@ -21,7 +21,17 @@ test('resizes by pointer and keyboard and retains drafts through layout changes'
     await page.mouse.up();
     await expect(results).toHaveAttribute('aria-valuenow', '350');
 
-    await page.getByRole('textbox', {name: 'Sidebar draft', exact: true}).fill('sidebar retained');
+    const sidebarDraft = page.getByRole('textbox', {name: 'Sidebar draft', exact: true});
+    await sidebarDraft.fill('sidebar retained');
+    const workspace = page.locator('.qp-query-page__workspace').first();
+    const initialWidth = (await workspace.boundingBox())!.width;
+    await page.getByRole('button', {name: 'Hide sidebar', exact: true}).click();
+    await expect(sidebarDraft).toBeHidden();
+    await expect(sidebar).toBeHidden();
+    expect((await workspace.boundingBox())!.width).toBeGreaterThan(initialWidth);
+    await page.getByRole('button', {name: 'Show sidebar', exact: true}).click();
+    await expect(sidebarDraft).toHaveValue('sidebar retained');
+    expect((await workspace.boundingBox())!.width).toBe(initialWidth);
     await page.getByRole('textbox', {name: 'Result draft', exact: true}).fill('result retained');
     await page.locator('.monaco-editor .view-lines').click({position: {x: 100, y: 10}});
     await page.keyboard.press('ControlOrMeta+End');

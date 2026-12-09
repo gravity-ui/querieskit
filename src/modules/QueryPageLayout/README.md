@@ -1,6 +1,6 @@
 # QueryPageLayout
 
-A data-independent page shell with a permanently visible, resizable sidebar and
+A data-independent page shell with a resizable sidebar and
 one or two workspaces. Loading data, creating queries and persisting preferences
 remain the application's responsibility.
 
@@ -49,6 +49,10 @@ state. Applications should suspend unnecessary background work in the hidden
 workspace according to their controlled split state.
 
 ## Layout state
+
+Set `sidebarHidden` to hide the sidebar and its resize handle. Its content stays
+mounted and the workspaces use the released width. Pass `sidebarId` to associate
+an external toggle with the sidebar using `aria-controls`.
 
 `sidebarWidth` / `onSidebarWidthChange`, `split` / `onSplitChange`, and
 `splitRatio` / `onSplitRatioChange` can each be controlled independently. Callbacks
