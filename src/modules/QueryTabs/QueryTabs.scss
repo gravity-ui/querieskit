@@ -25,6 +25,10 @@
         margin-inline: var(--g-spacing-1);
     }
 
+    &__start-actions {
+        padding-inline: var(--g-spacing-2);
+    }
+
     &__actions {
         margin-inline-start: var(--g-spacing-2);
         padding-inline-end: var(--g-spacing-2);

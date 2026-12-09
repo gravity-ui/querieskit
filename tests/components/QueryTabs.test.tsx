@@ -167,15 +167,32 @@ describe('QueryTabs', () => {
         expect(callbacks.onCloseTab).not.toHaveBeenCalled();
     });
 
-    it('renders custom actions with their own handlers', () => {
+    it('renders custom actions on both sides of the tab list with their own handlers', () => {
+        const onToggleSidebar = vi.fn();
         const onAction = vi.fn();
         render({
+            startActions: (
+                <button aria-label="Toggle sidebar" onClick={onToggleSidebar}>
+                    Toggle sidebar
+                </button>
+            ),
             actions: (
                 <button aria-label="Settings" onClick={onAction}>
                     Settings
                 </button>
             ),
         });
+        const tabList = container.querySelector('[role="tablist"]');
+        expect(tabList?.compareDocumentPosition(button('Toggle sidebar'))).toBe(
+            Node.DOCUMENT_POSITION_PRECEDING,
+        );
+        expect(tabList?.compareDocumentPosition(button('Settings'))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+
+        act(() => button('Toggle sidebar').click());
+        expect(onToggleSidebar).toHaveBeenCalledTimes(1);
+        expect(onAction).not.toHaveBeenCalled();
         act(() => button('Settings').click());
         expect(onAction).toHaveBeenCalledTimes(1);
         expect(callbacks.onActiveTabChange).not.toHaveBeenCalled();

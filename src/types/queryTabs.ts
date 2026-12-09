@@ -23,6 +23,8 @@ export type QueryTabsProps = {
     onCloseTab: (id: string) => void;
     /** Hide the close button when there is exactly one tab. Defaults to false. */
     hideCloseOnLastTab?: boolean;
+    /** Controls before the tab list with their own event handlers. */
+    startActions?: ReactNode;
     /** Right-hand controls with their own event handlers. */
     actions?: ReactNode;
     className?: string;

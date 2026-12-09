@@ -16,6 +16,7 @@ export function QueryTabs({
     onAddTab,
     onCloseTab,
     hideCloseOnLastTab = false,
+    startActions,
     actions,
     className,
 }: QueryTabsProps) {
@@ -73,6 +74,11 @@ export function QueryTabs({
                 }
             }}
         >
+            {startActions !== undefined && startActions !== null && (
+                <Flex alignItems="center" gap={1} shrink={0} className={block('start-actions')}>
+                    {startActions}
+                </Flex>
+            )}
             <Flex alignItems="center" grow={1} basis={0} className={block('main')}>
                 <TabProvider value={selectedId ?? ''} onUpdate={selectTab}>
                     <TabList
