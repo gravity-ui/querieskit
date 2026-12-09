@@ -435,14 +435,15 @@ YQL formatter and row rendering when these options are omitted.
 
 | Option                                  | Contract                                                                                                                                                         |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hideToolbar`                           | Hides the entire toolbar, including custom content and actions.                                                                                                  |
 | `hideViewSwitcher` / `hideRowCount`     | Hide individual standard controls without removing other actions.                                                                                                |
-| `renderToolbar({view, defaultToolbar})` | Replaces toolbar contents; return `defaultToolbar` to retain or compose them. `null` or `undefined` removes the toolbar. `hideToolbar` takes precedence.         |
+| `renderToolbar({view, defaultToolbar})` | Replaces toolbar contents; return `defaultToolbar` to retain or compose them. `null` or `undefined` removes the toolbar.         |
 | `footerContent`                         | Application content below the Result table, for example numbered pagination. Hidden in Schema and on result error.                                               |
 | `getFormattedValue(context)`            | Supplies prepared HTML and text, bypassing Unipika conversion. Return `undefined` to use the standard formatter.                                                 |
 | `renderCellContent(context)`            | Replaces only the value's content, retaining the cell's copy, expansion and preview controls. Return `undefined` for `defaultContent`, or `null` for no content. |
 | `footerRows`                            | Separate aggregate rows with stable `id`, optional `label`, and source `row`. They do not contribute to `totalRows` or pagination.                               |
 | `renderColumnHeader(column)`            | Replaces the complete header, including the default type tooltip, in either orientation. Can render `DataTypePopup` or an application header.                    |
+
+To hide the complete toolbar, pass `renderToolbar={() => null}`.
 
 ### Prepared values and custom visualizations
 

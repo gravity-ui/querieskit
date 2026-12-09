@@ -42,7 +42,6 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     onCellPreview,
     title,
     toolbarContent,
-    hideToolbar,
     hideViewSwitcher,
     hideRowCount,
     renderToolbar,
@@ -150,10 +149,7 @@ export function QueryResults<TRow extends Record<string, unknown>>({
             columnVisibility={columnVisibility}
         />
     );
-    let toolbar: React.ReactNode = null;
-    if (!hideToolbar) {
-        toolbar = renderToolbar ? renderToolbar({view, defaultToolbar}) : defaultToolbar;
-    }
+    const toolbar = renderToolbar ? renderToolbar({view, defaultToolbar}) : defaultToolbar;
     const hasToolbar = toolbar !== null && toolbar !== undefined && toolbar !== false;
 
     useLayoutEffect(() => {

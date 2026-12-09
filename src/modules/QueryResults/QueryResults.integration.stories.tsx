@@ -157,17 +157,18 @@ function IntegrationExample({toolbar = 'standard'}: {toolbar?: 'standard' | 'cus
                 collapseAfterLines={5}
                 hideViewSwitcher
                 hideRowCount={toolbar !== 'standard'}
-                hideToolbar={toolbar === 'hidden'}
-                renderToolbar={
-                    toolbar === 'custom'
-                        ? () => (
-                              <Flex gap={2} alignItems="center">
-                                  <Text variant="subheader-1">Custom result controls</Text>
-                                  {toggleTranspose}
-                              </Flex>
-                          )
-                        : undefined
-                }
+                renderToolbar={({defaultToolbar}) => {
+                    if (toolbar === 'hidden') return null;
+                    if (toolbar === 'custom') {
+                        return (
+                            <Flex gap={2} alignItems="center">
+                                <Text variant="subheader-1">Custom result controls</Text>
+                                {toggleTranspose}
+                            </Flex>
+                        );
+                    }
+                    return defaultToolbar;
+                }}
                 footerContent={
                     <Pagination
                         page={page}

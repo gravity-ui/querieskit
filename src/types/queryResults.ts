@@ -208,8 +208,6 @@ export type QueryResultsProps<TRow extends Record<string, unknown>> =
         loading?: boolean;
         errorContent?: ReactNode;
         title?: ReactNode;
-        /** Hides the complete toolbar, including custom content and actions. */
-        hideToolbar?: boolean;
         hideViewSwitcher?: boolean;
         hideRowCount?: boolean;
         /** Replaces the standard toolbar contents; null intentionally renders no toolbar. */
