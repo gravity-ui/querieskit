@@ -23,6 +23,14 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.4.0](https://github.com/gravity-ui/querieskit/compare/v5.3.0...v5.4.0) (2026-12-09)
+
+
+### Features
+
+* **QueryPage:** toggle the sidebar from the primary tab strip ([e28a74e](https://github.com/gravity-ui/querieskit/commit/e28a74ee473392dc19ae5dc10ba023f5fc3ea54d))
+* **QueryTabs:** support actions before the tab list ([5ba99c4](https://github.com/gravity-ui/querieskit/commit/5ba99c4c6c691c852186361ecd137b413bb38568))
+
 ## [5.3.0](https://github.com/gravity-ui/querieskit/compare/v5.2.1...v5.3.0) (2026-12-09)
 
 
