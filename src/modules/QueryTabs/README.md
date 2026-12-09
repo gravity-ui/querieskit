@@ -40,6 +40,7 @@ function QueryWorkspace() {
       onActiveTabChange={setActiveTab}
       onAddTab={addTab}
       onCloseTab={closeTab}
+      startActions={<Button onClick={() => console.log('Sidebar')}>Sidebar</Button>}
       actions={<Button onClick={() => console.log('Settings')}>Settings</Button>}
     />
   );
@@ -78,7 +79,8 @@ indicator stays visible, and adding a second tab restores the close buttons.
 If `activeTab` is missing or does not match an item, the first tab is displayed
 as selected without emitting `onActiveTabChange`.
 
-`actions` accepts a `ReactNode` for the right-hand area. Each supplied button or
+`startActions` accepts a `ReactNode` before the first tab and stays visible when
+the tab list scrolls. `actions` accepts a `ReactNode` for the right-hand area. Each supplied button or
 menu owns its event handlers; there is no shared action callback. `className`
 allows parent-owned positioning. Tab content is rendered separately by the app.
 
