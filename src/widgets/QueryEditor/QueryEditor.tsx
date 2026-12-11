@@ -12,7 +12,7 @@ import type {QueryParameter} from '../../types/queryParameters';
 import {QuerySettings} from '../../modules/QuerySettings';
 import {QueryShare} from '../../modules/QueryShare';
 import type {QueryEditorPanel, QueryEditorProps} from '../../types/queryEditor';
-import {QueryEditorToolbar} from './internal/QueryEditorToolbar';
+import {QueryEditorToolbar} from '../../modules/QueryEditorToolbar';
 import {CodeAssistantIcon} from './internal/CodeAssistantIcon';
 import {QueryEditorSplit} from './internal/QueryEditorSplit';
 import i18n from './i18n';
@@ -43,7 +43,8 @@ export function QueryEditor<
     const [localWidth, setLocalWidth] = useState(defaultPanelWidth);
     const [shareOpen, setShareOpen] = useState(false);
     const [shareAnchor, setShareAnchor] = useState<HTMLButtonElement | null>(null);
-    const sharingEnabled = props.shareProps !== undefined;
+    const shareProps = props.rightActionsSlot === undefined ? props.shareProps : undefined;
+    const sharingEnabled = shareProps !== undefined;
     useEffect(() => {
         if (!sharingEnabled) setShareOpen(false);
     }, [sharingEnabled]);
@@ -192,11 +193,13 @@ export function QueryEditor<
             >
                 <QueryEditorToolbar
                     {...props}
-                    activePanel={activePanel}
-                    parametersId={parametersId}
-                    settingsId={settingsId}
-                    attachmentsId={attachmentsId}
-                    onPanelToggle={togglePanel}
+                    panels={{
+                        activePanel,
+                        parametersId,
+                        settingsId,
+                        attachmentsId,
+                        onPanelToggle: togglePanel,
+                    }}
                     shareButtonRef={setShareAnchor}
                     shareOpen={shareOpen}
                     onShareClick={sharingEnabled ? () => setShareOpen((open) => !open) : undefined}
@@ -237,9 +240,9 @@ export function QueryEditor<
                     </Button>
                 )}
             </Flex>
-            {props.shareProps && (
+            {shareProps && (
                 <QueryShare
-                    {...props.shareProps}
+                    {...shareProps}
                     anchorElement={shareAnchor}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}

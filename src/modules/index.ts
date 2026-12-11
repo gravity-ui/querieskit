@@ -86,3 +86,5 @@ export {QueryWorkspaceLayout} from './QueryWorkspaceLayout';
 
 export {QueryPageLayout} from './QueryPageLayout';
 export type {QueryPageLayoutProps, QueryPageLayoutHeaderContext} from './QueryPageLayout';
+export {QueryEditorToolbar} from './QueryEditorToolbar';
+export type {QueryEditorToolbarProps} from './QueryEditorToolbar';

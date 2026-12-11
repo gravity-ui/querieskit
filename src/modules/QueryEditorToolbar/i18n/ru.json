@@ -1,0 +1,14 @@
+{
+  "action_run": "Запустить",
+  "action_format": "Форматировать",
+  "action_validate": "Проверить",
+  "action_more": "Дополнительные действия",
+  "action_settings": "Настройки",
+  "action_save": "Сохранить",
+  "action_save-as": "Сохранить как",
+  "action_share": "Поделиться",
+  "field_cluster": "Кластер",
+  "field_engine": "Движок",
+  "action_attachments": "Вложения",
+  "action_parameters": "Параметры"
+}

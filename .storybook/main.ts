@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import type {StorybookConfig} from '@storybook/react-vite';
 import svgr from 'vite-plugin-svgr';
 
@@ -12,6 +13,13 @@ const config: StorybookConfig = {
         const {mergeConfig} = await import('vite');
 
         return mergeConfig(viteConfig, {
+            resolve: {
+                alias: {
+                    '@gravity-ui/querieskit/modules/QueryEditorToolbar': fileURLToPath(
+                        new URL('../src/modules/QueryEditorToolbar/index.ts', import.meta.url),
+                    ),
+                },
+            },
             optimizeDeps: {
                 include: [
                     // Pre-bundle React JSX entries so Vite does not serve the raw CJS files.

@@ -1,5 +1,5 @@
 import type {EditorCommand, QueryEditorShortcuts} from './editorCommands';
-import type {ReactNode} from 'react';
+import type {ReactNode, Ref} from 'react';
 import type {IconProps} from '@gravity-ui/uikit';
 import type {AttachItem, AttachmentsProps} from './attachments';
 import type {MonacoEditorConfig, MonacoEditorIntegrationProps} from './monacoEditor';
@@ -13,7 +13,9 @@ import type {QueryShareProps} from './queryShare';
 
 export type QueryEditorPanel = 'settings' | 'attachments' | 'parameters' | null;
 
-export type QueryEditorCluster = {id: string; title: string; disabled?: boolean};
+type SelectorOption = {id: string; title: string; disabled?: boolean};
+
+export type QueryEditorCluster = SelectorOption;
 
 export type QueryEditorEngineSettingsContext<
     TCustom extends object = Record<string, unknown>,
@@ -26,7 +28,7 @@ export type QueryEditorEngineSettingsContext<
 export type QueryEditorEngine<
     TCustom extends object = Record<string, unknown>,
     TValue = string,
-> = QueryEditorCluster & {
+> = SelectorOption & {
     /** Registered Monaco language ID, e.g. yql or clickhouse. */
     language: string;
     /** Fields rendered after Query name when the built-in settings form is used. */
@@ -58,30 +60,33 @@ export type QueryEditorOptions = Omit<
     'model' | 'value' | 'language' | 'theme' | 'readOnly' | 'automaticLayout'
 >;
 
-export type QueryEditorProps<
-    TCustom extends object = Record<string, unknown>,
-    TAttachment extends AttachItem = AttachItem,
-    TValue = string,
-> = MonacoEditorIntegrationProps & {
-    value: string;
-    onChange: (value: string) => void;
-    clusters: QueryEditorCluster[];
+type ClusterSelection =
+    | {
+          clusterSelector?: undefined;
+          clusters: QueryEditorCluster[];
+          onClusterChange: (id: string) => void;
+      }
+    | {
+          /** Replaces the built-in cluster selector. The application owns selection. */
+          clusterSelector: Exclude<ReactNode, undefined>;
+          clusters?: QueryEditorCluster[];
+          onClusterChange?: (id: string) => void;
+      };
+
+type ToolbarControls = ClusterSelection & {
     clusterId?: string;
-    onClusterChange: (id: string) => void;
-    engines: QueryEditorEngine<TCustom, TValue>[];
     engineId?: string;
     onEngineChange: (id: string) => void;
-    /** Whether this editor may execute its commands. Defaults to true. */
-    active?: boolean;
-    /** Opt-in bindings for existing toolbar actions. No bindings are installed by default. */
-    shortcuts?: QueryEditorShortcuts;
-    commands?: EditorCommand[];
+    /** Appears immediately after the built-in engine selector. */
+    afterEngineSelector?: ReactNode;
+    /** Replaces all actions after the divider, including rightActions and panel buttons. */
+    rightActionsSlot?: ReactNode;
     onRun: () => void;
     onFormat?: () => void;
     onValidate?: () => void;
     /** Omit built-in actions from the toolbar. External editor commands are unaffected. */
     hiddenActions?: Array<'run' | 'format' | 'validate'>;
-    /** Unmount these panels and hide their toolbar buttons. */
+    /** Hide the toolbar buttons for these panels. QueryEditor also unmounts the panels. */
     hiddenPanels?: Array<Exclude<QueryEditorPanel, null>>;
     actionStates?: Partial<Record<'run' | 'format' | 'validate', QueryEditorActionState>>;
     additionalActions?: QueryEditorMenuAction[];
@@ -91,24 +96,55 @@ export type QueryEditorProps<
         onSave: () => void;
         onSaveAs: () => void;
     };
-    /** Enables the built-in share action. The editor manages popup visibility and anchoring. */
-    shareProps?: Omit<QueryShareProps, 'open' | 'onClose' | 'anchorElement'>;
-    onCodeAssistantClick?: () => void;
-    readOnly?: boolean;
-    editorOptions?: QueryEditorOptions;
-    /** Controlled active panel; null closes all panels. Omit to manage it internally. */
-    activePanel?: QueryEditorPanel;
-    /** Initial uncontrolled panel. Defaults to null (closed). */
-    defaultActivePanel?: QueryEditorPanel;
-    onActivePanelChange?: (panel: QueryEditorPanel) => void;
-    /** Controlled preferred width in pixels; constrained to available space. */
-    panelWidth?: number;
-    /** Initial uncontrolled width. Defaults to 320px. */
-    defaultPanelWidth?: number;
-    onPanelWidthChange?: (width: number) => void;
-    /** The parent supplies a bounded height through its layout or this class. */
-    className?: string;
-} & (
+};
+
+export type QueryEditorToolbarProps = ToolbarControls & {
+    engines: SelectorOption[];
+    /** Supply panel bindings to show the built-in panel buttons in a standalone toolbar. */
+    panels?: {
+        activePanel: QueryEditorPanel;
+        attachmentsId: string;
+        settingsId: string;
+        parametersId: string;
+        onPanelToggle: (panel: Exclude<QueryEditorPanel, null>) => void;
+    };
+    onShareClick?: () => void;
+    shareButtonRef?: Ref<HTMLButtonElement>;
+    shareOpen?: boolean;
+};
+
+export type QueryEditorProps<
+    TCustom extends object = Record<string, unknown>,
+    TAttachment extends AttachItem = AttachItem,
+    TValue = string,
+> = MonacoEditorIntegrationProps &
+    ToolbarControls & {
+        value: string;
+        onChange: (value: string) => void;
+        engines: QueryEditorEngine<TCustom, TValue>[];
+        /** Whether this editor may execute its commands. Defaults to true. */
+        active?: boolean;
+        /** Opt-in bindings for existing toolbar actions. No bindings are installed by default. */
+        shortcuts?: QueryEditorShortcuts;
+        commands?: EditorCommand[];
+        /** Enables the built-in share action. The editor manages popup visibility and anchoring. */
+        shareProps?: Omit<QueryShareProps, 'open' | 'onClose' | 'anchorElement'>;
+        onCodeAssistantClick?: () => void;
+        readOnly?: boolean;
+        editorOptions?: QueryEditorOptions;
+        /** Controlled active panel; null closes all panels. Omit to manage it internally. */
+        activePanel?: QueryEditorPanel;
+        /** Initial uncontrolled panel. Defaults to null (closed). */
+        defaultActivePanel?: QueryEditorPanel;
+        onActivePanelChange?: (panel: QueryEditorPanel) => void;
+        /** Controlled preferred width in pixels; constrained to available space. */
+        panelWidth?: number;
+        /** Initial uncontrolled width. Defaults to 320px. */
+        defaultPanelWidth?: number;
+        onPanelWidthChange?: (width: number) => void;
+        /** The parent supplies a bounded height through its layout or this class. */
+        className?: string;
+    } & (
         | {
               /** Full custom content below the Settings heading; excludes the built-in form. */
               settings?: ReactNode;
