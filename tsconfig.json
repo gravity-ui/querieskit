@@ -6,6 +6,9 @@
         "target": "es2020",
         "module": "ESNext",
         "moduleResolution": "bundler",
+        "paths": {
+            "@gravity-ui/querieskit/modules/QueryEditorToolbar": ["./src/modules/QueryEditorToolbar"]
+        },
         "noEmitOnError": true,
         "allowJs": true,
         "esModuleInterop": true,

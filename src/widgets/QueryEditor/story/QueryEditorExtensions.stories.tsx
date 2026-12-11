@@ -4,7 +4,12 @@ import {Button, Flex, Text} from '@gravity-ui/uikit';
 import * as monaco from 'monaco-editor/editor/editor.api';
 import {action} from 'storybook/actions';
 import {QueryEditor, createQueryEditorPreset} from '../../..';
-import type {EditorExtension, EditorProviders, QueryEditorProps} from '../../..';
+import type {
+    EditorExtension,
+    EditorProviders,
+    MonacoEditorIntegrationProps,
+    QueryEditorProps,
+} from '../../..';
 
 const ENGINES = [
     {id: 'yql', title: 'YQL', language: 'yql'},
@@ -41,10 +46,10 @@ const meta: Meta<typeof QueryEditor> = {
 export default meta;
 type Story = StoryObj<typeof QueryEditor>;
 
-function Example({
-    initialValue = 'SELECT * FROM `//demo/events`;',
-    ...props
-}: Partial<QueryEditorProps> & {initialValue?: string}) {
+type ExampleProps = MonacoEditorIntegrationProps &
+    Pick<QueryEditorProps, 'editorOptions' | 'shortcuts' | 'commands'> & {initialValue?: string};
+
+function Example({initialValue = 'SELECT * FROM `//demo/events`;', ...props}: ExampleProps) {
     const [value, setValue] = useState(initialValue);
     const [engineId, setEngineId] = useState('yql');
     const [clusterId, setClusterId] = useState('demo');
@@ -63,15 +68,6 @@ function Example({
                 onFormat={action('format')}
                 onValidate={action('validate')}
                 {...props}
-                {...(props.settingsProps
-                    ? {settings: undefined, settingsProps: props.settingsProps}
-                    : {settings: props.settings, settingsProps: undefined})}
-                {...(props.attachmentsProps
-                    ? {attachments: undefined, attachmentsProps: props.attachmentsProps}
-                    : {attachments: props.attachments, attachmentsProps: undefined})}
-                {...(props.parametersProps
-                    ? {parameters: undefined, parametersProps: props.parametersProps}
-                    : {parameters: props.parameters, parametersProps: undefined})}
             />
         </div>
     );

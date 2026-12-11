@@ -36,6 +36,22 @@ The parent must supply a bounded height. `className` can apply parent layout con
 
 Public types, including `QueryEditorProps`, `QueryEditorCluster`, `QueryEditorEngine` and action types, are exported from the package root and the widget entrypoint.
 
+## Standalone toolbar and custom controls
+
+Import `QueryEditorToolbar` and `QueryEditorToolbarProps` from
+`@gravity-ui/querieskit/modules/QueryEditorToolbar` or the package root to use the toolbar
+with your own editor. Standalone engine options take `{id, title, disabled?}`.
+Supply `panels` only when connecting the toolbar to built-in panel buttons.
+
+Both the toolbar and `QueryEditor` accept these slots:
+
+- `clusterSelector` replaces the cluster selector. Omit `clusters` and `onClusterChange` when supplying your own control. You can still pass `clusterId` to `QueryEditor` for its providers and engine settings.
+- `afterEngineSelector` appears directly after the engine selector and before the divider.
+- `rightActionsSlot` replaces Share, Save, `rightActions` and the panel buttons. Pass buttons in a fragment to use the toolbar's alignment and spacing. The editor's `activePanel` still controls the open panel.
+
+Omitting a replacement slot (or passing `undefined`) selects the built-in controls.
+Passing `null` leaves that slot empty. The toolbar owns the divider in either case.
+
 ## Saving
 
 Pass `saveProps` to enable the floppy-disk button after Share and before `rightActions`:

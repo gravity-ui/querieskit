@@ -328,6 +328,42 @@ describe('QueryEditor', () => {
         expect(props.onEngineChange).not.toHaveBeenCalled();
         expect(editor.props.language).toBe('plaintext');
     });
+    it('replaces the cluster selector and inserts the extra control after the engine', () => {
+        render({
+            clusterSelector: <select aria-label="Deployment" />,
+            afterEngineSelector: <select aria-label="Version" />,
+            clusters: undefined,
+            onClusterChange: undefined,
+            clusterId: 'west',
+            hiddenPanels: ['attachments', 'parameters', 'settings'],
+        });
+        const labels = Array.from(container.querySelectorAll('select'), (select) =>
+            select.getAttribute('aria-label'),
+        );
+        expect(labels).toStrictEqual(['Deployment', 'Engine', 'Version']);
+        expect(editor.props.providerContext).toMatchObject({clusterId: 'west'});
+    });
+    it('replaces all right actions while keeping controlled panels available', () => {
+        const publish = vi.fn();
+        render({
+            activePanel: 'settings',
+            rightActionsSlot: <button onClick={publish}>Publish</button>,
+            rightActions: [{id: 'export', title: 'Export', icon: () => <svg />, onClick: vi.fn()}],
+            shareProps: {
+                onGenerate: vi.fn(),
+                onRegenerate: vi.fn(),
+                onMakePermanent: vi.fn(),
+                onExpirationChange: vi.fn(),
+            },
+            saveProps: {onSave: vi.fn(), onSaveAs: vi.fn()},
+        });
+        for (const label of ['Export', 'Share', 'Save', 'Attachments', 'Parameters', 'Settings']) {
+            expect(container.querySelector(`button[aria-label="${label}"]`)).toBeNull();
+        }
+        click(textButton('Publish'));
+        expect(publish).toHaveBeenCalledOnce();
+        expect(panel('Settings').hidden).toBe(false);
+    });
     it('forwards integrations and derives context from the selected engine and cluster', () => {
         const integrations = {
             editorRef: React.createRef<import('monaco-editor').editor.IStandaloneCodeEditor>(),

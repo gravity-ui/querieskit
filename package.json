@@ -16,6 +16,16 @@
         "default": "./build/cjs/i18n/index.js"
       }
     },
+    "./modules/QueryEditorToolbar": {
+      "import": {
+        "types": "./build/esm/modules/QueryEditorToolbar/index.d.ts",
+        "default": "./build/esm/modules/QueryEditorToolbar/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/modules/QueryEditorToolbar/index.d.ts",
+        "default": "./build/cjs/modules/QueryEditorToolbar/index.js"
+      }
+    },
     "./modules/QueryShare": {
       "import": {
         "types": "./build/esm/modules/QueryShare/index.d.ts",

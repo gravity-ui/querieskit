@@ -1,0 +1,14 @@
+{
+  "action_run": "Run",
+  "action_format": "Format",
+  "action_validate": "Validate",
+  "action_more": "More actions",
+  "action_settings": "Settings",
+  "action_save": "Save",
+  "action_save-as": "Save as",
+  "action_share": "Share",
+  "field_cluster": "Cluster",
+  "field_engine": "Engine",
+  "action_attachments": "Attachments",
+  "action_parameters": "Parameters"
+}
