@@ -203,6 +203,40 @@ describe('QueryEditor', () => {
         expect(container.querySelector('[aria-label="Save"]')).toBeNull();
         expect(container.textContent).not.toContain('Code Assistant');
     });
+    it('switches between Run and Stop when the handler changes without remounting the editor', () => {
+        const onStop = vi.fn();
+        render();
+        click(button('Run'));
+        expect(props.onRun).toHaveBeenCalledOnce();
+
+        const actionStates = {run: {disabled: true, loading: true}};
+        render({onStop, actionStates});
+        expect(container.querySelector('button[aria-label="Run"]')).toBeNull();
+        click(button('Stop'));
+        expect(onStop).toHaveBeenCalledOnce();
+        expect(props.onRun).toHaveBeenCalledOnce();
+
+        render({actionStates});
+        expect(container.querySelector('button[aria-label="Stop"]')).toBeNull();
+        click(button('Run'));
+        expect(props.onRun).toHaveBeenCalledOnce();
+
+        render();
+        click(button('Run'));
+        expect(props.onRun).toHaveBeenCalledTimes(2);
+        expect(onStop).toHaveBeenCalledOnce();
+        expect(editor.mount).toHaveBeenCalledOnce();
+    });
+    it('keeps Stop available when Run is hidden', () => {
+        const onStop = vi.fn();
+        render({onStop, hiddenActions: ['run']});
+        click(button('Stop'));
+        expect(onStop).toHaveBeenCalledOnce();
+
+        render({hiddenActions: ['run']});
+        expect(container.querySelector('button[aria-label="Run"]')).toBeNull();
+        expect(container.querySelector('button[aria-label="Stop"]')).toBeNull();
+    });
     it('hides requested actions and disables missing callbacks even with explicit enabled state', () => {
         render({
             hiddenActions: ['run', 'validate'],

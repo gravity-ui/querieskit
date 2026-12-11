@@ -74,3 +74,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const CustomControls: Story = {};
+
+export const RunAndStop: Story = {
+    render: function RunAndStopExample() {
+        const [isRunning, setIsRunning] = useState(false);
+        const [engineId, setEngineId] = useState('sql');
+
+        return (
+            <QueryEditorToolbar
+                engines={engines}
+                engineId={engineId}
+                onEngineChange={setEngineId}
+                clusterSelector={null}
+                onRun={() => setIsRunning(true)}
+                onStop={isRunning ? () => setIsRunning(false) : undefined}
+                actionStates={{run: {disabled: isRunning}}}
+                hiddenActions={['format', 'validate']}
+            />
+        );
+    },
+};

@@ -1,5 +1,6 @@
 {
   "action_run": "Run",
+  "action_stop": "Stop",
   "action_format": "Format",
   "action_validate": "Validate",
   "action_more": "More actions",

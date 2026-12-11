@@ -1,5 +1,6 @@
 {
   "action_run": "Запустить",
+  "action_stop": "Остановить",
   "action_format": "Форматировать",
   "action_validate": "Проверить",
   "action_more": "Дополнительные действия",
