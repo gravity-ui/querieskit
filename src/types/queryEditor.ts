@@ -82,6 +82,8 @@ type ToolbarControls = ClusterSelection & {
     /** Replaces all actions after the divider, including rightActions and panel buttons. */
     rightActionsSlot?: ReactNode;
     onRun: () => void;
+    /** Replaces the Run button while the application can stop the current query. */
+    onStop?: () => void;
     onFormat?: () => void;
     onValidate?: () => void;
     /** Omit built-in actions from the toolbar. External editor commands are unaffected. */

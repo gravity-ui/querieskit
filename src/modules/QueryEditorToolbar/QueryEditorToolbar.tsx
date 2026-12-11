@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Divider, DropdownMenu, Flex, Icon, Select} from '@gravity-ui/uikit';
 import PlayIcon from '@gravity-ui/icons/svgs/play.svg';
+import StopIcon from '@gravity-ui/icons/svgs/circle-stop.svg';
 import SquareDashedTextIcon from '@gravity-ui/icons/svgs/square-dashed-text.svg';
 import CheckIcon from '@gravity-ui/icons/svgs/list-check.svg';
 import PaperclipIcon from '@gravity-ui/icons/svgs/paperclip.svg';
@@ -18,18 +19,35 @@ const block = cn('qp-query-editor-toolbar');
 
 export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
     const actions = [
-        {id: 'run', title: i18n('action_run'), icon: PlayIcon, onClick: props.onRun},
+        {
+            id: 'run',
+            ...(props.onStop
+                ? {
+                      title: i18n('action_stop'),
+                      icon: StopIcon,
+                      onClick: props.onStop,
+                      view: 'normal' as const,
+                  }
+                : {
+                      title: i18n('action_run'),
+                      icon: PlayIcon,
+                      onClick: props.onRun,
+                      view: 'action' as const,
+                  }),
+        },
         {
             id: 'format',
             title: i18n('action_format'),
             icon: SquareDashedTextIcon,
             onClick: props.onFormat,
+            view: 'flat',
         },
         {
             id: 'validate',
             title: i18n('action_validate'),
             icon: CheckIcon,
             onClick: props.onValidate,
+            view: 'flat',
         },
     ] as const;
 
@@ -37,22 +55,30 @@ export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
         <Flex wrap alignItems="center" gap={2} className={block()}>
             <Flex gap={1} alignItems="center">
                 {actions
-                    .filter(({id}) => !props.hiddenActions?.includes(id))
-                    .map(({id, title, icon, onClick}) => (
-                        <Button
-                            key={id}
-                            view={id === 'run' ? 'action' : 'flat'}
-                            size="m"
-                            title={title}
-                            aria-label={title}
-                            onClick={onClick}
-                            {...props.actionStates?.[id]}
-                            disabled={!onClick || props.actionStates?.[id]?.disabled}
-                        >
-                            <Icon data={icon} size={16} />
-                            {title}
-                        </Button>
-                    ))}
+                    .filter(
+                        ({id}) =>
+                            (id === 'run' && props.onStop) || !props.hiddenActions?.includes(id),
+                    )
+                    .map(({id, title, icon, onClick, view}) => {
+                        const state =
+                            id === 'run' && props.onStop ? undefined : props.actionStates?.[id];
+
+                        return (
+                            <Button
+                                key={id}
+                                view={view}
+                                size="m"
+                                title={title}
+                                aria-label={title}
+                                onClick={onClick}
+                                {...state}
+                                disabled={!onClick || state?.disabled}
+                            >
+                                <Icon data={icon} size={16} />
+                                {title}
+                            </Button>
+                        );
+                    })}
                 {Boolean(props.additionalActions?.length) && (
                     <DropdownMenu
                         items={props.additionalActions?.map(({id, title, onClick, disabled}) => ({
