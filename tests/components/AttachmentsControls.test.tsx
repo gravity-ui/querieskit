@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import React, {act} from 'react';
 import {type Root, createRoot} from 'react-dom/client';
-import {afterEach, beforeEach, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {FileEdit} from '../../src/components/AttachmentList/internal/EditAttachmentItem/FileEdit';
 import {EditLinkItem} from '../../src/components/AttachmentList/internal/EditAttachmentItem/EditLinkItem';
 import {AttachmentItem} from '../../src/components/AttachmentList/internal/AttachmentItem/AttachmentItem';
+import {Attachments} from '../../src/modules/Attachments';
 import {setLang} from '../../src/i18n';
 vi.mock('@gravity-ui/uikit', async (original) => {
     const actual = await original<typeof import('@gravity-ui/uikit')>();
@@ -103,4 +104,44 @@ it('provides focusable named row actions without hover and stops opening the row
     act(() => action.click());
     expect(edit).toHaveBeenCalledExactlyOnceWith(item);
     expect(open).not.toHaveBeenCalled();
+});
+
+describe('Attachments renderActions', () => {
+    it('keeps default actions hidden after deleting the last attachment', () => {
+        render(
+            <Attachments
+                defaultAttachments={[{id: 'report', name: 'report.sql'}]}
+                renderActions={() => null}
+            />,
+        );
+        expect(button('File')).toBeUndefined();
+        expect(button('Link')).toBeUndefined();
+        expect(button('Remove all')).toBeUndefined();
+
+        act(() => button('Delete').click());
+        expect(container.textContent).toContain('No attachments');
+        expect(button('Add file')).toBeUndefined();
+        expect(button('Add Link')).toBeUndefined();
+    });
+
+    it('lets custom actions create a draft and clear the list', () => {
+        render(
+            <Attachments
+                renderActions={({addFile, removeAll}) =>
+                    removeAll ? (
+                        <button onClick={removeAll}>Clear</button>
+                    ) : (
+                        <button onClick={addFile}>New document</button>
+                    )
+                }
+            />,
+        );
+        act(() => button('New document').click());
+        expect(button('Save')).toBeDefined();
+        expect(button('Remove all')).toBeUndefined();
+
+        act(() => button('Clear').click());
+        expect(button('New document')).toBeDefined();
+        expect(button('Save')).toBeUndefined();
+    });
 });

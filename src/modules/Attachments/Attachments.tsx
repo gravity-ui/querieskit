@@ -47,6 +47,7 @@ const AttachmentsImpl = <T extends AttachItem>({
     linkValidator = objectLinkValidator,
     validateDuplicates = false,
     placeholderProps,
+    renderActions,
     attachmentListProps,
     onChange,
     onItemClick,
@@ -329,6 +330,17 @@ const AttachmentsImpl = <T extends AttachItem>({
         );
     };
 
+    const hasDisplayedAttachments = displayedAttachments.length > 0;
+    const actions =
+        renderActions?.({
+            addFile: handleAddEmptyFile,
+            addLink: handleAddEmptyLink,
+            upload: onSelectFile
+                ? {onClick: triggerProps.onClick, disabled: fileState?.status === 'pending'}
+                : undefined,
+            removeAll: hasDisplayedAttachments ? handleDeleteAll : undefined,
+        }) ?? null;
+
     return (
         <Box className={block()} height="100%" overflow="hidden">
             <TabProvider value={currentTab} onUpdate={(tab) => setCurrentTab(tab as TabVariants)}>
@@ -365,18 +377,22 @@ const AttachmentsImpl = <T extends AttachItem>({
                             </Box>
                         )}
                         {onSelectFile && (
+                            <input
+                                {...controlProps}
+                                hidden
+                                disabled={fileState?.status === 'pending'}
+                            />
+                        )}
+                        {onSelectFile && (!renderActions || fileState) && (
                             <Flex direction="column" gap={2} spacing={{px: 4}}>
-                                <input
-                                    {...controlProps}
-                                    hidden
-                                    disabled={fileState?.status === 'pending'}
-                                />
-                                <Button
-                                    {...triggerProps}
-                                    disabled={fileState?.status === 'pending'}
-                                >
-                                    {i18n('action_select-file')}
-                                </Button>
+                                {!renderActions && (
+                                    <Button
+                                        {...triggerProps}
+                                        disabled={fileState?.status === 'pending'}
+                                    >
+                                        {i18n('action_select-file')}
+                                    </Button>
+                                )}
                                 {fileState && (
                                     <Text role={fileState.status === 'error' ? 'alert' : 'status'}>
                                         {fileState.status === 'error'
@@ -475,9 +491,13 @@ const AttachmentsImpl = <T extends AttachItem>({
                                 onAddFile={handleAddEmptyFile}
                                 onAddLink={handleAddEmptyLink}
                                 {...placeholderProps}
+                                actions={renderActions ? actions : placeholderProps?.actions}
                             />
                         )}
-                        {Boolean(displayedAttachments.length) && (
+                        {hasDisplayedAttachments && actions !== null && (
+                            <Box spacing={{px: 4}}>{actions}</Box>
+                        )}
+                        {hasDisplayedAttachments && !renderActions && (
                             <Flex spacing={{px: 4}} gap={2} wrap="wrap" shrink={0}>
                                 <Button onClick={handleAddEmptyFile}>
                                     <Icon data={Plus} />

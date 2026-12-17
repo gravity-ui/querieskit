@@ -18,6 +18,7 @@ export const AttachmentListPlaceholder = ({
     className,
     onAddFile,
     addFileText,
+    actions,
     onAddLink,
     qa,
 }: AttachmentListPlaceholderProps) => {
@@ -42,23 +43,29 @@ export const AttachmentListPlaceholder = ({
                 <Text variant="subheader-1">{title}</Text>
                 <Text variant="body-1">{description}</Text>
                 {linkForDoc && (
-                    <Link className={block('doc-link')} href={linkForDoc}>
-                        {linkText}
-                    </Link>
+                    <Text variant="body-1">
+                        <Link className={block('doc-link')} href={linkForDoc}>
+                            {linkText}
+                        </Link>
+                    </Text>
                 )}
             </Flex>
 
-            <Flex gap={2}>
-                <Button onClick={onAddFile}>
-                    <Icon data={Plus} />
-                    {addFileText ?? i18n('action_add-file')}
-                </Button>
+            {actions === undefined ? (
+                <Flex gap={2}>
+                    <Button onClick={onAddFile}>
+                        <Icon data={Plus} />
+                        {addFileText ?? i18n('action_add-file')}
+                    </Button>
 
-                <Button onClick={onAddLink} view="outlined">
-                    <Icon data={Plus} />
-                    {i18n('action_add-link')}
-                </Button>
-            </Flex>
+                    <Button onClick={onAddLink} view="outlined">
+                        <Icon data={Plus} />
+                        {i18n('action_add-link')}
+                    </Button>
+                </Flex>
+            ) : (
+                actions
+            )}
         </Flex>
     );
 };

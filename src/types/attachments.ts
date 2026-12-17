@@ -1,3 +1,5 @@
+import type {MouseEventHandler, ReactNode} from 'react';
+
 import type {AttachmentListProps} from './attachmentListProps';
 import type {AttachmentListPlaceholderProps} from './attachmentListPlaceholderProps';
 import type {ObjectLinkValidator, Validator} from './attachmentsEditor';
@@ -18,6 +20,16 @@ export type AttachmentsChange<T extends AttachItem = AttachItem> =
     | {type: 'delete-all'; items: T[]};
 
 type AttachmentsOptions<T extends AttachItem> = {
+    /**
+     * Replaces the action buttons for both empty and populated lists.
+     * Return null to hide them. Takes precedence over placeholderProps.actions.
+     */
+    renderActions?: (actions: {
+        addFile: () => void;
+        addLink: () => void;
+        upload?: {onClick: MouseEventHandler<HTMLButtonElement>; disabled: boolean};
+        removeAll?: () => void;
+    }) => ReactNode;
     tokens?: {value: string; title: string}[];
     tokenRequired?: boolean;
     placeholderProps?: Omit<AttachmentListPlaceholderProps, 'onAddFile' | 'onAddLink'>;
