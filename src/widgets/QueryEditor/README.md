@@ -51,7 +51,17 @@ Both the toolbar and `QueryEditor` accept these slots:
 - `rightActionsSlot` replaces Share, Save, `rightActions` and the panel buttons. Pass buttons in a fragment to use the toolbar's alignment and spacing. The editor's `activePanel` still controls the open panel.
 
 Omitting a replacement slot (or passing `undefined`) selects the built-in controls.
-Passing `null` leaves that slot empty. The toolbar owns the divider in either case.
+Passing `null` leaves that slot empty.
+
+Use `primaryActionsView` and `rightActionsView` to choose `icons` or `icons-with-text`
+independently. Primary buttons show text by default. The right group defaults to
+icons only. `extraPrimaryActions` adds buttons before the More menu and follows
+the primary group's display mode.
+
+By default the toolbar places a divider before the right group.
+Supply `renderControls(selectors, rightActions)` to arrange those groups yourself,
+including any divider. The second argument contains the resolved `rightActionsSlot`
+or the built-in actions.
 
 ## Saving
 
