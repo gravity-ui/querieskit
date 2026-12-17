@@ -28,28 +28,22 @@
         }
     }
 
-    &__hover-anchor,
     &__popup-anchor {
         position: absolute;
-        width: 1px;
-        height: 1px;
         pointer-events: none;
     }
 
     &__popup {
         --g-popup-border-radius: var(--g-border-radius-l);
 
-        box-sizing: border-box;
-        width: 440px;
-        max-width: var(--qp-query-graph-popup-width, calc(100vw - 32px));
-        max-height: var(--qp-query-graph-popup-height, calc(100vh - 32px));
+        width: min(440px, calc(100vw - var(--g-spacing-8)));
+        max-height: calc(100vh - var(--g-spacing-8));
         overflow: auto;
         overscroll-behavior: contain;
-        scrollbar-gutter: stable;
-        padding: var(--g-spacing-4);
+        box-sizing: border-box;
     }
 
     &__popup-body {
-        display: flow-root;
+        padding: var(--g-spacing-4);
     }
 }

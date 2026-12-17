@@ -1,11 +1,11 @@
 import React, {useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
-import {flip, offset, shift, size} from '@floating-ui/dom';
 import {ECanDrag, GraphState, type TMultipointConnection} from '@gravity-ui/graph';
 import {GraphCanvas, useGraph, useGraphEvent} from '@gravity-ui/graph/react';
 import {MagnifierMinus, MagnifierPlus, SquareDashed} from '@gravity-ui/icons';
 import {Button, Icon, Popup, Tooltip, useThemeValue} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import type {QueryGraphNode, QueryGraphProps} from '../../../types/queryGraph';
+import {graphPopupMiddleware} from '../helpers/popup';
 import i18n from '../i18n';
 import {type QueryGraphBlock, QueryGraphCanvasBlock} from './QueryGraphCanvasBlock';
 import {QueryGraphConnection} from './QueryGraphConnection';
@@ -14,27 +14,11 @@ import type {PopupState} from './queryGraphTypes';
 import {useQueryGraphCamera} from './useQueryGraphCamera';
 import './QueryGraphRenderer.scss';
 const block = cn('qp-query-graph');
-const ZOOM_STEP = 0.08;
-const POPUP_PADDING = 16;
-const popupMiddlewares = [
-    offset(12),
-    flip({padding: POPUP_PADDING, fallbackPlacements: ['top-start', 'bottom-end', 'top-end']}),
-    shift({padding: POPUP_PADDING}),
-    size({
-        padding: POPUP_PADDING,
-        apply({availableWidth, availableHeight, elements}) {
-            // Popup's scrollable content is inside the positioned floating element.
-            elements.floating.style.setProperty(
-                '--qp-query-graph-popup-width',
-                `${Math.max(0, availableWidth)}px`,
-            );
-            elements.floating.style.setProperty(
-                '--qp-query-graph-popup-height',
-                `${Math.max(0, availableHeight)}px`,
-            );
-        },
-    }),
-];
+const ZOOM_STEP_FACTOR = 1.25;
+// Hover opens the node popup after a short delay; leaving the node or the popup closes it
+// after a grace period, so the pointer can travel from the node into the popup.
+const HOVER_OPEN_DELAY = 300;
+const HOVER_CLOSE_DELAY = 200;
 const renderEmptyBlock = () => <React.Fragment />;
 
 type RendererProps = Pick<
@@ -73,29 +57,23 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
         const previousActiveRef = useRef(false);
         const previousStructureRef = useRef(structureKey);
         const [attached, setAttached] = useState(false);
-        const [popupAnchor, setPopupAnchor] = useState<HTMLSpanElement | null>(null);
-        const [popupBody, setPopupBody] = useState<HTMLDivElement | null>(null);
-        const popupFloatingRef = useRef<HTMLDivElement | null>(null);
-        useEffect(() => {
-            if (!popupBody) return undefined;
-            // Measure intrinsic content, not the capped scroll container. Otherwise a
-            // short-to-tall tab switch keeps the old cap and prevents flip from running.
-            let frame: number | undefined;
-            const observer = new ResizeObserver(() => {
-                if (frame !== undefined) cancelAnimationFrame(frame);
-                // Let any in-flight autoUpdate finish before invalidating its size cap.
-                frame = requestAnimationFrame(() => {
-                    popupFloatingRef.current?.style.removeProperty('--qp-query-graph-popup-height');
-                });
-            });
-            observer.observe(popupBody);
-            return () => {
-                observer.disconnect();
-                if (frame !== undefined) cancelAnimationFrame(frame);
-            };
-        }, [popupBody]);
         const [hoveredNodeId, setHoveredNodeId] = useState<string>();
-        const [hoverAnchor, setHoverAnchor] = useState<{left: number; top: number}>();
+        const openTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+        const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+        const clearHoverTimers = () => {
+            clearTimeout(openTimerRef.current);
+            clearTimeout(closeTimerRef.current);
+        };
+        const scheduleHoverClose = () => {
+            clearTimeout(openTimerRef.current);
+            clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = setTimeout(
+                () => setPopup((current) => (current?.pinned ? current : undefined)),
+                HOVER_CLOSE_DELAY,
+            );
+        };
+        const cancelHoverClose = () => clearTimeout(closeTimerRef.current);
+        useEffect(() => clearHoverTimers, []);
         const themeValue = useThemeValue();
         const {graph, api, setEntities, start, stop} = useGraph({
             name: 'query-graph',
@@ -112,34 +90,31 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                 blockComponents: {'query-node': QueryGraphCanvasBlock},
             },
         });
-        const [camera, setCamera] = useState(graph.cameraService.getCameraState());
-        const {scale} = camera;
+        const [cameraState, setCameraState] = useState(() => graph.cameraService.getCameraState());
+        const [popupAnchor, setPopupAnchor] = useState<HTMLSpanElement | null>(null);
         const {scaleMin, scaleMax} = graph.cameraService.getCameraState();
+        const {scale} = cameraState;
         const {fit, automaticRef} = useQueryGraphCamera(graph, api, active, (nextCamera) => {
-            setCamera({...nextCamera});
-            setHoverAnchor(undefined);
+            setCameraState({...nextCamera});
+            clearTimeout(openTimerRef.current);
             setHoveredNodeId(undefined);
         });
-        useGraphEvent(graph, 'mouseenter', ({target, sourceEvent}) => {
+        useGraphEvent(graph, 'mouseenter', ({target}) => {
             const state = (target as {state?: QueryGraphBlock} | undefined)?.state;
             if (!state?.meta?.node) return;
-            setHoveredNodeId(state.meta.node.id);
-            // GraphLayer wraps synthetic mouseenter events around the original pointer event.
-            const mouseEvent =
-                sourceEvent instanceof CustomEvent ? sourceEvent.detail?.sourceEvent : sourceEvent;
-            if (rootRef.current && mouseEvent instanceof MouseEvent) {
-                const rect = rootRef.current.getBoundingClientRect();
-                setHoverAnchor({
-                    left: mouseEvent.clientX - rect.left,
-                    top: mouseEvent.clientY - rect.top,
-                });
-            }
+            const nodeId = state.meta.node.id;
+            setHoveredNodeId(nodeId);
+            clearHoverTimers();
+            const open = () => setPopup((current) => (current?.pinned ? current : {nodeId}));
+            // Moving between nodes while a hover popup is open switches it without the delay.
+            if (popup && !popup.pinned) open();
+            else openTimerRef.current = setTimeout(open, HOVER_OPEN_DELAY);
         });
         useGraphEvent(graph, 'mouseleave', ({target}) => {
             const state = (target as {state?: QueryGraphBlock} | undefined)?.state;
             if (state?.meta?.node) {
                 setHoveredNodeId(undefined);
-                setHoverAnchor(undefined);
+                scheduleHoverClose();
             }
         });
 
@@ -149,8 +124,9 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             const background = getComputedStyle(rootRef.current)
                 .getPropertyValue('--g-color-base-background')
                 .trim();
+            // Solid, so arrowheads (fill + stroke) do not get a darker overlapping edge.
             const connection = getComputedStyle(rootRef.current)
-                .getPropertyValue('--g-color-line-generic')
+                .getPropertyValue('--g-color-line-generic-solid')
                 .trim();
             if (!background || !connection) return;
 
@@ -211,7 +187,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             previousActiveRef.current = Boolean(active);
             if (active) previousStructureRef.current = structureKey;
             setPopup(undefined);
-            setHoverAnchor(undefined);
+            clearHoverTimers();
             setHoveredNodeId(undefined);
             return () => {
                 if (frame !== undefined) cancelAnimationFrame(frame);
@@ -222,25 +198,20 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             target,
             sourceEvent,
         }) => {
-            setHoverAnchor(undefined);
+            clearHoverTimers();
             const state = (target as {state?: QueryGraphBlock; isBlock?: boolean} | undefined)
                 ?.state;
             if (!state?.meta?.node || !rootRef.current) {
                 setPopup(undefined);
                 return;
             }
-            const mouseEvent = sourceEvent as MouseEvent;
-            const rect = rootRef.current.getBoundingClientRect();
-            const [x, y] = graph.cameraService.getRelativeXY(
-                mouseEvent.clientX - rect.left,
-                mouseEvent.clientY - rect.top,
-            );
-            setPopup({nodeId: state.meta.node.id, x, y});
-            onNodeClick?.(state.meta.node, mouseEvent);
+            setPopup({nodeId: state.meta.node.id, pinned: true});
+            onNodeClick?.(state.meta.node, sourceEvent as MouseEvent);
         };
 
         const selectedNode = popup ? nodes.find((node) => node.id === popup.nodeId) : undefined;
-        const hoveredNode = nodes.find((node) => node.id === hoveredNodeId);
+        const selectedBlock = popup ? blocks.find((item) => item.id === popup.nodeId) : undefined;
+
         const defaultContent = selectedNode ? <QueryGraphPopup node={selectedNode} /> : null;
         let popupContent: React.ReactNode = null;
         if (selectedNode) {
@@ -255,7 +226,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                 className={block(null, className)}
                 onMouseLeave={() => {
                     setHoveredNodeId(undefined);
-                    setHoverAnchor(undefined);
+                    scheduleHoverClose();
                 }}
             >
                 <GraphCanvas
@@ -271,20 +242,6 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                         }
                     }}
                 />
-                {active && hoverAnchor && hoveredNode && (
-                    <Tooltip
-                        open
-                        content={hoveredNode.label ?? hoveredNode.name}
-                        placement="top"
-                        offset={12}
-                        style={{pointerEvents: 'none'}}
-                        onOpenChange={(open) => {
-                            if (!open) setHoverAnchor(undefined);
-                        }}
-                    >
-                        <span className={block('hover-anchor')} style={hoverAnchor} />
-                    </Tooltip>
-                )}
                 <div className={block('toolbox')}>
                     <Tooltip content={i18n('action_zoom-in')} placement="right">
                         <Button
@@ -292,7 +249,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                             className={block('toolbox-button', {position: 'top'})}
                             aria-label={i18n('action_zoom-in')}
                             disabled={scale >= scaleMax}
-                            onClick={() => changeZoom(graph, ZOOM_STEP)}
+                            onClick={() => changeZoom(graph, ZOOM_STEP_FACTOR)}
                         >
                             <Icon data={MagnifierPlus} />
                         </Button>
@@ -313,36 +270,43 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
                             className={block('toolbox-button', {position: 'bottom'})}
                             aria-label={i18n('action_zoom-out')}
                             disabled={scale <= scaleMin}
-                            onClick={() => changeZoom(graph, -ZOOM_STEP)}
+                            onClick={() => changeZoom(graph, 1 / ZOOM_STEP_FACTOR)}
                         >
                             <Icon data={MagnifierMinus} />
                         </Button>
                     </Tooltip>
                 </div>
-                {active && popup && popupContent !== null && (
+                {active && selectedBlock && popupContent !== null && (
                     <>
                         <span
                             ref={setPopupAnchor}
                             className={block('popup-anchor')}
                             aria-hidden
                             style={{
-                                left: popup.x * scale + camera.x,
-                                top: popup.y * scale + camera.y,
+                                left: selectedBlock.x * scale + cameraState.x,
+                                top: selectedBlock.y * scale + cameraState.y,
+                                width: selectedBlock.width * scale,
+                                height: selectedBlock.height * scale,
                             }}
                         />
                         <Popup
                             open={Boolean(popupAnchor)}
                             anchorElement={popupAnchor}
                             strategy="fixed"
-                            placement="bottom-start"
-                            floatingMiddlewares={popupMiddlewares}
-                            floatingRef={popupFloatingRef}
+                            floatingMiddlewares={[graphPopupMiddleware]}
                             className={block('popup')}
                             onOpenChange={(open) => {
-                                if (!open) setPopup(undefined);
+                                if (!open) {
+                                    clearHoverTimers();
+                                    setPopup(undefined);
+                                }
                             }}
                         >
-                            <div ref={setPopupBody} className={block('popup-body')}>
+                            <div
+                                className={block('popup-body')}
+                                onMouseEnter={cancelHoverClose}
+                                onMouseLeave={scheduleHoverClose}
+                            >
                                 {popupContent}
                             </div>
                         </Popup>
@@ -353,9 +317,10 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
     },
 );
 
-function changeZoom(graph: ReturnType<typeof useGraph>['graph'], delta: number) {
+type Graph = ReturnType<typeof useGraph>['graph'];
+function changeZoom(graph: Graph, factor: number) {
     const camera = graph.cameraService;
     const state = camera.getCameraState();
-    const nextScale = Math.min(state.scaleMax, Math.max(state.scaleMin, state.scale + delta));
+    const nextScale = Math.min(state.scaleMax, Math.max(state.scaleMin, state.scale * factor));
     camera.zoom(state.width / 2, state.height / 2, nextScale);
 }

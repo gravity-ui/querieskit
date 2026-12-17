@@ -32,8 +32,8 @@ test('uses the design sizes for operation and resource nodes', () => {
 
     assert.equal(operation.width, 65);
     assert.equal(operation.height, 65);
-    assert.equal(resource.width, 36);
-    assert.equal(resource.height, 36);
+    assert.equal(resource.width, 48);
+    assert.equal(resource.height, 48);
 });
 
 test('validates duplicate nodes and edges with missing endpoints', () => {
@@ -148,10 +148,11 @@ test('truncates operation labels at the end and resource labels at the start', (
     assert.equal(fitCanvasText(context, 'abcdefghij', 60, true), '…fghij');
 });
 
-test('keeps graph text at its design size across camera scales', () => {
+test('keeps graph text at its design size when zoomed out and scales it when zoomed in', () => {
     assert.equal(getScaleAdjustedFontSize(11, 0.5), 22);
     assert.equal(getScaleAdjustedFontSize(4, 0.5), 8);
     assert.equal(getScaleAdjustedFontSize(9, 1), 9);
+    assert.equal(getScaleAdjustedFontSize(13, 4), 13);
     assert.equal(getScaleAdjustedFontSize(11, 0), 11);
 });
 
@@ -164,7 +165,7 @@ test('hides overview labels and bounds visible labels within compact layer spaci
     for (const scale of [0.1, 0.25, 0.499]) assert.equal(shouldShowQueryGraphLabel(scale), false);
     for (const scale of [0.5, 1]) {
         assert.equal(shouldShowQueryGraphLabel(scale), true);
-        for (const width of [36, 65]) {
+        for (const width of [48, 65]) {
             const labelScreenWidth = getQueryGraphLabelMaxWidth(width) * scale;
             assert.ok(labelScreenWidth <= (width + 80 - 16) * scale);
             assert.ok(labelScreenWidth <= 2 * width * scale);

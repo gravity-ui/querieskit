@@ -3,8 +3,8 @@ import type {LayeredLayoutOptions, TMultipointConnection} from '@gravity-ui/grap
 import type {QueryGraphEdge, QueryGraphNode} from '../../../types/queryGraph';
 
 const OPERATION_SIZE = 65;
-const RESOURCE_WIDTH = 36;
-const RESOURCE_HEIGHT = 36;
+const RESOURCE_WIDTH = 48;
+const RESOURCE_HEIGHT = 48;
 
 export const QUERY_GRAPH_HORIZONTAL_GAP = 80;
 

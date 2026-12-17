@@ -1,2 +1,2 @@
-/** Anchor in graph coordinates, independent of the current camera and page scroll. */
-export type PopupState = {nodeId: string; x: number; y: number};
+// A pinned popup was opened by a click and stays open when the pointer leaves the node.
+export type PopupState = {nodeId: string; pinned?: boolean};

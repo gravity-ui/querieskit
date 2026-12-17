@@ -128,6 +128,7 @@ describe('QueryGraph camera resize policy', () => {
         render();
         act(() => update({x: 440, y: 220, scale: 0.8}));
         const before = center();
+        graph.cameraService.set.mockClear();
         render(false);
         act(() => update({width: 0, height: 0}));
         flush();

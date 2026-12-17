@@ -1,6 +1,6 @@
 import './QueryGraphPopup.scss';
 import React, {useEffect, useMemo, useState} from 'react';
-import {Progress, SegmentedRadioGroup, Table, Text} from '@gravity-ui/uikit';
+import {Disclosure, Progress, SegmentedRadioGroup, Table, Text} from '@gravity-ui/uikit';
 
 import type {
     QueryGraphDetail,
@@ -46,7 +46,9 @@ export function QueryGraphPopup({node}: {node: QueryGraphNode}) {
     return (
         <div className="qp-query-graph__popup-content">
             <div className="qp-query-graph__popup-title">
-                {getQueryGraphNodeIcon(node)}
+                <span className="qp-query-graph__popup-title-icon">
+                    {getQueryGraphNodeIcon(node)}
+                </span>
                 <div>
                     <Text variant="subheader-1">{node.name}</Text>
                     {node.label && <Text color="secondary">{node.label}</Text>}
@@ -66,10 +68,26 @@ export function QueryGraphPopup({node}: {node: QueryGraphNode}) {
                     ))}
                 </SegmentedRadioGroup>
             )}
-            {section === 'stages' && <Stages node={node} />}
-            {section === 'details' && <Details items={node.popup?.details ?? []} />}
-            {section === 'jobs' && <Jobs jobs={node.popup?.jobs ?? node.progress ?? {}} />}
-            {section === 'schemas' && <Schemas node={node} />}
+            {sections.length > 0 && (
+                // All sections share one grid cell so the popup keeps the tallest height on switch.
+                <div className="qp-query-graph__popup-sections">
+                    {sections.map((item) => (
+                        <div
+                            key={item}
+                            className="qp-query-graph__popup-section"
+                            aria-hidden={item !== section}
+                            data-active={item === section}
+                        >
+                            {item === 'stages' && <Stages node={node} />}
+                            {item === 'details' && <Details items={node.popup?.details ?? []} />}
+                            {item === 'jobs' && (
+                                <Jobs jobs={node.popup?.jobs ?? node.progress ?? {}} />
+                            )}
+                            {item === 'schemas' && <Schemas node={node} />}
+                        </div>
+                    ))}
+                </div>
+            )}
             {!sections.length && node.label && <Text color="secondary">{node.label}</Text>}
         </div>
     );
@@ -79,6 +97,7 @@ function Stages({node}: {node: QueryGraphNode}) {
     const data = node.popup?.stages ?? [];
     return (
         <Table
+            width="max"
             data={data}
             columns={[
                 {id: 'name', name: i18n('field_stage')},
@@ -107,11 +126,10 @@ function Detail({item}: {item: QueryGraphDetail}) {
     const content = item.value === undefined ? null : formatValue(item.value);
     if (item.children?.length) {
         return (
-            <details open>
-                <summary>{item.name}</summary>
+            <Disclosure summary={item.name} defaultExpanded className="qp-query-graph__disclosure">
                 {content && <Text color="secondary">{content}</Text>}
                 <Details items={item.children} />
-            </details>
+            </Disclosure>
         );
     }
     return (
@@ -131,8 +149,13 @@ function Jobs({jobs}: {jobs: QueryGraphJobCounts}) {
     const completed = jobs.completed ?? 0;
     return (
         <div className="qp-query-graph__jobs">
-            <Progress size="xs" value={total > 0 ? (completed / total) * 100 : 0} />
+            <Progress
+                className="qp-query-graph__jobs-progress"
+                size="xs"
+                value={total > 0 ? (completed / total) * 100 : 0}
+            />
             <Table
+                width="max"
                 data={[...rows, {status: i18n('value_total'), count: total}]}
                 columns={[
                     {id: 'status', name: i18n('field_status')},
@@ -155,21 +178,25 @@ function Schemas({node}: {node: QueryGraphNode}) {
 function SchemaGroup({title, schemas}: {title: string; schemas: QueryGraphSchema[]}) {
     if (!schemas.length) return null;
     return (
-        <details open>
-            <summary>{title}</summary>
+        <Disclosure summary={title} defaultExpanded className="qp-query-graph__disclosure">
             {schemas.map((schema) => (
-                <details key={schema.name} open={schemas.length === 1}>
-                    <summary>{schema.name}</summary>
+                <Disclosure
+                    key={schema.name}
+                    summary={schema.name}
+                    defaultExpanded={schemas.length === 1}
+                    className="qp-query-graph__disclosure"
+                >
                     <Table
+                        width="max"
                         data={schema.columns}
                         columns={[
                             {id: 'name', name: i18n('field_name')},
                             {id: 'type', name: i18n('field_type'), align: 'end'},
                         ]}
                     />
-                </details>
+                </Disclosure>
             ))}
-        </details>
+        </Disclosure>
     );
 }
 
