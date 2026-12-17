@@ -46,3 +46,36 @@ test('empty history', async ({page, openStory}) => {
     await expect(page.getByText('No queries', {exact: true})).toBeVisible();
     await expect(page.locator('#storybook-root')).toHaveScreenshot('empty.png');
 });
+
+test('horizontal scroll keeps row actions visible and usable', async ({page, openStory}) => {
+    await openStory('modules-querieshistory--horizontal-scroll');
+    const history = page.locator('.qp-query-history');
+    const viewport = history.getByRole('list').locator('..');
+    await viewport.evaluate((element) => {
+        element.scrollTo({top: element.scrollHeight});
+    });
+    // react-window refines its estimated total height as the last items mount.
+    const lastTitle = history.getByText(/^Query 100 –/);
+    await lastTitle.scrollIntoViewIfNeeded();
+    await expect(lastTitle).toBeInViewport();
+    await expect(history.getByText(/^Query 1 –/)).toHaveCount(0);
+    await viewport.evaluate((element) => {
+        element.scrollTo({top: 0});
+    });
+
+    const first = history.getByRole('listitem').filter({hasText: /^Query 1 –/});
+    await first.hover({position: {x: 50, y: 12}});
+    const more = first.getByRole('button', {name: 'More actions'});
+    await expect(first.getByTitle(/Daily aggregate of completed transactions/)).toBeVisible();
+    await expect(more).toBeInViewport({ratio: 1});
+    const initialX = await more.evaluate((button) => button.getBoundingClientRect().x);
+    await viewport.evaluate((element) => {
+        element.scrollTo({left: 80});
+    });
+    await expect(viewport).toHaveJSProperty('scrollLeft', 80);
+    await expect(more).toBeInViewport({ratio: 1});
+    expect(await more.evaluate((button) => button.getBoundingClientRect().x)).toBe(initialX);
+    await more.click();
+    await expect(page.getByText('Duplicate', {exact: true})).toBeVisible();
+    await expect(page.locator('#storybook-root')).toHaveScreenshot();
+});

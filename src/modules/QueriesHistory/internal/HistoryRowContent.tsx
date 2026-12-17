@@ -2,13 +2,14 @@ import React from 'react';
 import {HistoryGroupHeader} from '../../../components/HistoryGroupHeader';
 import {HistoryRow} from '../../../modules/HistoryRow';
 import {HistorySearchRow} from '../../../modules/HistorySearchRow';
-import {QueryListRowRenderData} from '../../../types/queryList';
-import {QueryHistoryRow} from '../../../types/history';
+import type {QueryListRowRenderData} from '../../../types/queryList';
+import type {QueryHistoryRow} from '../../../types/history';
 
 export const HistoryRowContent = <T extends QueryHistoryRow>({
     variant,
+    stickyActions,
     ...data
-}: QueryListRowRenderData<T>) => {
+}: QueryListRowRenderData<T> & {stickyActions: boolean}) => {
     const {item} = data;
 
     if ('header' in item) {
@@ -18,6 +19,6 @@ export const HistoryRowContent = <T extends QueryHistoryRow>({
     return variant === 'search' ? (
         <HistorySearchRow {...data} item={item} />
     ) : (
-        <HistoryRow {...data} item={item} />
+        <HistoryRow {...data} item={item} stickyActions={stickyActions} />
     );
 };

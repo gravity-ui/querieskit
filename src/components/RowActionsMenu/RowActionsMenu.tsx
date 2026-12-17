@@ -1,7 +1,8 @@
 import EllipsisIcon from '@gravity-ui/icons/svgs/ellipsis.svg';
-import {Button, DropdownMenu, DropdownMenuItem, Icon} from '@gravity-ui/uikit';
+import {Button, DropdownMenu, type DropdownMenuItem, Icon} from '@gravity-ui/uikit';
 import React, {MouseEvent, useMemo} from 'react';
-import {QueryListRow} from '../../types/queryList';
+import i18n from './i18n';
+import type {QueryListRow} from '../../types/queryList';
 import type {RowActionsMenuProps} from '../../types/rowActionsMenuProps';
 export type {RowActionsMenuProps} from '../../types/rowActionsMenuProps';
 
@@ -37,7 +38,12 @@ export const RowActionsMenu = <T extends QueryListRow>({
             <DropdownMenu
                 size="s"
                 renderSwitcher={(props) => (
-                    <Button {...props} size={size} view="flat-secondary">
+                    <Button
+                        {...props}
+                        size={size}
+                        view="flat-secondary"
+                        aria-label={i18n('action_more')}
+                    >
                         <Icon data={EllipsisIcon} size={16} />
                     </Button>
                 )}
