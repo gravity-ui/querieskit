@@ -301,6 +301,10 @@ visible marker and `aria-required`, while the application still owns validation.
 Counters in aggregate mode count visible standard fields and applied attributes;
 custom fields and unfinished attribute additions are excluded.
 
+In section mode, pass `general.count` and `attributes.count` independently to show
+totals in the corresponding headings. Omit a count to hide it. Zero is displayed.
+The application can include its own custom fields in the General total.
+
 Attribute types are owned by the standalone `QueryAttributesEditor` contract and
 exported from that module. Existing `QuerySettingsAttribute`, codec, permissions,
 and error type exports through `QuerySettings` remain aliases of the same types.

@@ -9,6 +9,11 @@
         }
     }
 
+    &__count {
+        min-width: var(--g-spacing-4);
+        text-align: center;
+    }
+
     &__content {
         padding-top: var(--g-spacing-3);
     }

@@ -81,6 +81,11 @@ function AggregateQuerySettings<TCustom extends object, TValue>({
     return (
         <QuerySettingsSections<TValue>
             general={{
+                count:
+                    Number(isVisible('queryName')) +
+                    Number(isVisible('access')) +
+                    Number(isVisible('ytOperationTitle')) +
+                    Number(showTokens),
                 queryName: isVisible('queryName')
                     ? {...bindField('queryName'), required: true}
                     : undefined,
@@ -91,15 +96,11 @@ function AggregateQuerySettings<TCustom extends object, TValue>({
                 tokens: showTokens ? {...bindField('tokenIds'), items: tokens} : undefined,
                 customFields: renderCustomFields?.(context),
             }}
-            attributes={isVisible('attributes') ? attributes : undefined}
-            presentation={{
-                generalCount:
-                    Number(isVisible('queryName')) +
-                    Number(isVisible('access')) +
-                    Number(isVisible('ytOperationTitle')) +
-                    Number(showTokens),
-                attributesCount: value.attributes.length,
-            }}
+            attributes={
+                isVisible('attributes')
+                    ? {...attributes, count: value.attributes.length}
+                    : undefined
+            }
             afterSections={renderCustomSections?.(context)}
             disabled={disabled}
             className={className}
