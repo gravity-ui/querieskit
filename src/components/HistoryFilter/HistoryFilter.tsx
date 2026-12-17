@@ -41,16 +41,14 @@ export function HistoryFilterForm<T extends object>({
         setPreviousValues(values);
         setDraft({...initialValues, ...values});
     }
-    const normalView = isChanged ? 'action' : 'normal';
-    const flatView = isChanged ? 'flat-info' : 'flat';
 
     return (
         <>
             <Button
                 ref={setButtonElement}
                 onClick={toggleOpen}
-                view={buttonView === 'flat' ? flatView : normalView}
-                selected={buttonView === 'flat' && Boolean(isChanged)}
+                view={buttonView}
+                selected={Boolean(isChanged)}
                 className={block('button')}
             >
                 <Icon data={FunnelIcon} size={16} />

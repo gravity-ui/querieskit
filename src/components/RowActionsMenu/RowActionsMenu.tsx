@@ -5,7 +5,11 @@ import {QueryListRow} from '../../types/queryList';
 import type {RowActionsMenuProps} from '../../types/rowActionsMenuProps';
 export type {RowActionsMenuProps} from '../../types/rowActionsMenuProps';
 
-export const RowActionsMenu = <T extends QueryListRow>({item, actions}: RowActionsMenuProps<T>) => {
+export const RowActionsMenu = <T extends QueryListRow>({
+    item,
+    actions,
+    size = 'm',
+}: RowActionsMenuProps<T>) => {
     const items = useMemo(() => {
         return actions?.map<DropdownMenuItem>(({icon, text, theme, hidden, disabled, onClick}) => {
             return {
@@ -33,8 +37,8 @@ export const RowActionsMenu = <T extends QueryListRow>({item, actions}: RowActio
             <DropdownMenu
                 size="s"
                 renderSwitcher={(props) => (
-                    <Button {...props} size="xs">
-                        <Icon data={EllipsisIcon} size={12} />
+                    <Button {...props} size={size} view="flat-secondary">
+                        <Icon data={EllipsisIcon} size={16} />
                     </Button>
                 )}
                 items={items}

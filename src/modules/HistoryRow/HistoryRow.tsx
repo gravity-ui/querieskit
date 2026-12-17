@@ -38,15 +38,17 @@ export const HistoryRow = <T extends QueryHistoryRow>({
             renderLink={renderLink}
             className={block({[status]: true, compared: isChecked})}
         >
-            <QueryStatusIcon status={status} />
-            <Flex direction="column" gap={1} className={block('right-column')}>
+            <span className={block('icon')}>
+                <QueryStatusIcon status={status} />
+            </span>
+            <Flex direction="column" className={block('right-column')}>
                 <Flex gap={1} alignItems="center" className={block('header')}>
                     <Flex className={block('title')}>
                         <EditableRowTitle item={item} editing={editing} />
                     </Flex>
                     {hasMenu && (
                         <div className={block('actions')}>
-                            {isActive && <RowActionsMenu item={item} actions={actions} />}
+                            {isActive && <RowActionsMenu item={item} actions={actions} size="s" />}
                         </div>
                     )}
                 </Flex>
