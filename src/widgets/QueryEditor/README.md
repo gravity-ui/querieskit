@@ -63,6 +63,50 @@ Supply `renderControls(selectors, rightActions)` to arrange those groups yoursel
 including any divider. The second argument contains the resolved `rightActionsSlot`
 or the built-in actions.
 
+### Responsive toolbar
+
+Pass `responsive` to either component to adapt to the toolbar's own width.
+Without this prop the toolbar keeps its existing wrapping layout.
+
+| Minimum width | Default behavior |
+| --- | --- |
+| 1200 px (`expanded`) | Show extra primary actions and both groups with labels. |
+| 1080 px (`labeled`) | Move extra primary actions to More. |
+| 560 px (`selectors`) | Use icons and move right actions to More. |
+| Below 560 px | Open the selector group from More → Selectors. |
+
+Use `extraPrimaryActions` or `rightActions` to supply a command once for both
+the button and More. Give each command a unique ID distinct from built-in IDs.
+`additionalActions` stays in More. Stop always remains directly accessible.
+Explicit `icons` settings still suppress labels on wide layouts.
+
+```tsx
+<QueryEditorToolbar
+    {...props}
+    responsive={{
+        breakpoints: {expanded: 1120, labeled: 960, selectors: 480},
+        visibility: {validate: 'expanded', settings: 'always', format: 'menu'},
+        renderCompactSelectors: (selectors) => <CompactControls>{selectors}</CompactControls>,
+    }}
+    actionOverrides={{
+        settings: {icon: SettingsIcon, indicator: hasChanges && <ChangeIndicator />},
+        validate: {renderButton: (button) => <ValidationHint>{button}</ValidationHint>},
+    }}
+/>
+```
+
+`visibility` sets the minimum display mode by action ID. Use `always` to keep
+an action inline and `menu` to put it in More at every width. For `save` the
+menu contains both Save and Save as. A custom `rightActionsSlot` keeps control
+of its own layout. When selectors collapse, `renderControls` receives `null`
+for the inline selector group. Keep custom selection state outside the selector
+because the controls remount when moving into the popup.
+
+`actionOverrides` works independently of responsive mode. A title, icon or
+indicator applies to both representations. `renderButton` replaces or wraps just
+the inline control. Keep the supplied button when wrapping Share so its popup
+retains its anchor. Menu entries use the original handlers and availability.
+
 ## Saving
 
 Pass `saveProps` to enable the floppy-disk button after Share and before `rightActions`:

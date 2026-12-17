@@ -94,3 +94,37 @@ export const RunAndStop: Story = {
         );
     },
 };
+
+export const Responsive: Story = {
+    render: function ResponsiveExample() {
+        const [engineId, setEngineId] = useState('sql');
+        const [clusterId, setClusterId] = useState('production');
+
+        return (
+            <QueryEditorToolbar
+                responsive={{visibility: {validate: 'expanded'}}}
+                engines={engines}
+                engineId={engineId}
+                onEngineChange={setEngineId}
+                clusters={[
+                    {id: 'production', title: 'Production'},
+                    {id: 'staging', title: 'Staging'},
+                ]}
+                clusterId={clusterId}
+                onClusterChange={setClusterId}
+                onRun={action('Run')}
+                onFormat={action('Format')}
+                onValidate={action('Validate')}
+                saveProps={{onSave: action('Save'), onSaveAs: action('Save as')}}
+                panels={{
+                    activePanel: null,
+                    parametersId: 'parameters',
+                    attachmentsId: 'attachments',
+                    settingsId: 'settings',
+                    onPanelToggle: action('Toggle panel'),
+                }}
+                actionOverrides={{settings: {indicator: <span aria-hidden>●</span>}}}
+            />
+        );
+    },
+};

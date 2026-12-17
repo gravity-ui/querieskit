@@ -75,7 +75,30 @@ type ClusterSelection =
 
 type ToolbarActionsView = 'icons' | 'icons-with-text';
 
+export type QueryEditorToolbarResponsive = {
+    /** Minimum toolbar widths in CSS pixels. Defaults to 1200, 1080 and 560. */
+    breakpoints?: {expanded?: number; labeled?: number; selectors?: number};
+    /** Minimum width mode for each action ID. Use menu for permanent overflow. */
+    visibility?: Record<string, 'always' | 'expanded' | 'labeled' | 'menu'>;
+    /** Replaces the selector group in the narrowest layout. */
+    renderCompactSelectors?: (selectors: ReactNode) => ReactNode;
+};
+
+export type QueryEditorToolbarActionId =
+    'run' | 'stop' | 'format' | 'validate' | 'share' | 'save' | NonNullable<QueryEditorPanel>;
+
+export type QueryEditorToolbarActionOverride = {
+    title?: string;
+    icon?: IconProps['data'];
+    indicator?: ReactNode;
+    /** Replaces just the inline control. Menu entries use the action metadata. */
+    renderButton?: (button: ReactNode) => ReactNode;
+};
+
 type ToolbarControls = ClusterSelection & {
+    /** Opt into container-based layout. */
+    responsive?: boolean | QueryEditorToolbarResponsive;
+    actionOverrides?: Partial<Record<QueryEditorToolbarActionId, QueryEditorToolbarActionOverride>>;
     clusterId?: string;
     engineId?: string;
     onEngineChange: (id: string) => void;
