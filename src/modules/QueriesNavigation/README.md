@@ -222,3 +222,18 @@ preserves the previous configuration. `hasSearch` remains `false`; use the resul
 standard `NavigationDetailConfig` to enable shared search or supply controlled search
 through the detail panel. Arbitrary `NavigationDetailConfig` objects remain supported
 without this preset.
+
+## Embedded spacing
+
+Use CSS properties on the navigation root or a parent to adjust the header and
+error message independently of the search and list.
+
+```css
+.navigation-host {
+    --qp-queries-navigation-header-min-height: 28px;
+    --qp-queries-navigation-header-margin-inline: 0;
+    --qp-queries-navigation-header-padding: 0 8px;
+    --qp-queries-navigation-error-padding: 8px 12px;
+    --qp-queries-navigation-error-text-align: start;
+}
+```

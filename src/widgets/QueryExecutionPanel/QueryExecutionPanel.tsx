@@ -105,6 +105,15 @@ export function QueryExecutionPanel<
         select(id);
     };
 
+    const getPanelClassName = (tab: QueryExecutionTab<TRow, TMetaItem>) => {
+        const flush = tab.type === 'progress' || (tab.type === 'custom' && tab.padding === 'none');
+
+        return block('panel', {
+            inset: !flush,
+            padded: !flush && ['info', 'meta', 'charts', 'custom'].includes(tab.type),
+        });
+    };
+
     const getTitle = (tab: QueryExecutionTab<TRow, TMetaItem>) => {
         if (tab.type === 'info') return i18n(`title_${getMessagesSeverity(tab.props?.roots)}`);
         if (tab.type === 'custom') return tab.title;
@@ -192,10 +201,7 @@ export function QueryExecutionPanel<
                             key={tab.id}
                             value={tab.id}
                             hidden={collapsed || tab.id !== selected || showState}
-                            className={block('panel', {
-                                inset: tab.type !== 'progress',
-                                padded: ['info', 'meta', 'charts', 'custom'].includes(tab.type),
-                            })}
+                            className={getPanelClassName(tab)}
                         >
                             <QueryExecutionTabContent
                                 key={tab.type}

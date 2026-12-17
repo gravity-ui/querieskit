@@ -14,3 +14,17 @@ for (const {story, text} of cases) {
         await expect(root).toHaveScreenshot(`${story}.png`);
     });
 }
+
+test('embedded settings spacing', async ({page, openStory}) => {
+    await openStory('modules-querysettings--embedded-settings');
+    const settings = page.locator('.qp-query-settings');
+    await expect(settings.locator('.qp-query-settings__section').first()).toHaveCSS(
+        'padding',
+        '0px',
+    );
+    await expect(settings.locator('.qp-query-settings__content').first()).toHaveCSS(
+        'padding-left',
+        '12px',
+    );
+    await expect(settings).toHaveScreenshot();
+});

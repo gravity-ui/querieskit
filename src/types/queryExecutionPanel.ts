@@ -37,6 +37,8 @@ export type QueryExecutionTab<
           ))
         | {
               type: 'custom';
+              /** Use none when the embedded content owns its spacing. */
+              padding?: 'default' | 'none';
               title: ReactNode;
               renderContent: (context: QueryExecutionTabRenderContext) => ReactNode;
           }

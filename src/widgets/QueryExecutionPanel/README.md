@@ -292,3 +292,22 @@ Set `active={false}` when a parent retains this panel in a hidden query tab. Thi
 keeps its content mounted while reporting inactive state to custom content, progress
 and charts. The default is `true`. `QueryPage` combines its selected tab with this
 flag, so an explicit `false` remains inactive. The parent owns hiding the panel.
+
+## Tab spacing
+
+Use `padding: 'none'` on a custom tab when its content owns both axes of spacing.
+Omit it or use `'default'` to retain the standard insets.
+
+```tsx
+const tab: QueryExecutionTab = {
+    id: 'embedded',
+    type: 'custom',
+    title: 'Results',
+    padding: 'none',
+    renderContent: () => <QueryResults {...results} />,
+};
+```
+
+Set `--qp-query-execution-panel-padding-inline` and
+`--qp-query-execution-panel-padding-block` on the panel or a parent to adjust
+the existing insets for all tabs that use them. Progress stays edge to edge.

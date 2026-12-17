@@ -76,11 +76,11 @@
         box-sizing: border-box;
 
         &_padded {
-            padding-block: var(--g-spacing-2);
+            padding-block: var(--qp-query-execution-panel-padding-block, var(--g-spacing-2));
         }
 
         &_inset {
-            padding-inline: var(--g-spacing-4);
+            padding-inline: var(--qp-query-execution-panel-padding-inline, var(--g-spacing-4));
         }
     }
 }
