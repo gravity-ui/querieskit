@@ -1,2 +1,7 @@
 export {QueryEditorToolbar} from './QueryEditorToolbar';
-export type {QueryEditorToolbarProps} from '../../types/queryEditor';
+export type {
+    QueryEditorToolbarProps,
+    QueryEditorToolbarResponsive,
+    QueryEditorToolbarActionId,
+    QueryEditorToolbarActionOverride,
+} from '../../types/queryEditor';

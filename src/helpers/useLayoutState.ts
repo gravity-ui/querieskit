@@ -11,12 +11,12 @@ export function useLayoutState<T>(value: T | undefined, initial: T, onChange?: (
     return [current, change] as const;
 }
 
-export function useElementSize() {
+export function useElementSize(enabled = true) {
     const ref = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({width: 0, height: 0});
     useEffect(() => {
         const element = ref.current;
-        if (!element) return undefined;
+        if (!enabled || !element) return undefined;
         const measure = () => {
             const {clientWidth: width, clientHeight: height} = element;
             setSize((previous) =>
@@ -28,6 +28,6 @@ export function useElementSize() {
         const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
-    }, []);
+    }, [enabled]);
     return [ref, size] as const;
 }

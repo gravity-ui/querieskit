@@ -16,3 +16,8 @@
         flex-shrink: 0;
     }
 }
+
+.qp-query-editor-toolbar__compact-selectors {
+    max-width: min(320px, 85vw);
+    padding: var(--g-spacing-2);
+}

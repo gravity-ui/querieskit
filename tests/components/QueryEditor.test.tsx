@@ -203,6 +203,88 @@ describe('QueryEditor', () => {
         expect(container.querySelector('[aria-label="Save"]')).toBeNull();
         expect(container.textContent).not.toContain('Code Assistant');
     });
+    function menuItem(label: string) {
+        const item = Array.from(
+            container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+        ).find((element) => element.textContent === label);
+        if (!item) {
+            throw new Error(`Missing menu item ${label}`);
+        }
+
+        return item;
+    }
+
+    it('moves actions by priority while preserving handlers and loading state', () => {
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(750);
+        const onPlan = vi.fn();
+        const onActivePanelChange = vi.fn();
+        const onSaveAs = vi.fn();
+        render({
+            responsive: {
+                breakpoints: {expanded: 900, labeled: 800, selectors: 700},
+                visibility: {format: 'menu', settings: 'always'},
+            },
+            actionStates: {format: {loading: true}},
+            extraPrimaryActions: [
+                {id: 'plan', title: 'Plan', icon: () => <svg />, onClick: onPlan},
+            ],
+            saveProps: {onSave: vi.fn(), onSaveAs},
+            onActivePanelChange,
+        });
+
+        expect(button('Run').textContent).not.toContain('Run');
+        expect(button('Settings')).toBeTruthy();
+        expect(container.querySelector('[aria-label="Engine"]')).toBeTruthy();
+        expect(container.querySelector('[aria-label="Plan"]')).toBeNull();
+        click(button('More actions'));
+        expect(menuItem('Format').disabled).toBe(true);
+        click(menuItem('Plan'));
+        expect(onPlan).toHaveBeenCalledOnce();
+        click(menuItem('Save as'));
+        expect(onSaveAs).toHaveBeenCalledOnce();
+        click(menuItem('Parameters'));
+        expect(onActivePanelChange).toHaveBeenCalledWith('parameters');
+    });
+
+    it('anchors sharing to More when the Share button is collapsed', () => {
+        render({
+            responsive: true,
+            shareProps: {
+                onGenerate: vi.fn(),
+                onRegenerate: vi.fn(),
+                onMakePermanent: vi.fn(),
+                onExpirationChange: vi.fn(),
+            },
+        });
+        const more = button('More actions');
+        click(more);
+        click(menuItem('Share'));
+        expect(sharePopup.props.anchorElement).toBe(more);
+        expect(sharePopup.props.open).toBe(true);
+    });
+
+    it('opens a custom compact selector group from More', () => {
+        render({
+            responsive: {renderCompactSelectors: () => <select aria-label="Deployment" />},
+        });
+        expect(container.querySelector('[aria-label="Engine"]')).toBeNull();
+        click(button('More actions'));
+        click(menuItem('Selectors'));
+        expect(container.querySelector('[aria-label="Deployment"]')).toBeTruthy();
+    });
+
+    it('replaces a single panel control and keeps the remaining actions', () => {
+        render({
+            actionOverrides: {
+                settings: {renderButton: () => <button aria-label="Configure" />},
+                parameters: {indicator: '●'},
+            },
+        });
+        expect(button('Configure')).toBeTruthy();
+        expect(button('Parameters').textContent).toContain('●');
+        expect(button('Attachments')).toBeTruthy();
+    });
+
     it('switches between Run and Stop when the handler changes without remounting the editor', () => {
         const onStop = vi.fn();
         render();

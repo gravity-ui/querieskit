@@ -1,5 +1,15 @@
 import React from 'react';
-import {Button, Divider, DropdownMenu, Flex, Icon, Select} from '@gravity-ui/uikit';
+import {
+    Button,
+    Divider,
+    DropdownMenu,
+    type DropdownMenuItem,
+    Flex,
+    Icon,
+    Popup,
+    Select,
+    useForkRef,
+} from '@gravity-ui/uikit';
 import PlayIcon from '@gravity-ui/icons/svgs/play.svg';
 import StopIcon from '@gravity-ui/icons/svgs/circle-stop.svg';
 import SquareDashedTextIcon from '@gravity-ui/icons/svgs/square-dashed-text.svg';
@@ -11,71 +21,338 @@ import EllipsisIcon from '@gravity-ui/icons/svgs/ellipsis.svg';
 import SaveIcon from '@gravity-ui/icons/svgs/floppy-disk.svg';
 import ShareIcon from '@gravity-ui/icons/svgs/arrow-shape-turn-up-right.svg';
 import cn from 'bem-cn-lite';
-import type {QueryEditorToolbarAction, QueryEditorToolbarProps} from '../../types/queryEditor';
+import type {
+    QueryEditorToolbarAction,
+    QueryEditorToolbarActionId,
+    QueryEditorToolbarActionOverride,
+    QueryEditorToolbarProps,
+} from '../../types/queryEditor';
+import {useToolbarLayout} from './useToolbarLayout';
 import i18n from './i18n';
 import './QueryEditorToolbar.scss';
 
 const block = cn('qp-query-editor-toolbar');
 
+type ToolbarAction = Omit<QueryEditorToolbarAction, 'onClick'> &
+    QueryEditorToolbarActionOverride & {
+        onClick?: () => void;
+        view?: 'normal' | 'action' | 'flat';
+        panelId?: string;
+        selected?: boolean;
+        share?: boolean;
+        save?: QueryEditorToolbarProps['saveProps'];
+    };
+
+const getCustomAction = (action: QueryEditorToolbarAction): ToolbarAction => {
+    const {id, title, icon, onClick, loading, disabled} = action;
+
+    return {id, title, icon, onClick, loading, disabled};
+};
+
+const getActions = (props: QueryEditorToolbarProps) => {
+    const {panels, hiddenActions, actionStates, onStop, saveProps, actionOverrides} = props;
+    const standard = (
+        id: QueryEditorToolbarActionId,
+        action: Omit<ToolbarAction, 'id'>,
+    ): ToolbarAction => {
+        return {...action, id, ...actionOverrides?.[id]};
+    };
+
+    const primary: ToolbarAction[] = [];
+    if (onStop) {
+        primary.push(
+            standard('stop', {
+                title: i18n('action_stop'),
+                icon: StopIcon,
+                onClick: onStop,
+                view: 'normal',
+            }),
+        );
+    } else if (!hiddenActions?.includes('run')) {
+        primary.push(
+            standard('run', {
+                title: i18n('action_run'),
+                icon: PlayIcon,
+                onClick: props.onRun,
+                view: 'action',
+                ...actionStates?.run,
+            }),
+        );
+    }
+    if (!hiddenActions?.includes('format')) {
+        primary.push(
+            standard('format', {
+                title: i18n('action_format'),
+                icon: SquareDashedTextIcon,
+                onClick: props.onFormat,
+                ...actionStates?.format,
+            }),
+        );
+    }
+    if (!hiddenActions?.includes('validate')) {
+        primary.push(
+            standard('validate', {
+                title: i18n('action_validate'),
+                icon: CheckIcon,
+                onClick: props.onValidate,
+                ...actionStates?.validate,
+            }),
+        );
+    }
+
+    const right: ToolbarAction[] = [];
+    if (props.rightActionsSlot !== undefined) {
+        return {primary, right};
+    }
+    if (props.onShareClick) {
+        right.push(
+            standard('share', {
+                title: i18n('action_share'),
+                icon: ShareIcon,
+                onClick: props.onShareClick,
+                share: true,
+            }),
+        );
+    }
+    if (saveProps) {
+        right.push(
+            standard('save', {
+                title: i18n('action_save'),
+                icon: SaveIcon,
+                onClick: saveProps.onSave,
+                save: saveProps,
+                disabled: saveProps.disabled,
+                loading: saveProps.loading,
+            }),
+        );
+    }
+    right.push(...(props.rightActions ?? []).map(getCustomAction));
+    if (panels) {
+        const panelActions = [
+            {
+                id: 'attachments',
+                title: i18n('action_attachments'),
+                icon: PaperclipIcon,
+                panelId: panels.attachmentsId,
+            },
+            {
+                id: 'parameters',
+                title: i18n('action_parameters'),
+                icon: ParametersIcon,
+                panelId: panels.parametersId,
+            },
+            {
+                id: 'settings',
+                title: i18n('action_settings'),
+                icon: GearIcon,
+                panelId: panels.settingsId,
+            },
+        ] as const;
+        for (const {id, ...action} of panelActions) {
+            if (!props.hiddenPanels?.includes(id)) {
+                right.push(
+                    standard(id, {
+                        ...action,
+                        selected: panels.activePanel === id,
+                        onClick: () => panels.onPanelToggle(id),
+                    }),
+                );
+            }
+        }
+    }
+
+    return {primary, right};
+};
+
+const getSaveItems = (save: NonNullable<ToolbarAction['save']>, title: string) => {
+    return [
+        {text: title, action: save.onSave},
+        {text: i18n('action_save-as'), action: save.onSaveAs},
+    ];
+};
+
+const getMenuItems = (action: ToolbarAction): DropdownMenuItem[] => {
+    const {title, icon, disabled, loading, save, indicator, selected, onClick} = action;
+    const items = save ? getSaveItems(save, title) : [{text: title, action: () => onClick?.()}];
+
+    return items.map((item) => ({
+        ...item,
+        disabled: disabled || loading || !onClick,
+        selected,
+        iconStart: <Icon data={icon} size={16} />,
+        iconEnd: indicator,
+    }));
+};
+
 const ActionButton = ({
     action,
     showLabel,
+    shareOpen,
+    shareButtonRef,
 }: {
-    action: QueryEditorToolbarAction;
+    action: ToolbarAction;
     showLabel: boolean;
-}) => {
-    const {title, icon, onClick, disabled, loading} = action;
-
-    return (
+} & Pick<QueryEditorToolbarProps, 'shareOpen' | 'shareButtonRef'>) => {
+    const {
+        title,
+        icon,
+        onClick,
+        disabled,
+        loading,
+        save,
+        share,
+        panelId,
+        selected,
+        renderButton,
+        indicator,
+    } = action;
+    const button = save ? (
+        <DropdownMenu
+            disabled={disabled || loading}
+            popupProps={{placement: 'bottom-start'}}
+            items={getSaveItems(save, title)}
+            renderSwitcher={(switcherProps) => (
+                <Button
+                    {...switcherProps}
+                    view="flat"
+                    title={title}
+                    aria-label={title}
+                    disabled={disabled}
+                    loading={loading}
+                >
+                    <Icon data={icon} size={16} />
+                    {showLabel && title}
+                    {indicator}
+                </Button>
+            )}
+        />
+    ) : (
         <Button
             title={title}
             aria-label={title}
-            view="flat"
+            view={action.view ?? 'flat'}
             onClick={onClick}
-            disabled={disabled}
+            disabled={!onClick || disabled}
             loading={loading}
+            selected={selected}
+            aria-controls={panelId}
+            aria-expanded={share ? shareOpen : selected}
+            aria-haspopup={share ? 'dialog' : undefined}
+            ref={share ? shareButtonRef : undefined}
         >
             <Icon data={icon} size={16} />
             {showLabel && title}
+            {indicator}
         </Button>
+    );
+
+    return renderButton ? renderButton(button) : button;
+};
+
+const MoreActions = ({
+    items,
+    selectors,
+    shareButtonRef,
+}: {
+    items: DropdownMenuItem[];
+    selectors: React.ReactNode;
+    shareButtonRef?: QueryEditorToolbarProps['shareButtonRef'];
+}) => {
+    const [isOpen, setOpen] = React.useState(false);
+    const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
+    const ref = useForkRef(setAnchor, shareButtonRef);
+    const title = i18n('action_selectors');
+    const menuItems = selectors ? [...items, {text: title, action: () => setOpen(true)}] : items;
+
+    if (!menuItems.length) {
+        return null;
+    }
+
+    return (
+        <>
+            <DropdownMenu
+                items={menuItems}
+                renderSwitcher={(switcherProps) => (
+                    <Button
+                        {...switcherProps}
+                        ref={ref}
+                        view="flat"
+                        title={i18n('action_more')}
+                        aria-label={i18n('action_more')}
+                        aria-haspopup="menu"
+                    >
+                        <Icon data={EllipsisIcon} size={16} />
+                    </Button>
+                )}
+            />
+            {isOpen && (
+                <Popup
+                    open
+                    anchorElement={anchor}
+                    onOpenChange={setOpen}
+                    placement="bottom-start"
+                    initialFocus={0}
+                >
+                    <div role="dialog" aria-label={title} className={block('compact-selectors')}>
+                        {selectors}
+                    </div>
+                </Popup>
+            )}
+        </>
     );
 };
 
-export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
-    const showPrimaryLabels = props.primaryActionsView !== 'icons';
-    const actions = [
-        {
-            id: 'run',
-            ...(props.onStop
-                ? {
-                      title: i18n('action_stop'),
-                      icon: StopIcon,
-                      onClick: props.onStop,
-                      view: 'normal' as const,
-                  }
-                : {
-                      title: i18n('action_run'),
-                      icon: PlayIcon,
-                      onClick: props.onRun,
-                      view: 'action' as const,
-                  }),
-        },
-        {
-            id: 'format',
-            title: i18n('action_format'),
-            icon: SquareDashedTextIcon,
-            onClick: props.onFormat,
-            view: 'flat',
-        },
-        {
-            id: 'validate',
-            title: i18n('action_validate'),
-            icon: CheckIcon,
-            onClick: props.onValidate,
-            view: 'flat',
-        },
-    ] as const;
+const distributeActions = (
+    props: QueryEditorToolbarProps,
+    isInMenu: ReturnType<typeof useToolbarLayout>['isInMenu'],
+) => {
+    const {primary, right} = getActions(props);
+    const primaryButtons: ToolbarAction[] = [];
+    const rightButtons: ToolbarAction[] = [];
+    const overflow: ToolbarAction[] = [];
 
+    for (const action of primary) {
+        if (action.id !== 'stop' && isInMenu(action.id, 'always')) {
+            overflow.push(action);
+        } else {
+            primaryButtons.push(action);
+        }
+    }
+    for (const extraAction of props.extraPrimaryActions ?? []) {
+        const action = getCustomAction(extraAction);
+        if (isInMenu(action.id, 'expanded')) {
+            overflow.push(action);
+        } else {
+            primaryButtons.push(action);
+        }
+    }
+    for (const action of right) {
+        if (isInMenu(action.id, 'labeled')) {
+            overflow.push(action);
+        } else {
+            rightButtons.push(action);
+        }
+    }
+
+    const items = [
+        ...overflow.flatMap(getMenuItems),
+        ...(props.additionalActions ?? []).map(({id, title, onClick, disabled}) => ({
+            id,
+            text: title,
+            action: onClick,
+            disabled,
+        })),
+    ];
+
+    return {primaryButtons, rightButtons, items, shareInMenu: overflow.some(({share}) => share)};
+};
+
+export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
+    const layout = useToolbarLayout(props);
+    const {primaryButtons, rightButtons, items, shareInMenu} = distributeActions(
+        props,
+        layout.isInMenu,
+    );
     const selectors = (
         <Flex
             wrap
@@ -128,172 +405,62 @@ export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
             {props.afterEngineSelector}
         </Flex>
     );
+    const inlineSelectors = layout.collapseSelectors ? null : selectors;
+    const compactSelectors =
+        layout.renderCompactSelectors && layout.collapseSelectors
+            ? layout.renderCompactSelectors(selectors)
+            : selectors;
     const rightActions =
         props.rightActionsSlot === undefined ? (
-            <DefaultRightActions {...props} />
+            <>
+                {rightButtons.map((action) => (
+                    <ActionButton
+                        key={action.id}
+                        action={action}
+                        showLabel={layout.showRightLabels}
+                        shareButtonRef={props.shareButtonRef}
+                        shareOpen={props.shareOpen}
+                    />
+                ))}
+            </>
         ) : (
             props.rightActionsSlot
         );
+    const showRightActions =
+        !props.responsive || rightButtons.length > 0 || props.rightActionsSlot !== undefined;
 
     return (
-        <Flex wrap alignItems="center" gap={2} className={block()}>
+        <Flex ref={layout.ref} wrap alignItems="center" gap={2} className={block()}>
             <Flex wrap gap={1} alignItems="center">
-                {actions
-                    .filter(
-                        ({id}) =>
-                            (id === 'run' && props.onStop) || !props.hiddenActions?.includes(id),
-                    )
-                    .map(({id, title, icon, onClick, view}) => {
-                        const state =
-                            id === 'run' && props.onStop ? undefined : props.actionStates?.[id];
-
-                        return (
-                            <Button
-                                key={id}
-                                view={view}
-                                size="m"
-                                title={title}
-                                aria-label={title}
-                                onClick={onClick}
-                                {...state}
-                                disabled={!onClick || state?.disabled}
-                            >
-                                <Icon data={icon} size={16} />
-                                {showPrimaryLabels && title}
-                            </Button>
-                        );
-                    })}
-                {props.extraPrimaryActions?.map((action) => (
-                    <ActionButton key={action.id} action={action} showLabel={showPrimaryLabels} />
+                {primaryButtons.map((action) => (
+                    <ActionButton
+                        key={action.id === 'stop' ? 'run' : action.id}
+                        action={action}
+                        showLabel={layout.showPrimaryLabels}
+                    />
                 ))}
-                {Boolean(props.additionalActions?.length) && (
-                    <DropdownMenu
-                        items={props.additionalActions?.map(({id, title, onClick, disabled}) => ({
-                            id,
-                            text: title,
-                            action: onClick,
-                            disabled,
-                        }))}
-                        renderSwitcher={(switcherProps) => (
-                            <Button
-                                {...switcherProps}
-                                view="flat"
-                                title={i18n('action_more')}
-                                aria-label={i18n('action_more')}
-                            >
-                                <Icon data={EllipsisIcon} size={16} />
-                            </Button>
-                        )}
+                {(items.length > 0 || layout.collapseSelectors) && (
+                    <MoreActions
+                        key={String(layout.collapseSelectors)}
+                        items={items}
+                        selectors={layout.collapseSelectors ? compactSelectors : null}
+                        shareButtonRef={shareInMenu ? props.shareButtonRef : undefined}
                     />
                 )}
             </Flex>
             {props.renderControls ? (
-                props.renderControls(selectors, rightActions)
+                props.renderControls(inlineSelectors, rightActions)
             ) : (
                 <>
-                    {selectors}
-                    <Flex wrap gap={1} alignItems="center" className={block('actions')}>
-                        <Divider orientation="vertical" className={block('divider')} />
-                        {rightActions}
-                    </Flex>
+                    {inlineSelectors}
+                    {showRightActions && (
+                        <Flex wrap gap={1} alignItems="center" className={block('actions')}>
+                            <Divider orientation="vertical" className={block('divider')} />
+                            {rightActions}
+                        </Flex>
+                    )}
                 </>
             )}
         </Flex>
-    );
-}
-
-function DefaultRightActions(props: QueryEditorToolbarProps) {
-    const {panels} = props;
-    const showLabels = props.rightActionsView === 'icons-with-text';
-
-    return (
-        <>
-            {props.onShareClick && (
-                <Button
-                    view="flat"
-                    title={i18n('action_share')}
-                    aria-label={i18n('action_share')}
-                    ref={props.shareButtonRef}
-                    aria-expanded={props.shareOpen}
-                    aria-haspopup="dialog"
-                    onClick={props.onShareClick}
-                >
-                    <Icon data={ShareIcon} size={16} />
-                    {showLabels && i18n('action_share')}
-                </Button>
-            )}
-            {props.saveProps && (
-                <DropdownMenu
-                    disabled={props.saveProps.disabled || props.saveProps.loading}
-                    popupProps={{placement: 'bottom-start'}}
-                    items={[
-                        {text: i18n('action_save'), action: props.saveProps.onSave},
-                        {
-                            text: i18n('action_save-as'),
-                            action: props.saveProps.onSaveAs,
-                        },
-                    ]}
-                    renderSwitcher={(switcherProps) => (
-                        <Button
-                            {...switcherProps}
-                            view="flat"
-                            title={i18n('action_save')}
-                            aria-label={i18n('action_save')}
-                            disabled={props.saveProps?.disabled}
-                            loading={props.saveProps?.loading}
-                        >
-                            <Icon data={SaveIcon} size={16} />
-                            {showLabels && i18n('action_save')}
-                        </Button>
-                    )}
-                />
-            )}
-            {props.rightActions?.map((action) => (
-                <ActionButton key={action.id} action={action} showLabel={showLabels} />
-            ))}
-            {panels && !props.hiddenPanels?.includes('attachments') && (
-                <Button
-                    view="flat"
-                    title={i18n('action_attachments')}
-                    aria-label={i18n('action_attachments')}
-                    selected={panels.activePanel === 'attachments'}
-                    aria-expanded={panels.activePanel === 'attachments'}
-                    aria-controls={panels.attachmentsId}
-                    onClick={() => panels.onPanelToggle('attachments')}
-                >
-                    <Icon data={PaperclipIcon} size={16} />
-                    {showLabels && i18n('action_attachments')}
-                </Button>
-            )}
-            {panels && !props.hiddenPanels?.includes('parameters') && (
-                <Button
-                    view="flat"
-                    size="m"
-                    title={i18n('action_parameters')}
-                    aria-label={i18n('action_parameters')}
-                    selected={panels.activePanel === 'parameters'}
-                    aria-expanded={panels.activePanel === 'parameters'}
-                    aria-controls={panels.parametersId}
-                    onClick={() => panels.onPanelToggle('parameters')}
-                >
-                    <Icon data={ParametersIcon} size={16} />
-                    {showLabels && i18n('action_parameters')}
-                </Button>
-            )}
-            {panels && !props.hiddenPanels?.includes('settings') && (
-                <Button
-                    view="flat"
-                    title={i18n('action_settings')}
-                    aria-label={i18n('action_settings')}
-                    selected={panels.activePanel === 'settings'}
-                    aria-expanded={panels.activePanel === 'settings'}
-                    aria-controls={panels.settingsId}
-                    onClick={() => panels.onPanelToggle('settings')}
-                >
-                    <Icon data={GearIcon} size={16} />
-                    {showLabels && i18n('action_settings')}
-                </Button>
-            )}
-        </>
     );
 }
