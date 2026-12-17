@@ -23,7 +23,12 @@ const renderEmptyBlock = () => <React.Fragment />;
 
 type RendererProps = Pick<
     QueryGraphProps,
-    'autoCenter' | 'active' | 'renderNodePopup' | 'onNodeClick' | 'className'
+    | 'autoCenter'
+    | 'active'
+    | 'renderNodePopupActions'
+    | 'renderNodePopup'
+    | 'onNodeClick'
+    | 'className'
 > & {
     blocks: QueryGraphBlock[];
     connections: TMultipointConnection[];
@@ -45,6 +50,7 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
             popup,
             setPopup,
             renderNodePopup,
+            renderNodePopupActions,
             onNodeClick,
             className,
         },
@@ -212,7 +218,9 @@ export const QueryGraphRenderer = React.forwardRef<HTMLDivElement, RendererProps
         const selectedNode = popup ? nodes.find((node) => node.id === popup.nodeId) : undefined;
         const selectedBlock = popup ? blocks.find((item) => item.id === popup.nodeId) : undefined;
 
-        const defaultContent = selectedNode ? <QueryGraphPopup node={selectedNode} /> : null;
+        const defaultContent = selectedNode ? (
+            <QueryGraphPopup node={selectedNode} renderActions={renderNodePopupActions} />
+        ) : null;
         let popupContent: React.ReactNode = null;
         if (selectedNode) {
             popupContent = renderNodePopup

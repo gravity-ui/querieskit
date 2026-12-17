@@ -142,3 +142,22 @@ export const CompactError: Story = {
         },
     },
 };
+
+export const NodePopupActions: Story = {
+    args: {
+        graphProps: {
+            nodes: [
+                {
+                    ...demoNodes[2],
+                    name: 'Transform_daily_orders_and_calculate_order_totals_by_region',
+                },
+            ],
+            edges: [],
+            renderNodePopupActions: ({node}) => (
+                <Button size="s" onClick={() => navigator.clipboard.writeText(node.id)}>
+                    Copy ID
+                </Button>
+            ),
+        },
+    },
+};

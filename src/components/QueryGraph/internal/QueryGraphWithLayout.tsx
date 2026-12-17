@@ -16,6 +16,7 @@ type QueryGraphWithLayoutProps = Pick<
     | 'edges'
     | 'autoCenter'
     | 'active'
+    | 'renderNodePopupActions'
     | 'renderNodePopup'
     | 'onNodeClick'
     | 'onError'
@@ -29,6 +30,7 @@ export function QueryGraphWithLayout({
     autoCenter,
     active,
     renderNodePopup,
+    renderNodePopupActions,
     onNodeClick,
     onError,
     className,
@@ -126,6 +128,7 @@ export function QueryGraphWithLayout({
             popup={popup}
             setPopup={setPopup}
             renderNodePopup={renderNodePopup}
+            renderNodePopupActions={renderNodePopupActions}
             onNodeClick={onNodeClick}
             className={className}
         />

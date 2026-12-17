@@ -314,3 +314,24 @@ for (const state of ['loading', 'empty', 'error'] as const) {
         }
     });
 }
+
+test('node popup actions keep the standard sections', async ({page, openStory}) => {
+    await openStory('modules-queryprogress--node-popup-actions');
+    const graph = page.locator('.qp-query-graph');
+    await prepareCanvas(page, graph, 'Fit');
+    const bounds = await graph.boundingBox();
+    if (!bounds) {
+        throw new Error('Graph has no bounding box');
+    }
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    const popup = page.locator('.qp-query-graph__popup');
+    const action = popup.getByRole('button', {name: 'Copy ID'});
+    await expect(action).toBeInViewport({ratio: 1});
+    await expect(popup).toHaveScreenshot();
+    await action.focus();
+    await expect(action).toBeFocused();
+    for (const name of ['Details', 'Jobs', 'Schemas', 'Stages']) {
+        await popup.getByRole('radio', {name, exact: true}).check();
+        await expect(action).toBeVisible();
+    }
+});
