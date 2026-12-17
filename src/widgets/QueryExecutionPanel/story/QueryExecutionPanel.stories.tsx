@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import type {Meta as StoryMeta, StoryObj} from '@storybook/react';
 import {Button, Flex, Text, TextInput} from '@gravity-ui/uikit';
+import {QueryResults} from '../../../modules/QueryResults';
 import {QueryExecutionPanel} from '../QueryExecutionPanel';
 import type {QueryExecutionTab} from '../../../types/queryExecutionPanel';
 import type {ErrorTreeItem, ErrorTreeSeverity} from '../../../types/errorTree';
@@ -302,4 +303,26 @@ export const MultipleMessages: Story = {
             </Flex>
         );
     },
+};
+
+export const EmbeddedResults: Story = {
+    args: {
+        tabs: [
+            {
+                id: 'embedded',
+                type: 'custom',
+                title: 'Results',
+                padding: 'none',
+                renderContent: () => <QueryResults {...results} />,
+            },
+            {id: 'notes', type: 'custom', title: 'Notes', renderContent: () => <Notes active />},
+        ],
+    },
+    decorators: [
+        (Story) => (
+            <div className="qp-query-execution-panel-story__embedded">
+                <Story />
+            </div>
+        ),
+    ],
 };

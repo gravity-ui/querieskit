@@ -18,3 +18,17 @@ test('extended navigation rows', async ({page, openStory}) => {
     await expect(page.getByText('Readme', {exact: true})).toBeVisible();
     await expect(page.locator('#storybook-root')).toHaveScreenshot('extended-navigation-rows.png');
 });
+
+test('embedded navigation spacing', async ({page, openStory}) => {
+    await openStory('modules-queriesnavigation--embedded-navigation');
+    const navigation = page.locator('.qp-queries-navigation');
+    await expect(navigation.locator('.qp-queries-navigation__header')).toHaveCSS(
+        'min-height',
+        '28px',
+    );
+    await expect(navigation.locator('.qp-queries-navigation__error')).toHaveCSS(
+        'padding-left',
+        '12px',
+    );
+    await expect(navigation).toHaveScreenshot();
+});

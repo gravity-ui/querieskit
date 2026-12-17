@@ -5,21 +5,27 @@
 
     &__header,
     &__search {
-        margin-inline: var(--g-spacing-3) var(--g-spacing-2);
         flex-shrink: 0;
     }
 
     &__header {
-        min-height: 32px;
+        margin-inline: var(--qp-queries-navigation-header-margin-inline, var(--g-spacing-3) var(--g-spacing-2));
+        min-height: var(--qp-queries-navigation-header-min-height, 32px);
+        padding: var(--qp-queries-navigation-header-padding, 0);
     }
 
     &__search {
+        margin-inline: var(--g-spacing-3) var(--g-spacing-2);
         margin-block: var(--g-spacing-1);
     }
 
-    &__empty,
-    &__error {
+    &__empty {
         padding: var(--g-spacing-2);
         text-align: center;
+    }
+
+    &__error {
+        padding: var(--qp-queries-navigation-error-padding, var(--g-spacing-2));
+        text-align: var(--qp-queries-navigation-error-text-align, center);
     }
 }

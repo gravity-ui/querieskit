@@ -3,7 +3,7 @@
 
     &__toolbar {
         min-width: 0;
-        padding-block: var(--g-spacing-2);
+        padding: var(--qp-query-results-toolbar-padding, var(--g-spacing-2) 0);
         position: sticky;
         top: 0;
         z-index: 1;
@@ -21,6 +21,7 @@
     }
 
     &__content {
+        padding: var(--qp-query-results-content-padding, 0);
         min-width: 0;
     }
 }

@@ -558,3 +558,22 @@ const PartialTableDetailsStory = () => {
 };
 
 export const PartialTableDetails: Story = {render: () => <PartialTableDetailsStory />};
+
+export const EmbeddedNavigation: Story = {
+    render: () => (
+        <div
+            style={
+                {
+                    '--qp-queries-navigation-header-min-height': '28px',
+                    '--qp-queries-navigation-header-margin-inline': '0',
+                    '--qp-queries-navigation-header-padding': '0 var(--g-spacing-2)',
+                    '--qp-queries-navigation-error-padding':
+                        'var(--g-spacing-2) var(--g-spacing-3)',
+                    '--qp-queries-navigation-error-text-align': 'start',
+                } as React.CSSProperties
+            }
+        >
+            <ErrorStory />
+        </div>
+    ),
+};

@@ -111,6 +111,26 @@ describe('QueryExecutionPanel', () => {
         vi.restoreAllMocks();
     });
 
+    it('lets custom content own its spacing independently of adjacent tabs', () => {
+        render({
+            tabs: [
+                {
+                    id: 'a',
+                    type: 'custom',
+                    title: 'Embedded',
+                    padding: 'none',
+                    renderContent: () => null,
+                },
+                custom('b'),
+            ],
+        });
+        expect(panel().className).not.toContain('panel_padded');
+        expect(panel().className).not.toContain('panel_inset');
+        act(() => container.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click());
+        expect(panel().className).toContain('panel_padded');
+        expect(panel().className).toContain('panel_inset');
+    });
+
     it('keeps application slots mounted and available across panel states', () => {
         const slots = {
             headerActions: (

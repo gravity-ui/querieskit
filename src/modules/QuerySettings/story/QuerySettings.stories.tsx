@@ -292,3 +292,23 @@ function TypedAttributesExample() {
     );
 }
 export const TypedAttributes: Story = {render: () => <TypedAttributesExample />};
+
+export const EmbeddedSettings: Story = {
+    decorators: [
+        (Story) => (
+            <div
+                style={
+                    {
+                        '--qp-query-settings-section-padding': '0',
+                        '--qp-query-settings-header-padding': 'var(--g-spacing-2)',
+                        '--qp-query-settings-header-min-height': '36px',
+                        '--qp-query-settings-content-padding':
+                            '0 var(--g-spacing-3) var(--g-spacing-3)',
+                    } as React.CSSProperties
+                }
+            >
+                <Story />
+            </div>
+        ),
+    ],
+};

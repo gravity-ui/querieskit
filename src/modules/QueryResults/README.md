@@ -525,3 +525,9 @@ download/export actions, number/JSON/YSON formatting settings and full-result
 navigation in the application adapter. Keep scalar/untyped results in their
 existing view. The library does not import YQL services, user settings or chart
 runtimes.
+
+## Embedded spacing
+
+Set `--qp-query-results-toolbar-padding` and `--qp-query-results-content-padding`
+on the results root or a parent. Both accept CSS padding shorthand. The toolbar
+defaults to `var(--g-spacing-2) 0` and the content defaults to `0`.

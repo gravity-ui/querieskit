@@ -308,3 +308,17 @@ The application can include its own custom fields in the General total.
 Attribute types are owned by the standalone `QueryAttributesEditor` contract and
 exported from that module. Existing `QuerySettingsAttribute`, codec, permissions,
 and error type exports through `QuerySettings` remain aliases of the same types.
+
+## Embedded spacing
+
+Set these CSS properties on the settings root or a parent. The values in this
+example remove the outer inset while keeping the disclosure target padded.
+
+```css
+.settings-host {
+    --qp-query-settings-section-padding: 0;
+    --qp-query-settings-header-padding: 8px;
+    --qp-query-settings-header-min-height: 36px;
+    --qp-query-settings-content-padding: 0 12px 12px;
+}
+```
