@@ -76,6 +76,15 @@ describe('QueriesSidebar', () => {
         container.querySelector<HTMLElement>(
             '[role="tabpanel"]:not([hidden]), [role="region"]:not([hidden])',
         )!;
+    it('keeps the accessible name when toggling visible tab labels', () => {
+        render();
+        expect(tab('a').textContent).toBe('*');
+
+        render({tabLabels: 'visible'});
+        expect(tab('a').textContent).toBe('*a');
+        expect(tab('a').getAttribute('title')).toBe('a');
+    });
+
     beforeEach(() => {
         globalThis.IS_REACT_ACT_ENVIRONMENT = true;
         configure({lang: 'en'});

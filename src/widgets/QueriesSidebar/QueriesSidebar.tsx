@@ -51,6 +51,7 @@ export function QueriesSidebar<
     hideTabs = false,
     keepMounted = false,
     className,
+    tabLabels = 'hidden',
 }: QueriesSidebarProps<THistory, TSaved, TNavigation, TCluster, TTutorial, TVcs>) {
     const id = useId();
     const {tabs, invalidIds} = useMemo(() => {
@@ -78,7 +79,10 @@ export function QueriesSidebar<
         tab.type === 'custom' ? tab.title : i18n(`title_${tab.type}`);
 
     return (
-        <Flex direction="column" className={block(null, className)}>
+        <Flex
+            direction="column"
+            className={block({'auto-labels': tabLabels === 'auto'}, className)}
+        >
             {header !== null && header !== undefined && (
                 <div className={block('header')}>{header}</div>
             )}
@@ -114,6 +118,14 @@ export function QueriesSidebar<
                                         <Icon data={icons[tab.type]} size={16} />
                                     )}
                                 </span>
+                                {tabLabels !== 'hidden' && (
+                                    <span
+                                        className={block('tab-label', {auto: tabLabels === 'auto'})}
+                                        aria-hidden="true"
+                                    >
+                                        {title(tab)}
+                                    </span>
+                                )}
                             </SidebarTab>
                         ))}
                     </TabList>
