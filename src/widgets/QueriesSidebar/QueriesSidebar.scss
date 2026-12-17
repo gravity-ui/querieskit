@@ -4,6 +4,22 @@
     min-width: 0;
     background: var(--g-color-base-background);
 
+    &_auto-labels {
+        container-type: inline-size;
+    }
+
+    &__tab-label {
+        margin-inline-start: var(--g-spacing-1);
+
+        &_auto {
+            display: none;
+
+            @container (min-width: 480px) {
+                display: inline;
+            }
+        }
+    }
+
     &__header {
         flex-shrink: 0;
         padding: var(--g-spacing-3);

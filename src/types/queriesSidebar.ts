@@ -71,4 +71,6 @@ export type QueriesSidebarProps<
     /** Preserve visited tab contents while inactive. Default: false. */
     keepMounted?: boolean;
     className?: string;
+    /** Defaults to hidden. Auto shows labels when the sidebar is at least 480px wide. */
+    tabLabels?: 'hidden' | 'visible' | 'auto';
 };

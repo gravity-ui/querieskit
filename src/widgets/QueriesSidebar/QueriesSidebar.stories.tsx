@@ -70,6 +70,17 @@ export default meta;
 type Story = StoryObj<typeof QueriesSidebar>;
 
 export const Default: Story = {render: () => <Example />};
+export const ResponsiveLabels: Story = {
+    render: function ResponsiveLabelsExample() {
+        const tabs = useQueriesSidebarTabs();
+
+        return (
+            <div style={{width: '100%', height: 600}}>
+                <QueriesSidebar tabs={tabs} tabLabels="auto" />
+            </div>
+        );
+    },
+};
 export const ExternalNavigation: Story = {render: () => <Example external />};
 export const Narrow: Story = {render: () => <Example narrow />};
 export const CustomTabFirst: Story = {render: () => <Example custom />};
