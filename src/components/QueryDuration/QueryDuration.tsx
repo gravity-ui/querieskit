@@ -11,5 +11,9 @@ const block = cn('qp-query-duration');
 export const QueryDuration: FC<Props> = ({startTime, endTime, status, className}) => {
     const duration = useQueryDuration(status, startTime, endTime);
 
-    return <Label className={block(null, className)}>{duration}</Label>;
+    return (
+        <Label size="xxs" className={block(null, className)}>
+            {duration}
+        </Label>
+    );
 };

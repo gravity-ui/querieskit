@@ -130,14 +130,12 @@ describe('HistoryFilter custom fields', () => {
         expect(onApply).not.toHaveBeenCalled();
     });
 
-    it('preserves the standard active-filter indication and the requested button view', () => {
-        render({isChanged: true}, true);
-        expect(container.querySelector('button')?.dataset).toMatchObject({
-            view: 'flat-info',
-            selected: 'true',
-        });
-        render({isChanged: true});
-        expect(container.querySelector('button')?.dataset.view).toBe('action');
+    it.each(['flat', 'normal'])('indicates active filters without changing the %s view', (view) => {
+        render({isChanged: true}, view === 'flat');
+        expect(container.querySelector('button')?.dataset).toMatchObject({view, selected: 'true'});
+
+        render({isChanged: false}, view === 'flat');
+        expect(container.querySelector('button')?.dataset).toMatchObject({view, selected: 'false'});
     });
 
     it('initializes the appropriate draft when switching between legacy and custom modes without values', () => {

@@ -1,7 +1,11 @@
 .qp-history-row {
     height: 100%;
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
+
+    &.qp-row-link {
+        padding-inline: var(--g-spacing-1) var(--g-spacing-2);
+    }
     gap: 4px;
 
     &_compared {
@@ -9,11 +13,14 @@
     }
 
     &__icon {
-        flex: 0 0 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 24px;
     }
 
     &__header {
-        height: 20px;
+        height: 24px;
         flex-shrink: 0;
     }
 
@@ -28,6 +35,7 @@
 
     &__right-column {
         min-width: 0;
+        gap: 2px;
     }
 
     &__data {
