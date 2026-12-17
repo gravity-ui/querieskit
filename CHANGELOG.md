@@ -23,6 +23,18 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.8.0](https://github.com/gravity-ui/querieskit/compare/v5.7.0...v5.8.0) (2026-12-17)
+
+
+### Features
+
+* **HistoryFilter:** expose typed checkbox groups and popup layout options ([697c943](https://github.com/gravity-ui/querieskit/commit/697c9439b6fa7d88ea11d5c0e97056c7f43d319c))
+* **QueriesHistory:** keep row actions accessible during horizontal scrolling ([b0e1e7d](https://github.com/gravity-ui/querieskit/commit/b0e1e7da02a4f945cc4ba9cc10066aa3b5fce1cd))
+* **QueriesSidebar:** support a custom breakpoint for tab labels ([e64a6f6](https://github.com/gravity-ui/querieskit/commit/e64a6f6195695462aff6b47c73510d033f14b198))
+* **QueryEditorToolbar:** adapt controls and action placement to container width ([bd6ca02](https://github.com/gravity-ui/querieskit/commit/bd6ca02717953094d7d44f0ea24fa88db917a0c8))
+* **QueryGraph:** add actions to the default node popup header ([a63099c](https://github.com/gravity-ui/querieskit/commit/a63099c528ab252f22856d676da36ba77d6e16a9))
+* support custom spacing for embedded query panels ([5f46ae8](https://github.com/gravity-ui/querieskit/commit/5f46ae8481efc81226ce47e14cd8c0c05b9c4d06))
+
 ## [5.7.0](https://github.com/gravity-ui/querieskit/compare/v5.6.0...v5.7.0) (2026-12-17)
 
 
