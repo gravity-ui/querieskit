@@ -3,6 +3,8 @@ import {useGraphEvent} from '@gravity-ui/graph/react';
 import type {useGraph} from '@gravity-ui/graph/react';
 
 const FIT_PADDING = 120;
+const FIT_SCALE_MAX = 1;
+const ZOOM_SCALE_MAX = 4;
 type GraphResult = ReturnType<typeof useGraph>;
 type CameraState = ReturnType<GraphResult['graph']['cameraService']['getCameraState']>;
 
@@ -21,6 +23,8 @@ export function useQueryGraphCamera(
     const cancelFitRef = useRef<(() => void) | undefined>(undefined);
     const frameRef = useRef<number | undefined>(undefined);
 
+    useEffect(() => graph.cameraService.set({scaleMax: ZOOM_SCALE_MAX}), [graph]);
+
     const fit = useCallback(() => {
         automaticRef.current = true;
         pendingRef.current = undefined;
@@ -31,9 +35,12 @@ export function useQueryGraphCamera(
         cancelFitRef.current = graph.hitTest.waitUsableRectUpdate((rect) => {
             if (!active) return;
             programmaticRef.current = true;
+            const camera = graph.cameraService;
             try {
+                camera.set({scaleMax: FIT_SCALE_MAX});
                 api.zoomToRect(rect, {padding: FIT_PADDING});
             } finally {
+                camera.set({scaleMax: ZOOM_SCALE_MAX});
                 programmaticRef.current = false;
             }
         });

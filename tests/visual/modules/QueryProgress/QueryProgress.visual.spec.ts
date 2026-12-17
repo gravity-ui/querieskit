@@ -54,23 +54,38 @@ test('node popup stays accessible near the viewport bottom', async ({page, openS
         await expectInsideViewport(page, popup);
     };
 
+    const expectAboveGraph = async () => {
+        await expect
+            .poll(async () => {
+                const popupBounds = await popup.boundingBox();
+                const graphBounds = await graph.boundingBox();
+                return Boolean(popupBounds && graphBounds && popupBounds.y < graphBounds.y);
+            })
+            .toBe(true);
+    };
+
     await openNode();
-    await expect
-        .poll(async () => {
-            const popupBounds = await popup.boundingBox();
-            const graphBounds = await graph.boundingBox();
-            return Boolean(popupBounds && graphBounds && popupBounds.y < graphBounds.y);
-        })
-        .toBe(true);
+    await expectAboveGraph();
     // This control is outside the graph: a bounding box alone cannot detect clipping.
     await popup.getByRole('radio', {name: 'Stages', exact: true}).check();
     await expect(popup.getByText('stages content', {exact: true})).toBeVisible();
     await expectInsideViewport(page, popup);
-    await expect(popup.locator('..')).toHaveAttribute('data-floating-ui-placement', /^bottom/);
+    await expect
+        .poll(async () => {
+            const popupBounds = await popup.boundingBox();
+            const graphBounds = await graph.boundingBox();
+            return Boolean(
+                popupBounds &&
+                graphBounds &&
+                popupBounds.y >= graphBounds.y &&
+                popupBounds.y + popupBounds.height <= graphBounds.y + graphBounds.height,
+            );
+        })
+        .toBe(true);
     await popup.getByRole('radio', {name: 'Details', exact: true}).check();
     await expect(popup.getByText('details content', {exact: true})).toBeVisible();
     await expectInsideViewport(page, popup);
-    await expect(popup.locator('..')).toHaveAttribute('data-floating-ui-placement', /^top/);
+    await expectAboveGraph();
     await expect
         .poll(() => popup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1))
         .toBe(true);

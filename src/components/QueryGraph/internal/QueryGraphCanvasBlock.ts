@@ -47,20 +47,31 @@ const statusIconTokens: Partial<Record<QueryGraphNodeStatus, string>> = {
 const resourceTokens = ['--g-color-line-generic', '--g-color-base-float'] as const;
 const START_ANGLE = -Math.PI / 2;
 const STATUS_ICON_SIZE_RATIO = 1 / 4;
-const STATUS_ICON_BACKGROUND_RADIUS_RATIO = 1 / 6;
+const STATUS_ICON_BACKGROUND_RADIUS_RATIO = 2 / 3;
+// The status icon keeps at least this on-screen size, growing around its anchor up to half the node.
+const STATUS_ICON_MIN_SCREEN_SIZE = 16;
+const STATUS_ICON_MAX_SIZE_RATIO = 1 / 2;
 const PROGRESS_WIDTH_RATIO = 1 / 9;
 const INNER_BORDER_WIDTH_RATIO = 1 / 25;
 const COUNTER_MAX_WIDTH_RATIO = 7 / 9;
-const COUNTER_FONT_SIZE = 11;
-const LABEL_FONT_SIZE = 9;
+// Gravity body-1; read from the theme so counters and labels follow the typography tokens.
+const BODY_FONT_SIZE_TOKEN = '--g-text-body-1-font-size';
+const BODY_FONT_SIZE = 13;
 const LABEL_GAP = 4;
-const RESOURCE_ICON_SIZE = 16;
+const RESOURCE_ICON_SIZE = 20;
+// In the schematic view the resource icon keeps at least this on-screen size.
+const RESOURCE_ICON_MIN_SCREEN_SIZE = 16;
+const RESOURCE_ICON_PADDING = 12;
 
 function cssValue(token: string, element?: Element) {
     if (typeof document === 'undefined') return '';
     return getComputedStyle(element ?? document.documentElement)
         .getPropertyValue(token)
         .trim();
+}
+
+function bodyFontSize(element: Element) {
+    return parseFloat(cssValue(BODY_FONT_SIZE_TOKEN, element)) || BODY_FONT_SIZE;
 }
 
 function coloredSvgDataUrl(svg: string, color: string) {
@@ -127,7 +138,7 @@ export class QueryGraphCanvasBlock extends CanvasBlock<QueryGraphBlock> {
         const content = getQueryGraphNodeContent(node);
         if (content.kind === 'icon') {
             const {x, y, width, height} = this.state;
-            const side = node.kind === 'operation' ? width / 2 : RESOURCE_ICON_SIZE;
+            const side = node.kind === 'operation' ? width / 2 : this.getResourceIconSide(width);
             this.drawIcon(
                 context,
                 meta.iconSvg,
@@ -145,6 +156,12 @@ export class QueryGraphCanvasBlock extends CanvasBlock<QueryGraphBlock> {
         if (node.kind === 'operation') this.drawStatusIcon(context, status);
         this.drawLabel(context, node.label ?? node.name, node.kind !== 'operation');
         context.restore();
+    }
+
+    private getResourceIconSide(width: number) {
+        const cameraScale = this.context.graph.cameraService.getCameraScale();
+        const minSide = getScaleAdjustedFontSize(RESOURCE_ICON_MIN_SCREEN_SIZE, cameraScale);
+        return Math.min(Math.max(RESOURCE_ICON_SIZE, minSide), width - RESOURCE_ICON_PADDING);
     }
 
     private drawNodeShape(context: CanvasRenderingContext2D, lineToken: string, baseToken: string) {
@@ -208,7 +225,7 @@ export class QueryGraphCanvasBlock extends CanvasBlock<QueryGraphBlock> {
     private drawCounter(context: CanvasRenderingContext2D, value: string) {
         const {x, y, width, height} = this.state;
         const maxFontSize = getScaleAdjustedFontSize(
-            COUNTER_FONT_SIZE,
+            bodyFontSize(context.canvas),
             this.context.graph.cameraService.getCameraScale(),
         );
         const fontFamily = cssValue('--g-font-family-sans', context.canvas);
@@ -230,10 +247,15 @@ export class QueryGraphCanvasBlock extends CanvasBlock<QueryGraphBlock> {
         const colorToken = statusIconTokens[status];
         if (!iconSvg || !colorToken) return;
         const {x, y, width} = this.state;
-        const side = width * STATUS_ICON_SIZE_RATIO;
-        const backgroundRadius = width * STATUS_ICON_BACKGROUND_RADIUS_RATIO;
-        const iconX = x + width - side;
-        const iconY = y;
+        const baseSide = width * STATUS_ICON_SIZE_RATIO;
+        const minSide = getScaleAdjustedFontSize(
+            STATUS_ICON_MIN_SCREEN_SIZE,
+            this.context.graph.cameraService.getCameraScale(),
+        );
+        const side = Math.min(Math.max(baseSide, minSide), width * STATUS_ICON_MAX_SIZE_RATIO);
+        const backgroundRadius = side * STATUS_ICON_BACKGROUND_RADIUS_RATIO;
+        const iconX = x + width - baseSide / 2 - side / 2;
+        const iconY = y + baseSide / 2 - side / 2;
 
         context.beginPath();
         context.arc(iconX + side / 2, iconY + side / 2, backgroundRadius, 0, Math.PI * 2);
@@ -272,7 +294,7 @@ export class QueryGraphCanvasBlock extends CanvasBlock<QueryGraphBlock> {
         const {x, y, width, height} = this.state;
         const cameraScale = this.context.graph.cameraService.getCameraScale();
         if (!shouldShowQueryGraphLabel(cameraScale)) return;
-        const fontSize = getScaleAdjustedFontSize(LABEL_FONT_SIZE, cameraScale);
+        const fontSize = getScaleAdjustedFontSize(bodyFontSize(context.canvas), cameraScale);
         const labelGap = getScaleAdjustedFontSize(LABEL_GAP, cameraScale);
         // Bound labels in graph coordinates so adjacent layers retain space between labels.
         const maxWidth = getQueryGraphLabelMaxWidth(width);

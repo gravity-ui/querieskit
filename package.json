@@ -1011,7 +1011,7 @@
     "test:uuid": "vitest run tests/helpers/createUuid.test.ts",
     "test:charts": "vitest run tests/helpers/chartConfiguration.test.ts tests/helpers/chartFieldsForm.test.ts tests/helpers/chartBindingsExamples.test.ts tests/helpers/chartLabels.test.ts tests/helpers/tabularChartSource.test.ts",
     "test:timezones": "TZ=UTC vitest run tests/helpers/time.test.ts && TZ=Europe/Moscow vitest run tests/helpers/time.test.ts && TZ=Asia/Kolkata vitest run tests/helpers/time.test.ts && TZ=America/New_York vitest run tests/helpers/time.test.ts",
-    "test:components": "vitest run tests/components",
+    "test:components": "vitest run tests/components tests/helpers/queryGraphPopup.test.ts",
     "prepublishOnly": "npm run build",
     "test:tree-shaking": "npm run build && node tests/tree-shaking/check.mjs",
     "test:timeline": "vitest run tests/helpers/queryTimeline.test.ts",

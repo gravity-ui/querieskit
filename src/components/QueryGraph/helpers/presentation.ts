@@ -18,8 +18,10 @@ export function getQueryGraphNodeContent(node: QueryGraphNode) {
         : ({kind: 'empty'} as const);
 }
 
+// Below 100% graph text keeps its design size on screen; above 100% it grows with the graph,
+// so zoomed-in nodes do not end up with tiny text.
 export function getScaleAdjustedFontSize(fontSize: number, cameraScale: number) {
-    return cameraScale > 0 ? fontSize / cameraScale : fontSize;
+    return cameraScale > 0 ? fontSize / Math.min(cameraScale, 1) : fontSize;
 }
 
 export function fitCanvasFontSize(fontSize: number, measuredWidth: number, maxWidth: number) {
