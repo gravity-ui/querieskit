@@ -4,6 +4,12 @@
     min-width: var(--qp-lazy-list-item-min-width, 0px);
   }
 
+  & &__item,
+  &__item > .g-list__item-content {
+    // Unlike hidden, clip lets sticky controls follow the list scrollport.
+    overflow: var(--qp-lazy-list-item-overflow, hidden);
+  }
+
   .g-list__item_selected:hover {
     background-color: var(--g-color-base-selection-hover);
   }

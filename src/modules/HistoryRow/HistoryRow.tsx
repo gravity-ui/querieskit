@@ -19,6 +19,7 @@ const block = cn('qp-history-row');
 export const HistoryRow = <T extends QueryHistoryRow>({
     item,
     actions,
+    stickyActions,
     isActive,
     comparison,
     editing,
@@ -43,11 +44,14 @@ export const HistoryRow = <T extends QueryHistoryRow>({
             </span>
             <Flex direction="column" className={block('right-column')}>
                 <Flex gap={1} alignItems="center" className={block('header')}>
-                    <Flex className={block('title')}>
+                    <Flex
+                        className={block('title')}
+                        title={stickyActions && !isEditing ? item.title : undefined}
+                    >
                         <EditableRowTitle item={item} editing={editing} />
                     </Flex>
                     {hasMenu && (
-                        <div className={block('actions')}>
+                        <div className={block('actions', {sticky: stickyActions && isActive})}>
                             {isActive && <RowActionsMenu item={item} actions={actions} size="s" />}
                         </div>
                     )}

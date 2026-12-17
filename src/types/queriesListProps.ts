@@ -23,6 +23,10 @@ export type QueriesListProps<T extends QueryListRow> = QueryListPanelOptions & {
     /** Additional filtering controlled by the consumer. */
     isFilterActive?: boolean;
     items: QueryListItem<T>[];
+    /**
+     * Minimum row width in pixels for panel lists outside full-text search.
+     */
+    rowMinWidth?: number;
     selectedRowId?: T['id'];
     editing?: QueryListEditingConfig<T>;
     comparison?: QueryListComparisonConfig<T>;

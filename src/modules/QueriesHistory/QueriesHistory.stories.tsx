@@ -512,3 +512,25 @@ export const InitialLoadError: Story = {render: () => <LoadErrorStory />};
 export const BackgroundRefreshError: Story = {
     render: () => <LoadErrorStory background />,
 };
+
+export const HorizontalScroll: Story = {
+    render: () => (
+        <div style={{width: 280, height: 300}}>
+            <QueriesHistory
+                rowMinWidth={420}
+                items={Array.from({length: 100}, (_, index) => ({
+                    id: index + 1,
+                    title: `Query ${index + 1} – Daily aggregate of completed transactions by region and account`,
+                    status: 'completed' as const,
+                    mode: 'Validation',
+                    engine: 'SQL',
+                    startTime: NARROW_HISTORY_START,
+                    endTime: NARROW_HISTORY_START + 5 * min,
+                    height: 52,
+                }))}
+                search={{onUpdate: action('onSearchUpdate')}}
+                getRowActions={() => [{text: 'Duplicate', onClick: action('onDuplicate')}]}
+            />
+        </div>
+    ),
+};

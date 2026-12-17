@@ -18,6 +18,7 @@ export const QueriesHistory = <T extends QueryHistoryRow>({
     search,
     filter,
     items,
+    rowMinWidth,
     selectedRowId,
     editing,
     comparison,
@@ -49,13 +50,18 @@ export const QueriesHistory = <T extends QueryHistoryRow>({
             search={search}
             filter={filter}
             items={items}
+            rowMinWidth={renderRowItem ? undefined : rowMinWidth}
             selectedRowId={selectedRowId}
             visibleFields={visibleFields}
             editing={editing}
             comparison={comparison}
             getRowActions={getRowActions}
             renderRow={(data) =>
-                renderRowItem ? renderRowItem(data) : <HistoryRowContent {...data} />
+                renderRowItem ? (
+                    renderRowItem(data)
+                ) : (
+                    <HistoryRowContent {...data} stickyActions={rowMinWidth !== undefined} />
+                )
             }
             onListItemClick={onListItemClick}
             hasMore={hasMore}

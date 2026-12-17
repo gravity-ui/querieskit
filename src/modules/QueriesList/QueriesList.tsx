@@ -28,6 +28,7 @@ export const QueriesList = <T extends QueryListRow>({
     headerActions,
     isFilterActive,
     items,
+    rowMinWidth,
     selectedRowId,
     editing,
     comparison,
@@ -72,6 +73,13 @@ export const QueriesList = <T extends QueryListRow>({
     const resolvedEmptyContent = isPanel
         ? getPanelEmptyContent(hasSearchOrFilter, emptyContent)
         : emptyContent;
+    const rowStyle =
+        rowMinWidth !== undefined && !showSearchResults
+            ? ({
+                  '--qp-lazy-list-item-min-width': `${rowMinWidth}px`,
+                  '--qp-lazy-list-item-overflow': 'clip',
+              } as React.CSSProperties)
+            : undefined;
     const rows = (
         <RowsList
             key={listKey}
@@ -138,7 +146,9 @@ export const QueriesList = <T extends QueryListRow>({
         >
             {items.length > 0 && errorContent}
             {isPanel ? (
-                <div className={block('body', {'has-items': items.length > 0})}>{rows}</div>
+                <div className={block('body', {'has-items': items.length > 0})} style={rowStyle}>
+                    {rows}
+                </div>
             ) : (
                 rows
             )}

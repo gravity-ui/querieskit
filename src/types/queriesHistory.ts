@@ -19,6 +19,10 @@ export type QueriesHistoryProps<T extends QueryHistoryRow = QueryHistoryRow> = {
     search: QueryListSearchConfig;
     filter?: HistoryFilterConfig;
     items: QueryListItem<T>[];
+    /**
+     * Minimum width in pixels for built-in history rows. Keeps row actions in view.
+     */
+    rowMinWidth?: number;
     selectedRowId?: T['id'];
     editing?: QueryListEditingConfig<T>;
     comparison?: QueryListComparisonConfig<T>;
