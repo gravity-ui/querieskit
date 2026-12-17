@@ -1,7 +1,9 @@
 import React from 'react';
 import {Button, Flex, Select, Text, TextInput} from '@gravity-ui/uikit';
 import type {Meta, StoryObj} from '@storybook/react';
-import {FormField} from '../SimpleForm';
+import type {FormField} from '../SimpleForm';
+import {CheckboxGroupField} from '../CheckboxGroupField';
+import './HistoryFilter.stories.scss';
 import {HistoryFilter} from './HistoryFilter';
 import {createHistoryFilter} from './createHistoryFilter';
 
@@ -170,3 +172,28 @@ function CustomFieldsExample() {
 
 /** Typed application fields share the standard draft, Apply/Reset actions and popup. */
 export const CustomFields: Story = {render: () => <CustomFieldsExample />};
+
+export const TypedChoices: Story = {
+    render: () => {
+        const filter = createHistoryFilter<{engines: ('sql' | 'custom')[]}>({
+            initialValues: {engines: ['sql']},
+            popupWidth: 'min(360px, calc(100vw - 24px))',
+            popupClassName: 'qp-history-filter-story',
+            renderFields: ({value, onChange}) => (
+                <CheckboxGroupField
+                    title="Engine"
+                    showSelectAll
+                    wrap
+                    value={value.engines}
+                    onChange={(engines) => onChange({engines})}
+                    items={[
+                        {id: 'sql', title: 'SQL'},
+                        {id: 'custom', title: 'Custom engine'},
+                    ]}
+                />
+            ),
+        });
+
+        return <HistoryFilter {...filter} />;
+    },
+};

@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+    CheckboxGroupField,
+    type CheckboxGroupItem,
     type HistoryFilterConfig as RootFilterConfig,
     createHistoryFilter as createFromRoot,
 } from '../../src';
@@ -63,3 +65,33 @@ export const invalidOptions: CustomHistoryFilterOptions<Values> = {
     // @ts-expect-error onApply receives the same typed data as renderFields.
     onApply: (value: {limit: string}) => value.limit,
 };
+
+type Status = 'running' | 'completed';
+const statuses: CheckboxGroupItem<Status>[] = [
+    {id: 'running', title: 'Running'},
+    {id: 'completed', title: 'Completed'},
+];
+
+export const choices = createHistoryFilter<{statuses: Status[]}>({
+    popupWidth: 'min(640px, 90vw)',
+    initialValues: {statuses: []},
+    renderFields: ({value, onChange}) => (
+        <CheckboxGroupField
+            items={statuses}
+            value={value.statuses}
+            onChange={(next) => onChange({statuses: next})}
+            showSelectAll
+            wrap
+        />
+    ),
+});
+
+export const simpleChoices: HistoryFilterProps = {
+    popupWidth: 480,
+    fields: [
+        {id: 'statuses', type: 'checkboxGroup', items: statuses, showSelectAll: true, wrap: true},
+    ],
+};
+
+// @ts-expect-error Unknown statuses do not satisfy the application's ID union.
+export const unknownStatus: CheckboxGroupItem<Status> = {id: 'unknown'};

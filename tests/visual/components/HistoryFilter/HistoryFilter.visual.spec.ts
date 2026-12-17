@@ -19,3 +19,16 @@ test('HistoryFilter changed', async ({page, openStory}) => {
     await expect(page.locator('#storybook-root').getByRole('button')).toBeVisible();
     await expect(page.locator('#storybook-root')).toHaveScreenshot('changed.png');
 });
+
+test('HistoryFilter typed choices and popup spacing', async ({page, openStory}) => {
+    await openStory('components-historyfilter--typed-choices');
+    await page.locator('#storybook-root').getByRole('button').click();
+    const popup = page.locator('.qp-history-filter-story');
+    await expect(popup).toHaveCSS('width', '360px');
+    await expect(popup).toHaveScreenshot();
+    const all = popup.getByRole('checkbox', {name: 'All', exact: true});
+    await all.press('Space');
+    await expect(all).toBeChecked();
+    await popup.getByRole('button', {name: 'Reset'}).click();
+    await expect(all).toBeChecked({indeterminate: true});
+});
