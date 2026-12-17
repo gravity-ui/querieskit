@@ -153,8 +153,14 @@ export type QuerySettingsSectionsProps<TValue = string> = {
     attributeCodec?: never;
     checkDuplicateAttributeKeys?: never;
     /** Optional standard-field bindings; generic sections do not require this preset. */
-    general?: QuerySettingsStandardFields;
-    attributes?: QueryAttributesEditorProps<TValue>;
+    general?: QuerySettingsStandardFields & {
+        /** Optional field count in the General heading, including custom fields if desired. */
+        count?: number;
+    };
+    attributes?: QueryAttributesEditorProps<TValue> & {
+        /** Optional attribute count in the Attributes heading. */
+        count?: number;
+    };
     sections?: QuerySettingsSection[];
     disabled?: boolean;
     className?: string;

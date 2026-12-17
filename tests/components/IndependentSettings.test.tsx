@@ -225,6 +225,24 @@ describe('independent settings composition', () => {
         },
     );
 
+    it('shows independent counts including zero and hides omitted counts', () => {
+        const attributes = {items: [], onChange: vi.fn()};
+        render(
+            <QuerySettings
+                mode="sections"
+                general={{customFields: <input />, count: 1}}
+                attributes={{...attributes, count: 0}}
+            />,
+        );
+        const headings = () =>
+            [...container.querySelectorAll('[aria-expanded]')].map((node) => node.textContent);
+
+        expect(headings()).toStrictEqual(['General1', 'Attributes0']);
+
+        render(<QuerySettings mode="sections" general={{}} attributes={attributes} />);
+        expect(headings()).toStrictEqual(['General', 'Attributes']);
+    });
+
     it('keeps legacy required text fields and disclosure counters', () => {
         render(
             <QuerySettings

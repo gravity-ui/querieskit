@@ -21,11 +21,6 @@ type Props<TValue> = Pick<
     QuerySettingsSectionsProps<TValue>,
     'general' | 'attributes' | 'sections' | 'disabled' | 'className'
 > & {
-    /** Presentation differences of the aggregate convenience form; not a public API. */
-    presentation?: {
-        generalCount?: number;
-        attributesCount?: number;
-    };
     afterSections?: React.ReactNode;
 };
 
@@ -35,16 +30,18 @@ export function QuerySettingsSections<TValue = string>({
     sections = [],
     disabled = false,
     className,
-    presentation,
     afterSections,
 }: Props<TValue>) {
     const id = useId();
     const summary = (title: string, count: number | undefined) => {
-        if (count === undefined) return title;
+        const label = <Text variant="subheader-1">{title}</Text>;
+        if (count === undefined) return label;
         return (
             <Flex alignItems="center" gap={2}>
-                <span>{title}</span>
-                <Text color="secondary">{count}</Text>
+                {label}
+                <Text variant="subheader-1" color="secondary" className={block('count')}>
+                    {count}
+                </Text>
             </Flex>
         );
     };
@@ -92,7 +89,7 @@ export function QuerySettingsSections<TValue = string>({
             {general && (
                 <Disclosure
                     defaultExpanded
-                    summary={summary(i18n('title_general'), presentation?.generalCount)}
+                    summary={summary(i18n('title_general'), general.count)}
                     className={block('section')}
                 >
                     <Flex direction="column" gap={3} className={block('content')}>
@@ -183,7 +180,7 @@ export function QuerySettingsSections<TValue = string>({
             {attributes && (
                 <Disclosure
                     defaultExpanded
-                    summary={summary(i18n('title_attributes'), presentation?.attributesCount)}
+                    summary={summary(i18n('title_attributes'), attributes.count)}
                     className={block('section')}
                 >
                     <QueryAttributesEditor<TValue>
