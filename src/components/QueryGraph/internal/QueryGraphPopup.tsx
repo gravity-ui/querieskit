@@ -6,6 +6,7 @@ import type {
     QueryGraphDetail,
     QueryGraphJobCounts,
     QueryGraphNode,
+    QueryGraphProps,
     QueryGraphSchema,
 } from '../../../types/queryGraph';
 import i18n from '../i18n';
@@ -21,7 +22,13 @@ const jobStatusLabels = {
     aborted: 'status_aborted',
 } as const;
 
-export function QueryGraphPopup({node}: {node: QueryGraphNode}) {
+export function QueryGraphPopup({
+    node,
+    renderActions,
+}: {
+    node: QueryGraphNode;
+    renderActions?: QueryGraphProps['renderNodePopupActions'];
+}) {
     const sections = useMemo(() => {
         const items: Section[] = [];
         if (node.popup?.stages?.length) items.push('stages');
@@ -49,10 +56,13 @@ export function QueryGraphPopup({node}: {node: QueryGraphNode}) {
                 <span className="qp-query-graph__popup-title-icon">
                     {getQueryGraphNodeIcon(node)}
                 </span>
-                <div>
+                <div className="qp-query-graph__popup-heading">
                     <Text variant="subheader-1">{node.name}</Text>
                     {node.label && <Text color="secondary">{node.label}</Text>}
                 </div>
+                {renderActions && (
+                    <div className="qp-query-graph__popup-actions">{renderActions({node})}</div>
+                )}
             </div>
             {sections.length > 1 && (
                 <SegmentedRadioGroup

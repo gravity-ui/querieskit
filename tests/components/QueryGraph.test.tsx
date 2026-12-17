@@ -87,7 +87,18 @@ vi.mock('../../src/components/QueryGraph/internal/queryGraphIcons', () => ({
     getQueryGraphNodeIconSvgs: () => ({}),
 }));
 vi.mock('../../src/components/QueryGraph/internal/QueryGraphPopup', () => ({
-    QueryGraphPopup: ({node}: {node: QueryGraphNode}) => <div data-popup>{node.name}</div>,
+    QueryGraphPopup: ({
+        node,
+        renderActions,
+    }: {
+        node: QueryGraphNode;
+        renderActions?: QueryGraphProps['renderNodePopupActions'];
+    }) => (
+        <div data-popup>
+            {node.name}
+            {renderActions?.({node})}
+        </div>
+    ),
 }));
 
 const nodes: QueryGraphNode[] = [
@@ -206,6 +217,22 @@ describe('QueryGraph interactions', () => {
         );
         wait(200);
         expect(popup()).toBeNull();
+    });
+
+    it('includes the node actions only when the default popup is rendered', () => {
+        const renderNodePopupActions = vi.fn(({node}: {node: QueryGraphNode}) => (
+            <button>{node.id}</button>
+        ));
+        render({renderNodePopupActions, renderNodePopup: () => <span>Custom popup</span>});
+        act(() => captured.canvas.click(nodeEvent(nodes[0], 'click')));
+        expect(popupBox().textContent).toBe('Custom popup');
+        expect(renderNodePopupActions).not.toHaveBeenCalled();
+
+        render({
+            renderNodePopupActions,
+            renderNodePopup: ({defaultContent}) => <section>{defaultContent}</section>,
+        });
+        expect(popup()?.querySelector('button')?.textContent).toBe(nodes[0].id);
     });
 
     it('opens a pinned popup when its content becomes available without a camera change', () => {

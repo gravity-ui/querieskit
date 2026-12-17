@@ -75,6 +75,8 @@ export type QueryGraphProps = {
     /** Pauses rendering while preserving the camera state. */
     active?: boolean;
     largeGraphThreshold?: number | false;
+    /** Actions next to the standard popup title, including inside defaultContent. */
+    renderNodePopupActions?: (context: {node: QueryGraphNode}) => React.ReactNode;
     renderNodePopup?: (context: QueryGraphRenderPopupContext) => React.ReactNode;
     onNodeClick?: (node: QueryGraphNode, event: MouseEvent) => void;
     onError?: (error: Error) => void;

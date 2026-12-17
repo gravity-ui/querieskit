@@ -19,6 +19,7 @@ export function QueryGraph({
     active = true,
     largeGraphThreshold = 250,
     renderNodePopup,
+    renderNodePopupActions,
     onNodeClick,
     onError,
 }: QueryGraphProps) {
@@ -98,6 +99,7 @@ export function QueryGraph({
             autoCenter={autoCenter}
             active={active}
             renderNodePopup={renderNodePopup}
+            renderNodePopupActions={renderNodePopupActions}
             onNodeClick={onNodeClick}
             onError={onError}
             className={className}

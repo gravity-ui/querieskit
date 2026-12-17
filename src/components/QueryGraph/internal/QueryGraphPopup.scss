@@ -13,11 +13,21 @@
         // Align the icon with the first line so it sits at the same height in every popup.
         align-items: flex-start;
         gap: var(--g-spacing-2);
+    }
 
-        > div {
-            display: flex;
-            min-width: 0;
-            flex-direction: column;
+    &__popup-heading {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        overflow-wrap: anywhere;
+    }
+
+    &__popup-actions {
+        flex-shrink: 0;
+        margin-inline-start: auto;
+
+        &:empty {
+            display: none;
         }
     }
 
