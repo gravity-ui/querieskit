@@ -76,6 +76,18 @@ describe('QueriesSidebar', () => {
         container.querySelector<HTMLElement>(
             '[role="tabpanel"]:not([hidden]), [role="region"]:not([hidden])',
         )!;
+    it('uses the custom width only in auto mode', () => {
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(320);
+        render({tabLabels: 'auto', tabLabelsBreakpoint: 321});
+        expect(tab('a').textContent).toBe('*');
+        render({tabLabels: 'auto', tabLabelsBreakpoint: 320});
+        expect(tab('a').textContent).toBe('*a');
+        render({tabLabels: 'hidden', tabLabelsBreakpoint: 320});
+        expect(tab('a').textContent).toBe('*');
+        render({tabLabels: 'visible', tabLabelsBreakpoint: 321});
+        expect(tab('a').textContent).toBe('*a');
+    });
+
     it('keeps the accessible name when toggling visible tab labels', () => {
         render();
         expect(tab('a').textContent).toBe('*');
