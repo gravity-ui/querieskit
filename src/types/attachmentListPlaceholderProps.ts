@@ -7,6 +7,7 @@ export type AttachmentListPlaceholderProps = {
     linkText?: string;
     className?: string;
     addFileText?: ReactNode;
+    actions?: ReactNode;
     onAddFile?: () => void;
     onAddLink?: () => void;
     qa?: string;

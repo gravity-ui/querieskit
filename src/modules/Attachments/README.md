@@ -62,6 +62,15 @@ return (
 
 `onItemClick` opens the application's content editor and receives the original committed object. Draft rows are edited locally and never sent to that callback.
 
+## Custom actions
+
+`renderActions({addFile, addLink, upload, removeAll})` replaces the action buttons
+in both empty and populated lists. Return `null` to hide them. The renderer takes
+precedence over `placeholderProps.actions`, which only customizes the empty list.
+When `onSelectFile` is set, spread `upload` onto a button to open the file picker
+and disable the button during an upload. `removeAll` is available only when the
+list contains attachments.
+
 ## Migration
 
 Remove `isNew` items from committed collections. Move persisted unfinished inputs to `drafts`, or let the component manage them. Creation factories now receive validated editor input on Apply instead of empty input on Add. `onChange` no longer fires for Add, typing, or Cancel; observe `onDraftsChange` for those interactions. Existing callbacks accepting only the next collection remain valid.
