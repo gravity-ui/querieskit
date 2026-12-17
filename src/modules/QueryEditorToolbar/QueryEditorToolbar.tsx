@@ -11,13 +11,38 @@ import EllipsisIcon from '@gravity-ui/icons/svgs/ellipsis.svg';
 import SaveIcon from '@gravity-ui/icons/svgs/floppy-disk.svg';
 import ShareIcon from '@gravity-ui/icons/svgs/arrow-shape-turn-up-right.svg';
 import cn from 'bem-cn-lite';
-import type {QueryEditorToolbarProps} from '../../types/queryEditor';
+import type {QueryEditorToolbarAction, QueryEditorToolbarProps} from '../../types/queryEditor';
 import i18n from './i18n';
 import './QueryEditorToolbar.scss';
 
 const block = cn('qp-query-editor-toolbar');
 
+const ActionButton = ({
+    action,
+    showLabel,
+}: {
+    action: QueryEditorToolbarAction;
+    showLabel: boolean;
+}) => {
+    const {title, icon, onClick, disabled, loading} = action;
+
+    return (
+        <Button
+            title={title}
+            aria-label={title}
+            view="flat"
+            onClick={onClick}
+            disabled={disabled}
+            loading={loading}
+        >
+            <Icon data={icon} size={16} />
+            {showLabel && title}
+        </Button>
+    );
+};
+
 export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
+    const showPrimaryLabels = props.primaryActionsView !== 'icons';
     const actions = [
         {
             id: 'run',
@@ -51,9 +76,68 @@ export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
         },
     ] as const;
 
+    const selectors = (
+        <Flex
+            wrap
+            gap={2}
+            alignItems="center"
+            justifyContent="end"
+            grow={1}
+            className={block('selectors')}
+        >
+            {props.clusterSelector === undefined ? (
+                <Select
+                    view="clear"
+                    label={`${i18n('field_cluster')}:`}
+                    aria-label={i18n('field_cluster')}
+                    className={block('select')}
+                    value={props.clusterId === undefined ? [] : [props.clusterId]}
+                    options={props.clusters.map(({id, title, disabled}) => ({
+                        value: id,
+                        content: title,
+                        disabled,
+                    }))}
+                    disabled={!props.clusters.length}
+                    onUpdate={([id]) => {
+                        if (id !== undefined && id !== props.clusterId) {
+                            props.onClusterChange(id);
+                        }
+                    }}
+                />
+            ) : (
+                props.clusterSelector
+            )}
+            <Select
+                view="clear"
+                label={`${i18n('field_engine')}:`}
+                aria-label={i18n('field_engine')}
+                className={block('select')}
+                value={props.engineId === undefined ? [] : [props.engineId]}
+                options={props.engines.map(({id, title, disabled}) => ({
+                    value: id,
+                    content: title,
+                    disabled,
+                }))}
+                disabled={!props.engines.length}
+                onUpdate={([id]) => {
+                    if (id !== undefined && id !== props.engineId) {
+                        props.onEngineChange(id);
+                    }
+                }}
+            />
+            {props.afterEngineSelector}
+        </Flex>
+    );
+    const rightActions =
+        props.rightActionsSlot === undefined ? (
+            <DefaultRightActions {...props} />
+        ) : (
+            props.rightActionsSlot
+        );
+
     return (
         <Flex wrap alignItems="center" gap={2} className={block()}>
-            <Flex gap={1} alignItems="center">
+            <Flex wrap gap={1} alignItems="center">
                 {actions
                     .filter(
                         ({id}) =>
@@ -75,10 +159,13 @@ export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
                                 disabled={!onClick || state?.disabled}
                             >
                                 <Icon data={icon} size={16} />
-                                {title}
+                                {showPrimaryLabels && title}
                             </Button>
                         );
                     })}
+                {props.extraPrimaryActions?.map((action) => (
+                    <ActionButton key={action.id} action={action} showLabel={showPrimaryLabels} />
+                ))}
                 {Boolean(props.additionalActions?.length) && (
                     <DropdownMenu
                         items={props.additionalActions?.map(({id, title, onClick, disabled}) => ({
@@ -100,70 +187,24 @@ export function QueryEditorToolbar(props: QueryEditorToolbarProps) {
                     />
                 )}
             </Flex>
-            <Flex
-                wrap
-                gap={2}
-                alignItems="center"
-                justifyContent="end"
-                grow={1}
-                className={block('selectors')}
-            >
-                {props.clusterSelector === undefined ? (
-                    <Select
-                        view="clear"
-                        label={`${i18n('field_cluster')}:`}
-                        aria-label={i18n('field_cluster')}
-                        className={block('select')}
-                        value={props.clusterId === undefined ? [] : [props.clusterId]}
-                        options={props.clusters.map(({id, title, disabled}) => ({
-                            value: id,
-                            content: title,
-                            disabled,
-                        }))}
-                        disabled={!props.clusters.length}
-                        onUpdate={([id]) => {
-                            if (id !== undefined && id !== props.clusterId) {
-                                props.onClusterChange(id);
-                            }
-                        }}
-                    />
-                ) : (
-                    props.clusterSelector
-                )}
-                <Select
-                    view="clear"
-                    label={`${i18n('field_engine')}:`}
-                    aria-label={i18n('field_engine')}
-                    className={block('select')}
-                    value={props.engineId === undefined ? [] : [props.engineId]}
-                    options={props.engines.map(({id, title, disabled}) => ({
-                        value: id,
-                        content: title,
-                        disabled,
-                    }))}
-                    disabled={!props.engines.length}
-                    onUpdate={([id]) => {
-                        if (id !== undefined && id !== props.engineId) {
-                            props.onEngineChange(id);
-                        }
-                    }}
-                />
-                {props.afterEngineSelector}
-            </Flex>
-            <Flex gap={1} alignItems="center" className={block('actions')}>
-                <Divider orientation="vertical" className={block('divider')} />
-                {props.rightActionsSlot === undefined ? (
-                    <DefaultRightActions {...props} />
-                ) : (
-                    props.rightActionsSlot
-                )}
-            </Flex>
+            {props.renderControls ? (
+                props.renderControls(selectors, rightActions)
+            ) : (
+                <>
+                    {selectors}
+                    <Flex wrap gap={1} alignItems="center" className={block('actions')}>
+                        <Divider orientation="vertical" className={block('divider')} />
+                        {rightActions}
+                    </Flex>
+                </>
+            )}
         </Flex>
     );
 }
 
 function DefaultRightActions(props: QueryEditorToolbarProps) {
     const {panels} = props;
+    const showLabels = props.rightActionsView === 'icons-with-text';
 
     return (
         <>
@@ -178,6 +219,7 @@ function DefaultRightActions(props: QueryEditorToolbarProps) {
                     onClick={props.onShareClick}
                 >
                     <Icon data={ShareIcon} size={16} />
+                    {showLabels && i18n('action_share')}
                 </Button>
             )}
             {props.saveProps && (
@@ -201,22 +243,13 @@ function DefaultRightActions(props: QueryEditorToolbarProps) {
                             loading={props.saveProps?.loading}
                         >
                             <Icon data={SaveIcon} size={16} />
+                            {showLabels && i18n('action_save')}
                         </Button>
                     )}
                 />
             )}
-            {props.rightActions?.map(({id, title, icon, onClick, disabled, loading}) => (
-                <Button
-                    key={id}
-                    title={title}
-                    aria-label={title}
-                    view="flat"
-                    onClick={onClick}
-                    disabled={disabled}
-                    loading={loading}
-                >
-                    <Icon data={icon} size={16} />
-                </Button>
+            {props.rightActions?.map((action) => (
+                <ActionButton key={action.id} action={action} showLabel={showLabels} />
             ))}
             {panels && !props.hiddenPanels?.includes('attachments') && (
                 <Button
@@ -229,6 +262,7 @@ function DefaultRightActions(props: QueryEditorToolbarProps) {
                     onClick={() => panels.onPanelToggle('attachments')}
                 >
                     <Icon data={PaperclipIcon} size={16} />
+                    {showLabels && i18n('action_attachments')}
                 </Button>
             )}
             {panels && !props.hiddenPanels?.includes('parameters') && (
@@ -243,6 +277,7 @@ function DefaultRightActions(props: QueryEditorToolbarProps) {
                     onClick={() => panels.onPanelToggle('parameters')}
                 >
                     <Icon data={ParametersIcon} size={16} />
+                    {showLabels && i18n('action_parameters')}
                 </Button>
             )}
             {panels && !props.hiddenPanels?.includes('settings') && (
@@ -256,6 +291,7 @@ function DefaultRightActions(props: QueryEditorToolbarProps) {
                     onClick={() => panels.onPanelToggle('settings')}
                 >
                     <Icon data={GearIcon} size={16} />
+                    {showLabels && i18n('action_settings')}
                 </Button>
             )}
         </>

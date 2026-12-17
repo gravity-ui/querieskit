@@ -73,6 +73,8 @@ type ClusterSelection =
           onClusterChange?: (id: string) => void;
       };
 
+type ToolbarActionsView = 'icons' | 'icons-with-text';
+
 type ToolbarControls = ClusterSelection & {
     clusterId?: string;
     engineId?: string;
@@ -91,7 +93,15 @@ type ToolbarControls = ClusterSelection & {
     /** Hide the toolbar buttons for these panels. QueryEditor also unmounts the panels. */
     hiddenPanels?: Array<Exclude<QueryEditorPanel, null>>;
     actionStates?: Partial<Record<'run' | 'format' | 'validate', QueryEditorActionState>>;
+    /** Run or Stop, Format, Validate and extra primary actions default to icons with text. */
+    primaryActionsView?: ToolbarActionsView;
+    /** Show these buttons after the built-in actions and before the More menu. */
+    extraPrimaryActions?: QueryEditorToolbarAction[];
     additionalActions?: QueryEditorMenuAction[];
+    /** Share, Save, custom right actions and panel buttons default to icons only. */
+    rightActionsView?: ToolbarActionsView;
+    /** Lay out the selectors and right actions (or rightActionsSlot) after the primary group. */
+    renderControls?: (selectors: ReactNode, rightActions: ReactNode) => ReactNode;
     rightActions?: QueryEditorToolbarAction[];
     /** Enables the built-in Save / Save as menu. The application owns persistence. */
     saveProps?: QueryEditorActionState & {

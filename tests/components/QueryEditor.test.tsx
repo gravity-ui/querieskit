@@ -341,6 +341,79 @@ describe('QueryEditor', () => {
         );
         expect(onAssistant).toHaveBeenCalledTimes(1);
     });
+    it('keeps primary labels and icon-only right actions by default', () => {
+        render({
+            extraPrimaryActions: [
+                {id: 'plan', title: 'Plan', icon: () => <svg />, onClick: vi.fn()},
+            ],
+        });
+
+        expect(button('Run').textContent).toContain('Run');
+        expect(button('Plan').textContent).toContain('Plan');
+        expect(button('Settings').textContent).not.toContain('Settings');
+    });
+    it('shows right action labels independently of compact primary actions', () => {
+        render({
+            primaryActionsView: 'icons',
+            rightActionsView: 'icons-with-text',
+            onStop: vi.fn(),
+            rightActions: [{id: 'export', title: 'Export', icon: () => <svg />, onClick: vi.fn()}],
+            shareProps: {
+                onGenerate: vi.fn(),
+                onRegenerate: vi.fn(),
+                onMakePermanent: vi.fn(),
+                onExpirationChange: vi.fn(),
+            },
+            saveProps: {onSave: vi.fn(), onSaveAs: vi.fn()},
+        });
+
+        for (const label of ['Stop', 'Format', 'Validate']) {
+            expect(button(label).textContent).not.toContain(label);
+        }
+        for (const label of ['Export', 'Share', 'Save', 'Attachments', 'Parameters', 'Settings']) {
+            expect(button(label).textContent).toContain(label);
+        }
+    });
+    it('renders multiple accessible primary actions and respects their disabled state', () => {
+        const onPlan = vi.fn();
+        const onExplain = vi.fn();
+        render({
+            primaryActionsView: 'icons',
+            extraPrimaryActions: [
+                {id: 'plan', title: 'Plan', icon: () => <svg />, onClick: onPlan},
+                {
+                    id: 'explain',
+                    title: 'Explain',
+                    icon: () => <svg />,
+                    onClick: onExplain,
+                    disabled: true,
+                },
+            ],
+        });
+
+        expect(button('Plan').textContent).not.toContain('Plan');
+        click(button('Plan'));
+        click(button('Explain'));
+        expect(onPlan).toHaveBeenCalledOnce();
+        expect(onExplain).not.toHaveBeenCalled();
+    });
+    it('allows rearranging selectors and right actions while keeping panel bindings', () => {
+        render({
+            renderControls: (selectors, rightActions) => (
+                <section>
+                    {rightActions}
+                    {selectors}
+                </section>
+            ),
+        });
+
+        const controls = container.querySelector('section');
+        expect(controls?.contains(button('Settings'))).toBe(true);
+        expect(controls?.querySelector('select[aria-label="Engine"]')).toBeTruthy();
+        expect(controls?.contains(button('Run'))).toBe(false);
+        click(button('Settings'));
+        expect(panel('Settings').hidden).toBe(false);
+    });
     it('only shows the additional menu for a nonempty list and invokes its item', async () => {
         const onClick = vi.fn();
         render({additionalActions: []});
