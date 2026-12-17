@@ -1,4 +1,5 @@
 {
+    "action_filter": "Filter history",
     "action_apply": "Apply",
     "action_reset": "Reset"
 }

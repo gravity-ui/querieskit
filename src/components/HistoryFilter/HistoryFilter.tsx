@@ -29,6 +29,8 @@ export function HistoryFilterForm<T extends object>({
     onApply,
     onReset,
     buttonView = 'normal',
+    popupWidth,
+    popupClassName,
 }: CustomHistoryFilterOptions<T> & {buttonView?: 'normal' | 'flat'}) {
     const [buttonElement, setButtonElement] = useState<HTMLButtonElement | null>(null);
     const [open, toggleOpen] = useToggle(false);
@@ -46,6 +48,8 @@ export function HistoryFilterForm<T extends object>({
         <>
             <Button
                 ref={setButtonElement}
+                aria-label={i18n('action_filter')}
+                aria-expanded={open}
                 onClick={toggleOpen}
                 view={buttonView}
                 selected={Boolean(isChanged)}
@@ -57,10 +61,11 @@ export function HistoryFilterForm<T extends object>({
                 anchorElement={buttonElement}
                 open={open}
                 onOpenChange={toggleOpen}
-                className={block()}
+                className={block(null, popupClassName)}
+                style={{width: popupWidth}}
                 placement="bottom-start"
             >
-                <div className={block('container')}>
+                <div className={block('container', {fields: true})}>
                     {renderFields({value: draft, onChange: setDraft})}
                 </div>
                 <Flex gap={3} className={block('container')}>

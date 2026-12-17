@@ -84,3 +84,18 @@ Use immutable, acyclic plain form objects and arrays (date values are supported)
 The structural equality used for external updates is not a general comparator for Maps,
 Sets, or arbitrary class instances. Supply application fields and application-owned data;
 the library does not load users, engines, or filter options.
+
+## Popup layout
+
+Both a `SimpleForm` filter and `createHistoryFilter` accept `popupWidth` (pixels
+or a CSS width such as `min(640px, calc(100vw - 24px))`) and `popupClassName`.
+Use the latter to scope padding directly on the portaled popup.
+
+```css
+.history-options {
+    --qp-history-filter-fields-padding: 12px 12px 0;
+    --qp-history-filter-actions-padding: 12px;
+}
+```
+
+By default both sections have 20px padding and the popup sizes to its content.

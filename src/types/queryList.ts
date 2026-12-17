@@ -1,4 +1,4 @@
-import type {ComponentPropsWithoutRef, ReactElement, ReactNode} from 'react';
+import type {CSSProperties, ComponentPropsWithoutRef, ReactElement, ReactNode} from 'react';
 import type {FieldsSelectorOption, FieldsSelectorProps} from './fieldsSelectorProps';
 import type {RegisteredFormFields} from './forms';
 
@@ -39,7 +39,14 @@ export type QueryListSearchConfig = {
     onUpdate: (data: {value: string; fullSearch: boolean}) => void;
 };
 
-export type QueryListFilterConfig = {
+export type HistoryFilterPopupProps = {
+    /** CSS width of the popup. Numeric values are pixels. */
+    popupWidth?: CSSProperties['width'];
+    /** Applied to the popup inside its portal, for scoped spacing overrides. */
+    popupClassName?: string;
+};
+
+export type QueryListFilterConfig = HistoryFilterPopupProps & {
     customFilter?: never;
     fields?: RegisteredFormFields[];
     values?: Record<string, any>;

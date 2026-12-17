@@ -1,7 +1,7 @@
 import {Flex} from '@gravity-ui/uikit';
 import React, {useMemo, useState} from 'react';
 import type {FormValues, SimpleFormProps} from '../../types/simpleFormProps';
-import {CheckboxGroupField} from './CheckboxGroupField';
+import {CheckboxGroupField} from '../CheckboxGroupField';
 import {getControl, getInitialValues, registerFormControl} from './helpers';
 import {RangeDatePickerField} from './RangeDatePickerField';
 import {SelectField} from './SelectField';

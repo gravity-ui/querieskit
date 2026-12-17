@@ -386,6 +386,16 @@
         "default": "./build/cjs/components/PathEditor/index.js"
       }
     },
+    "./components/CheckboxGroupField": {
+      "import": {
+        "types": "./build/esm/components/CheckboxGroupField/index.d.ts",
+        "default": "./build/esm/components/CheckboxGroupField/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/components/CheckboxGroupField/index.d.ts",
+        "default": "./build/cjs/components/CheckboxGroupField/index.js"
+      }
+    },
     "./components/HistoryFilter": {
       "import": {
         "types": "./build/esm/components/HistoryFilter/index.d.ts",

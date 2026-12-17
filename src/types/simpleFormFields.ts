@@ -21,12 +21,14 @@ export type SelectFieldProps = {
     onChange: (value: string[]) => void;
 };
 
-export type CheckboxGroupFieldProps = {
-    value: string[];
-    items: CheckboxGroupItem[];
+export type CheckboxGroupFieldProps<TId extends string = string> = {
+    value: TId[];
+    items: CheckboxGroupItem<TId>[];
+    showSelectAll?: boolean;
+    wrap?: boolean;
     title?: string;
-    onChange: (value: string[]) => void;
+    onChange: (value: TId[]) => void;
 };
 
 export type DateValue = DateTime | null;
-export type CheckboxGroupItem = {id: string; title?: string};
+export type CheckboxGroupItem<TId extends string = string> = {id: TId; title?: string};

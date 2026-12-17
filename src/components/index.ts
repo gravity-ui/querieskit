@@ -104,4 +104,5 @@ export * from './MonacoDiffEditor';
 
 export {ResizeHandle} from './ResizeHandle';
 
+export {CheckboxGroupField} from './CheckboxGroupField';
 export {SimpleForm, registerFormControl} from './SimpleForm';

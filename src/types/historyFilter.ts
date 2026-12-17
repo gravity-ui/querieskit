@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {QueryListFilterConfig} from './queryList';
+import type {HistoryFilterPopupProps, QueryListFilterConfig} from './queryList';
 
 export type HistoryFilterProps = QueryListFilterConfig & {buttonView?: 'normal' | 'flat'};
 
@@ -8,7 +8,7 @@ export type HistoryFilterFieldsContext<T extends object> = {
     onChange: (value: T) => void;
 };
 
-export type CustomHistoryFilterOptions<T extends object> = {
+export type CustomHistoryFilterOptions<T extends object> = HistoryFilterPopupProps & {
     /** Complete defaults, also used by Reset. Treat values as immutable plain form data. */
     initialValues: T;
     /** Applied values. Meaningful external changes replace the current draft. */

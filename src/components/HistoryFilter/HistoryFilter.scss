@@ -1,5 +1,9 @@
 .qp-history-filter {
-  &__container {
-    padding: 20px;
-  }
+    &__container {
+        padding: var(--qp-history-filter-actions-padding, 20px);
+
+        &_fields {
+            padding: var(--qp-history-filter-fields-padding, 20px);
+        }
+    }
 }
