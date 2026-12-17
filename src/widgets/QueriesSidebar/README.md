@@ -31,7 +31,8 @@ const tabs: QueriesSidebarTab[] = [
 | `activeTab`         | Controlled selected ID; do not change between controlled and uncontrolled modes                           |
 | `defaultActiveTab`  | Initial uncontrolled ID; defaults to the first enabled tab                                                |
 | `onActiveTabChange` | User selection requests, or uncontrolled fallback changes; never echoes prop updates or initial selection |
-| `tabLabels`         | `hidden` (default), `visible`, or `auto`. Auto shows labels at sidebar widths of 480px and above.           |
+| `tabLabelsBreakpoint` | Minimum sidebar width in pixels for labels in auto mode. Defaults to 480. Ignored for hidden and visible labels. |
+| `tabLabels`         | `hidden` (default), `visible`, or `auto`. Auto shows labels from 480px by default.           |
 | `hideTabs`          | Defaults to `false`; hides only the tab strip, without resetting content                                  |
 | `keepMounted`      | Defaults to `false`; set to `true` to preserve visited contents while inactive                            |
 | `className`         | External layout class on the root                                                                         |

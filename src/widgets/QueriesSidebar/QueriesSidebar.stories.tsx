@@ -84,3 +84,18 @@ export const ResponsiveLabels: Story = {
 export const ExternalNavigation: Story = {render: () => <Example external />};
 export const Narrow: Story = {render: () => <Example narrow />};
 export const CustomTabFirst: Story = {render: () => <Example custom />};
+
+export const CustomBreakpoint: Story = {
+    render: () => (
+        <div style={{width: 360, height: 240, resize: 'horizontal', overflow: 'auto'}}>
+            <QueriesSidebar
+                tabLabels="auto"
+                tabLabelsBreakpoint={360}
+                tabs={[
+                    {id: 'history', type: 'history', renderContent: () => null},
+                    {id: 'saved', type: 'saved', renderContent: () => null},
+                ]}
+            />
+        </div>
+    ),
+};

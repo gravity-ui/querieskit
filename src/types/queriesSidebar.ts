@@ -73,4 +73,6 @@ export type QueriesSidebarProps<
     className?: string;
     /** Defaults to hidden. Auto shows labels when the sidebar is at least 480px wide. */
     tabLabels?: 'hidden' | 'visible' | 'auto';
+    /** Minimum sidebar width in pixels for labels in auto mode. Defaults to 480. */
+    tabLabelsBreakpoint?: number;
 };

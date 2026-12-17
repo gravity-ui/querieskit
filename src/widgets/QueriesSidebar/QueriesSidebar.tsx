@@ -14,6 +14,7 @@ import type {NavigationCluster, NavigationItem} from '../../types/navigation';
 import type {QueriesSidebarProps} from '../../types/queriesSidebar';
 import type {SavedQuery} from '../../types/savedQueries';
 import type {TutorialHistoryRow} from '../../types/tutorial';
+import {useElementSize} from '../../helpers/useLayoutState';
 import {useActiveTab} from './helpers/useActiveTab';
 import {SidebarPanel} from './internal/SidebarPanel';
 import {SidebarTabButton} from './internal/SidebarTabButton';
@@ -52,8 +53,14 @@ export function QueriesSidebar<
     keepMounted = false,
     className,
     tabLabels = 'hidden',
+    tabLabelsBreakpoint,
 }: QueriesSidebarProps<THistory, TSaved, TNavigation, TCluster, TTutorial, TVcs>) {
     const id = useId();
+    const customBreakpoint = tabLabels === 'auto' ? tabLabelsBreakpoint : undefined;
+    const [sidebarRef, size] = useElementSize(customBreakpoint !== undefined);
+    const showLabels =
+        customBreakpoint === undefined ? tabLabels !== 'hidden' : size.width >= customBreakpoint;
+    const autoLabels = tabLabels === 'auto' && customBreakpoint === undefined;
     const {tabs, invalidIds} = useMemo(() => {
         const seen = new Set<string>();
         const invalid: string[] = [];
@@ -80,8 +87,9 @@ export function QueriesSidebar<
 
     return (
         <Flex
+            ref={sidebarRef}
             direction="column"
-            className={block({'auto-labels': tabLabels === 'auto'}, className)}
+            className={block({'auto-labels': autoLabels}, className)}
         >
             {header !== null && header !== undefined && (
                 <div className={block('header')}>{header}</div>
@@ -118,9 +126,9 @@ export function QueriesSidebar<
                                         <Icon data={icons[tab.type]} size={16} />
                                     )}
                                 </span>
-                                {tabLabels !== 'hidden' && (
+                                {showLabels && (
                                     <span
-                                        className={block('tab-label', {auto: tabLabels === 'auto'})}
+                                        className={block('tab-label', {auto: autoLabels})}
                                         aria-hidden="true"
                                     >
                                         {title(tab)}
