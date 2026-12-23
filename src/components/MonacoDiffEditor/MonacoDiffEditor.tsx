@@ -188,7 +188,11 @@ export function MonacoDiffEditor({
         syncingRef.current = true;
         try {
             if (models.original.getValue() !== original) models.original.setValue(original);
-            if (models.modified.getValue() !== modified) {
+            if (models.modified.getValue() === modified) return;
+            if (isReadOnly) {
+                // Monaco rejects executeEdits in read-only mode.
+                models.modified.setValue(modified);
+            } else {
                 const modifiedEditor = editorRef.current?.getModifiedEditor();
                 modifiedEditor?.pushUndoStop();
                 modifiedEditor?.executeEdits('external-value', [
@@ -199,7 +203,7 @@ export function MonacoDiffEditor({
         } finally {
             syncingRef.current = false;
         }
-    }, [original, modified]);
+    }, [original, modified, isReadOnly]);
 
     useEffect(() => {
         const models = modelsRef.current;
