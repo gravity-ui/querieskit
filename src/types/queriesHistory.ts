@@ -1,6 +1,7 @@
 import type {HistoryFilterConfig} from './historyFilter';
 import type React from 'react';
 import type {
+    QueryComparisonSide,
     QueryListComparisonConfig,
     QueryListEditingConfig,
     QueryListItem,
@@ -11,6 +12,19 @@ import type {
     QueryListVisibleFieldsConfig,
 } from './queryList';
 import type {QueryHistoryRow} from './history';
+
+export type QueryComparisonSelectionParams<T extends QueryHistoryRow = QueryHistoryRow> = {
+    /** Prefer current rows when available, retaining selections outside the visible results. */
+    items?: readonly QueryListItem<T>[];
+    onCompare: (pair: {original: T; modified: T}) => void;
+};
+
+export type QueryComparisonSelection<T extends QueryHistoryRow = QueryHistoryRow> = {
+    comparison: QueryListComparisonConfig<T>;
+    canCompare: boolean;
+    startComparison: (item: T, side: QueryComparisonSide) => void;
+    getComparisonActions: (item: T) => QueryListRowAction<T>[];
+};
 
 export type QueriesHistoryProps<T extends QueryHistoryRow = QueryHistoryRow> = {
     className?: string;

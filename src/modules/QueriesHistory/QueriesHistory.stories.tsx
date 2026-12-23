@@ -3,15 +3,15 @@ import React, {useEffect, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
 import {Alert, Button, SegmentedRadioGroup, Text} from '@gravity-ui/uikit';
 import {HistoryGroupHeader, RowLink} from '../../components';
-import {QueriesHistory} from './QueriesHistory';
-import {
+import {QueriesHistory, useQueryComparisonSelection} from './index';
+import type {
     QueryListFieldKey,
     QueryListFilterConfig,
     QueryListItem,
     QueryListLinkRenderer,
     QueryListVisibleFieldsConfig,
 } from '../../types/queryList';
-import {QueryHistoryRow} from '../../types/history';
+import type {QueryHistoryRow} from '../../types/history';
 import {action} from 'storybook/actions';
 
 const LINK_ITEMS = BASE_ITEMS.map((item) =>
@@ -158,23 +158,11 @@ const DefaultStory = () => {
     const [search, setSearch] = useState({value: '', fullSearch: false});
     const [visibleFields, setVisibleFields] =
         useState<QueryListFieldKey<QueryHistoryRow>[]>(activeFields);
-    const [compareMode, setCompareMode] = useState(false);
-    const [comparedRows, setComparedRows] = useState<(number | string)[]>([]);
+    const {comparison, getComparisonActions} = useQueryComparisonSelection<QueryHistoryRow>({
+        items,
+        onCompare: action('onCompare'),
+    });
     const [editingId, setEditingId] = useState<number | string | undefined>(undefined);
-
-    const handleCompareChange = (item: QueryHistoryRow, selected: boolean) => {
-        const result = selected
-            ? [...comparedRows.slice(0, 1), item.id]
-            : comparedRows.filter((id) => id !== item.id);
-        setComparedRows(result);
-
-        if (!result.length) setCompareMode(false);
-    };
-
-    const handleCompareCancel = () => {
-        setComparedRows([]);
-        setCompareMode(false);
-    };
 
     const handleEditSubmit = (item: QueryHistoryRow, title: string) => {
         const index = items.findIndex((i) => 'id' in i && i.id === item.id);
@@ -188,10 +176,6 @@ const DefaultStory = () => {
 
     const handleEditCancel = () => {
         setEditingId(undefined);
-    };
-
-    const handleCompare = () => {
-        action('onCompare')(comparedRows);
     };
 
     const handleOnSearch = (data: {value: string; fullSearch: boolean}) => {
@@ -235,14 +219,8 @@ const DefaultStory = () => {
                     onApply: logFilterApply,
                     onReset: logFilterReset('reset'),
                 }}
-                getRowActions={() => [
-                    {
-                        text: 'Compare',
-                        onClick: (item) => {
-                            setCompareMode(true);
-                            setComparedRows([item.id]);
-                        },
-                    },
+                getRowActions={(row) => [
+                    ...getComparisonActions(row),
                     {
                         text: 'Edit',
                         onClick: (item) => {
@@ -250,13 +228,7 @@ const DefaultStory = () => {
                         },
                     },
                 ]}
-                comparison={{
-                    enabled: compareMode,
-                    comparedRowIds: comparedRows,
-                    onChange: handleCompareChange,
-                    onCancel: handleCompareCancel,
-                    onCompare: handleCompare,
-                }}
+                comparison={comparison}
                 editing={{
                     rowId: editingId,
                     onSubmit: handleEditSubmit,
@@ -420,6 +392,96 @@ const NarrowDurationStory = () => (
 );
 
 export const Default: Story = {render: () => <DefaultStory />};
+
+const comparisonRows = BASE_ITEMS.filter((item): item is QueryHistoryRow => 'id' in item);
+
+const ComparisonExample = ({fullSearch = false}: {fullSearch?: boolean}) => {
+    const [search, setSearch] = useState({value: fullSearch ? 'test_session' : '', fullSearch});
+    const [result, setResult] = useState('');
+    const value = search.value.toLowerCase();
+    const items = comparisonRows.filter(
+        (row) =>
+            row.title.toLowerCase().includes(value) ||
+            (search.fullSearch && row.query?.toLowerCase().includes(value)),
+    );
+    const {comparison, getComparisonActions, startComparison} = useQueryComparisonSelection({
+        items,
+        onCompare: ({original, modified}) => {
+            setResult(`${original.title} → ${modified.title}`);
+        },
+    });
+
+    return (
+        <div style={{width: 420}}>
+            <Button
+                disabled={comparison.enabled}
+                onClick={() => startComparison(comparisonRows[0], 'original')}
+            >
+                Use Query 1 as baseline
+            </Button>
+            <div style={{height: 450}}>
+                <QueriesHistory
+                    items={items}
+                    search={{...search, hasClear: true, onUpdate: setSearch}}
+                    comparison={comparison}
+                    getRowActions={getComparisonActions}
+                />
+            </div>
+            <output>{result}</output>
+        </div>
+    );
+};
+
+/** Choose either side from the row menu. The result shows the original query first. */
+export const ComparisonSelection: Story = {render: () => <ComparisonExample />};
+
+/** Pin Query 1, then search for SELECT 1 to choose Query 4 from a different result set. */
+export const ComparisonInSearch: Story = {render: () => <ComparisonExample fullSearch />};
+
+const ControlledComparisonExample = () => {
+    const [selected, setSelected] = useState<QueryHistoryRow[]>([]);
+    const [result, setResult] = useState('');
+    const [search, setSearch] = useState({value: '', fullSearch: false});
+    const items = comparisonRows.filter((row) =>
+        row.title.toLowerCase().includes(search.value.toLowerCase()),
+    );
+
+    return (
+        <div style={{width: 420}}>
+            <div style={{height: 450}}>
+                <QueriesHistory
+                    items={items}
+                    search={{...search, fullSearchAvailable: false, onUpdate: setSearch}}
+                    getRowActions={() => [
+                        {text: 'Start comparison', onClick: (row) => setSelected([row])},
+                        {text: 'Show query text', onClick: (row) => setResult(row.query ?? '')},
+                    ]}
+                    comparison={{
+                        enabled: selected.length > 0,
+                        comparedRowIds: selected.map((row) => row.id),
+                        onChange: (row, checked) => {
+                            setSelected((current) =>
+                                checked
+                                    ? [...current.slice(-1), row]
+                                    : current.filter((item) => item.id !== row.id),
+                            );
+                        },
+                        onCancel: () => setSelected([]),
+                        onCompare: () => {
+                            setResult(selected.map((row) => row.title).join(' → '));
+                            setSelected([]);
+                        },
+                    }}
+                />
+            </div>
+            <output>{result}</output>
+        </div>
+    );
+};
+
+/** Use Start comparison in the menu. This example keeps the two most recent selections. */
+export const ControlledComparison: Story = {render: () => <ControlledComparisonExample />};
+
 export const Empty: Story = {render: () => <EmptyStory />};
 export const InitialLoading: Story = {
     args: {

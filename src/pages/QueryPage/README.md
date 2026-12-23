@@ -231,6 +231,13 @@ application state, update them from `onBlockChange`, and supply
 HistoryComparison story demonstrates editing, reset, save, and query creation.
 Changing only the baseline keeps the working draft intact.
 
+Set `historyActions.chooseComparisonSide` to `true` to replace Select for Compare
+with two actions that pin the row as the original or modified version.
+The callback always receives the original first, regardless of selection order.
+The default menu treats the first remaining selection as the original.
+See [QueriesHistory](../../modules/QueriesHistory/README.md) for standalone
+selection and custom menu composition.
+
 Custom history `getRowActions` replaces the default menu. Supplied `comparison`
 remains controlled by the consumer; its default selection action is disabled.
 An explicit `editing.rowId` also remains controlled; otherwise `editing.onSubmit`

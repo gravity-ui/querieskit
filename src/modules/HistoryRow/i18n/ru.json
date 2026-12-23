@@ -1,0 +1,7 @@
+{
+    "action_select-for-comparison": "Выбрать {{title}} для сравнения",
+    "value_pinned-left": "Закреплён слева",
+    "value_pinned-right": "Закреплён справа",
+    "context_pinned-left": "Запрос {{title}} закреплён слева",
+    "context_pinned-right": "Запрос {{title}} закреплён справа"
+}

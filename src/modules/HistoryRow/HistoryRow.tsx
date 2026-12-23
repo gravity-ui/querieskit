@@ -11,6 +11,7 @@ import {isFieldVisible} from '../../helpers/isFieldVisible';
 import {formatTime} from '../../helpers/time';
 import type {QueryHistoryRow} from '../../types/history';
 import type {HistoryRowProps as Props} from '../../types/historyRowProps';
+import {HistoryComparisonCheckbox} from './internal/HistoryComparisonCheckbox';
 import './HistoryRow.scss';
 export type {HistoryRowProps as Props} from '../../types/historyRowProps';
 
@@ -44,6 +45,7 @@ export const HistoryRow = <T extends QueryHistoryRow>({
             </span>
             <Flex direction="column" className={block('right-column')}>
                 <Flex gap={1} alignItems="center" className={block('header')}>
+                    <HistoryComparisonCheckbox title={item.title} comparison={comparison} />
                     <Flex
                         className={block('title')}
                         title={stickyActions && !isEditing ? item.title : undefined}

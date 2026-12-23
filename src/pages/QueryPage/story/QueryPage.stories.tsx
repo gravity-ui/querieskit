@@ -289,6 +289,7 @@ function Example({
                         ),
                     }}
                     historyActions={{
+                        chooseComparisonSide: initialComparison,
                         onRename: (item, title) =>
                             setHistoryItems((current) =>
                                 current.map((row) =>
@@ -470,7 +471,7 @@ export const HistoryComparison: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Starts with an editable comparison. To open another, use Select for Compare in the history row menu. Rename and Delete update the demo history. Comparison tabs support editing the right-hand draft, reset/save, creating a query from the current draft, version selectors, and split/unified modes.',
+                story: 'Starts with an editable comparison. To open another, choose a side in the history row menu and select another query. Rename and Delete update the demo history. Comparison tabs support editing the right-hand draft, reset/save, creating a query from the current draft, version selectors, and split/unified modes.',
             },
         },
     },

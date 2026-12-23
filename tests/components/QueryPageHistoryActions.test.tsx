@@ -183,6 +183,18 @@ describe('QueryPage history actions', () => {
         expect(props().comparison?.comparedRowIds).toEqual([]);
     });
 
+    it('pins the modified row and replaces only the baseline when side selection is enabled', () => {
+        const onCompare = vi.fn();
+        render([history()], {onCompare, chooseComparisonSide: true});
+        action(2);
+        expect(props().comparison?.pinned).toStrictEqual({id: 0, side: 'modified'});
+        act(() => props().comparison?.onChange(rows[1], true));
+        act(() => props().comparison?.onChange(rows[2], true));
+        act(() => props().comparison?.onCompare());
+        expect(onCompare).toHaveBeenCalledExactlyOnceWith(rows[2], rows[0], 'history');
+        expect(props().comparison?.enabled).toBe(false);
+    });
+
     it('supports deselection and cancellation without opening a comparison', () => {
         const onCompare = vi.fn();
         render([history()], {onCompare});
@@ -190,6 +202,7 @@ describe('QueryPage history actions', () => {
         act(() => props().comparison?.onChange(rows[1], true));
         act(() => props().comparison?.onChange(rows[0], false));
         expect(props().comparison?.comparedRowIds).toEqual(['0']);
+        expect(props().comparison?.pinned).toStrictEqual({id: '0', side: 'original'});
         act(() => props().comparison?.onCancel());
         expect(props().comparison?.enabled).toBe(false);
         expect(props().comparison?.comparedRowIds).toEqual([]);
