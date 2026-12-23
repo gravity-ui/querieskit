@@ -81,3 +81,20 @@ test('no files', async ({page, openStory}) => {
     await expect(page.getByText('No files to compare', {exact: true})).toBeVisible();
     await expect(page.locator('#storybook-root')).toHaveScreenshot('no-files.png');
 });
+
+test('comparison loading', async ({page, openStory}) => {
+    await openStory('modules-querycomparison--loading');
+    await expect(page.getByRole('status', {name: 'Loading comparison'})).toBeVisible();
+    await expect(page.locator('#storybook-root')).toHaveScreenshot();
+});
+
+test('comparison load error and retry', async ({page, openStory}) => {
+    await openStory('modules-querycomparison--load-error');
+    const retry = page.getByRole('button', {name: 'Retry'});
+    await expect(retry).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Swap versions'})).toBeEnabled();
+    await expect(page.getByRole('button', {name: 'Create Query'})).toHaveCount(0);
+    await expect(page.locator('#storybook-root')).toHaveScreenshot();
+    await retry.click();
+    await expect(page.getByRole('region', {name: 'query.sql'})).toBeVisible();
+});

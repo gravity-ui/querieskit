@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {Button, Flex, Text} from '@gravity-ui/uikit';
 import type {Meta, StoryObj} from '@storybook/react';
 import {waitFor} from 'storybook/test';
 // @ts-ignore Monaco's deep entrypoint does not expose its bundled declarations.
@@ -70,6 +71,32 @@ function Example(props: QueryComparisonProps) {
         setDraft(getVersion(next.modifiedId).values);
     };
     const hasChanges = draft.some((value, index) => value !== modified.values[index]);
+    const actions = {
+        hasChanges,
+        disabled: props.readOnly,
+        onReset: () => setDraft(modified.values),
+        onSave: () =>
+            setVersions((current) =>
+                current.map((version) =>
+                    version.id === selection.modifiedId
+                        ? {...version, values: [...draft]}
+                        : version,
+                ),
+            ),
+        onCreateQuery: () => {
+            const id = `created-${versions.length}`;
+            setVersions((current) => [
+                ...current,
+                {
+                    id,
+                    title: `New query ${versions.length - 2}`,
+                    values: [...draft],
+                },
+            ]);
+            setSelection((current) => ({...current, modifiedId: id}));
+        },
+    };
+
     return (
         <div style={{height: 800}}>
             <QueryComparison
@@ -85,27 +112,7 @@ function Example(props: QueryComparisonProps) {
                     )
                 }
                 versionSelection={{options: versions, ...selection, onChange: selectVersions}}
-                actions={{
-                    hasChanges,
-                    disabled: props.readOnly,
-                    onReset: () => setDraft(modified.values),
-                    onSave: () =>
-                        setVersions((current) =>
-                            current.map((version) =>
-                                version.id === selection.modifiedId
-                                    ? {...version, values: [...draft]}
-                                    : version,
-                            ),
-                        ),
-                    onCreateQuery: () => {
-                        const id = `created-${versions.length}`;
-                        setVersions((current) => [
-                            ...current,
-                            {id, title: `New query ${versions.length - 2}`, values: [...draft]},
-                        ]);
-                        setSelection((current) => ({...current, modifiedId: id}));
-                    },
-                }}
+                actions={props.actions === false ? false : {...actions, ...props.actions}}
             />
         </div>
     );
@@ -157,6 +164,58 @@ export const Unified: Story = {
     },
 };
 export const ReadOnly: Story = {args: {readOnly: true}};
+export const Viewer: Story = {args: {readOnly: true, actions: false}};
+export const CreateOnly: Story = {
+    args: {readOnly: true, actions: {visibleActions: ['createQuery'], disabled: false}},
+};
+export const Loading: Story = {args: {items: [], loading: true, actions: false}};
+
+/**
+ * Edit the right side, then toggle loading in Controls. The draft stays mounted.
+ */
+export const Refreshing: Story = {args: {items: [items[1]], loading: true}};
+
+function RetryExample(props: QueryComparisonProps) {
+    const [failed, setFailed] = useState(true);
+    const [selection, setSelection] = useState<QueryComparisonVersionPair>({
+        originalId: 'v1',
+        modifiedId: 'v2',
+    });
+    const comparisonItems = props.items.map((item) => ({
+        ...item,
+        original: selection.originalId === 'v1' ? item.original : item.modified,
+        modified: selection.modifiedId === 'v1' ? item.original : item.modified,
+    }));
+    const error = failed && (
+        <Flex alignItems="center" gap={2}>
+            <Text color="danger">Unable to load versions</Text>
+            <Button onClick={() => setFailed(false)}>Retry</Button>
+        </Flex>
+    );
+
+    return (
+        <div style={{height: 800}}>
+            <QueryComparison
+                {...props}
+                items={failed ? [] : comparisonItems}
+                versionSelection={{
+                    ...selection,
+                    options: [
+                        {id: 'v1', title: 'Query · version 1'},
+                        {id: 'v2', title: 'Query · version 2'},
+                    ],
+                    onChange: setSelection,
+                }}
+                error={error}
+            />
+        </div>
+    );
+}
+
+export const LoadError: Story = {
+    args: {readOnly: true, actions: false},
+    render: (args) => <RetryExample {...args} />,
+};
 export const QueryOnly: Story = {args: {items: [items[1]]}};
 export const Empty: Story = {args: {items: []}};
 export const IdenticalAndEmpty: Story = {

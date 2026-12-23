@@ -98,3 +98,45 @@ resetting, saving, and creating a query.
 for the existing `MonacoEditor` (see the Storybook preview). Language highlighting
 depends on registered Monaco languages. Theme selection is global to Monaco;
 use the same theme for editors sharing a page. Diff colors use Gravity UI tokens.
+
+## Action visibility
+
+Pass `actions={false}` to hide Reset, Save and Create Query. Version selection,
+swap and Split/Unified remain available. Use `actions.visibleActions` to show a
+subset in the standard order. Omitting it shows all three buttons. Visibility
+is independent of editor permissions, so a read-only viewer can offer a copy.
+
+```tsx
+<QueryComparison
+  items={items}
+  readOnly
+  actions={{visibleActions: ['createQuery'], onCreateQuery: createCopy}}
+/>
+```
+
+The supported `QueryComparisonAction` values are `'reset'`, `'save'` and
+`'createQuery'`. When reading a `QueryComparisonProps` object in TypeScript,
+check `if (props.actions)` before accessing action properties because the prop
+can also be `false`.
+
+## Loading and errors
+
+```tsx
+<QueryComparison
+  items={items}
+  readOnly
+  actions={false}
+  versionSelection={versionSelection}
+  loading={isLoading}
+  error={error && <ErrorBlock error={error} onRetry={retry} />}
+/>
+```
+
+The application supplies the error content and handles retries. Loading takes
+priority over errors. With an empty list, the empty message appears only when
+loading has finished and no error content is present. Null, undefined and
+booleans count as no error. The toolbar remains available in all states.
+
+Keep the current items with stable IDs during a refresh to preserve the mounted
+editors and their undo history. Progress or errors appear above them. Pass an
+empty array to discard old blocks when switching to an unrelated version pair.

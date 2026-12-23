@@ -43,6 +43,13 @@ describe('QueryPage comparison story', () => {
         if (tab?.type !== 'comparison') throw new Error('Missing comparison tab');
         return tab;
     };
+    const actions = () => {
+        const config = comparison().comparisonProps.actions;
+        if (!config) {
+            throw new Error('Missing comparison actions');
+        }
+        return config;
+    };
     const openComparison = () => {
         act(() => required(props().historyActions?.onCompare)(rows[0], rows[1], 'history'));
     };
@@ -73,7 +80,7 @@ describe('QueryPage comparison story', () => {
             original: rows[0].query,
             modified: rows[1].query,
         });
-        expect(comparison().comparisonProps.actions?.hasChanges).toBe(false);
+        expect(actions().hasChanges).toBe(false);
 
         edit('SELECT 42 AS draft;');
         act(() =>
@@ -86,7 +93,7 @@ describe('QueryPage comparison story', () => {
             original: rows[2].query,
             modified: 'SELECT 42 AS draft;',
         });
-        expect(comparison().comparisonProps.actions?.hasChanges).toBe(true);
+        expect(actions().hasChanges).toBe(true);
     });
 
     it('creates and activates a new query with the latest comparison draft', () => {
@@ -94,7 +101,7 @@ describe('QueryPage comparison story', () => {
         edit('SELECT 1;');
         edit('SELECT 2 AS latest;');
         const previousIds = props().tabsProps.items.map(({id}) => id);
-        act(() => required(comparison().comparisonProps.actions?.onCreateQuery)());
+        act(() => required(actions().onCreateQuery)());
         const created = props().tabsProps.items.find(({id}) => !previousIds.includes(id));
         if (created?.type !== 'query') throw new Error('Missing created query');
         expect(props().tabsProps.activeTab).toBe(created.id);
@@ -106,13 +113,13 @@ describe('QueryPage comparison story', () => {
     it('resets to the saved target and saves the draft into history', () => {
         openComparison();
         edit('SELECT 42;');
-        act(() => required(comparison().comparisonProps.actions?.onReset)());
+        act(() => required(actions().onReset)());
         expect(comparison().comparisonProps.items[0].modified).toBe(rows[1].query);
-        expect(comparison().comparisonProps.actions?.hasChanges).toBe(false);
+        expect(actions().hasChanges).toBe(false);
 
         edit('SELECT 43 AS saved;');
-        act(() => required(comparison().comparisonProps.actions?.onSave)());
-        expect(comparison().comparisonProps.actions?.hasChanges).toBe(false);
+        act(() => required(actions().onSave)());
+        expect(actions().hasChanges).toBe(false);
         const history = props().sidebarProps.tabs.find((tab) => tab.type === 'history');
         if (history?.type !== 'history') throw new Error('Missing history tab');
         expect(
@@ -122,8 +129,8 @@ describe('QueryPage comparison story', () => {
         });
 
         edit('SELECT 44 AS unsaved;');
-        act(() => required(comparison().comparisonProps.actions?.onReset)());
+        act(() => required(actions().onReset)());
         expect(comparison().comparisonProps.items[0].modified).toBe('SELECT 43 AS saved;');
-        expect(comparison().comparisonProps.actions?.hasChanges).toBe(false);
+        expect(actions().hasChanges).toBe(false);
     });
 });

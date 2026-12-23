@@ -8,6 +8,7 @@
   "action_remove": "Remove file",
   "value_missing-original": "The file did not exist in this version",
   "value_missing-modified": "The file has been removed in this version",
+  "value_loading": "Loading comparison",
   "value_empty": "No files to compare",
   "value_pending": "Calculating changes or comparison unavailable",
   "field_baseline": "Baseline",
