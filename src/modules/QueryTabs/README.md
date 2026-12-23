@@ -72,9 +72,13 @@ choose a replacement tab. The example appends new tabs and activates them, and
 selects the next tab (then the previous one) when closing the active tab. An app
 can confirm unsaved changes before removing a tab. Closing the last tab is allowed.
 
-Set `hideCloseOnLastTab` to hide the close button when there is exactly one item.
-It defaults to `false` and applies to both query and comparison tabs. The modification
-indicator stays visible, and adding a second tab restores the close buttons.
+Set `closable: false` on any query or comparison item to remove its close button
+from the strip and the keyboard tab order. The modification indicator stays visible.
+The application controls removal through its own commands and shortcuts.
+
+By default, each tab allows closing. Set `hideCloseOnLastTab` on the strip to hide
+the last remaining close button when there is exactly one item, even if it has
+`closable: true`. Adding another item restores close buttons only on closable tabs.
 
 If `activeTab` is missing or does not match an item, the first tab is displayed
 as selected without emitting `onActiveTabChange`.

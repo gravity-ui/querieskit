@@ -48,6 +48,8 @@ export function QueryTabs({
             ?.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
     }, [selectedId]);
 
+    const hideClose = hideCloseOnLastTab && items.length === 1;
+
     const selectTab = (id: string) => {
         if (id !== selectedId) onActiveTabChange(id);
     };
@@ -91,7 +93,7 @@ export function QueryTabs({
                                 key={item.id}
                                 item={item}
                                 active={item.id === selectedId}
-                                closable={!hideCloseOnLastTab || items.length !== 1}
+                                closable={!hideClose && item.closable !== false}
                                 onSelect={selectTab}
                                 onClose={onCloseTab}
                             />

@@ -182,6 +182,29 @@ export const HideCloseOnLastModifiedTab: Story = {
     ),
 };
 
+export const PermanentEditor: Story = {
+    render: () => (
+        <InteractiveTabs
+            initialItems={[
+                {
+                    id: 'editor',
+                    type: 'query',
+                    title: 'Current query',
+                    status: 'draft',
+                    isModified: true,
+                    closable: false,
+                },
+                {
+                    id: 'comparison',
+                    type: 'comparison',
+                    leftTitle: 'Baseline',
+                    rightTitle: 'Current query',
+                },
+            ]}
+        />
+    ),
+};
+
 export const Comparison: Story = {
     render: () => (
         <InteractiveTabs

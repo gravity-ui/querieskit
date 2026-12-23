@@ -6,6 +6,11 @@ export type QueryTabItem = {
     id: string;
     /** Optional ID of the content panel owned by the surrounding composition. */
     panelId?: string;
+    /**
+     * Set to false to remove this tab's close button.
+     * The strip's hideCloseOnLastTab restriction still applies when true.
+     */
+    closable?: boolean;
 } & (
     | {type: 'query'; title: string; status: QueryStatus; isModified?: boolean}
     | {type: 'comparison'; leftTitle: string; rightTitle: string}
