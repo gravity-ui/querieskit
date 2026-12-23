@@ -5,5 +5,6 @@ export type {
     QueryComparisonVersion,
     QueryComparisonVersionPair,
     QueryComparisonVersionSelection,
+    QueryComparisonAction,
     QueryComparisonActions,
 } from '../../types/queryComparison';

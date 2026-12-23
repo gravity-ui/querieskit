@@ -26,7 +26,13 @@ export type QueryComparisonVersionSelection = QueryComparisonVersionPair & {
     disabled?: boolean;
 };
 
+export type QueryComparisonAction = 'reset' | 'save' | 'createQuery';
+
 export type QueryComparisonActions = {
+    /**
+     * Show only these toolbar actions in their usual order. Defaults to all actions.
+     */
+    visibleActions?: readonly QueryComparisonAction[];
     /** Reset the draft to the selected modified version, not to the original version. */
     onReset?: () => void;
     onSave?: () => void;
@@ -39,6 +45,14 @@ export type QueryComparisonActions = {
 
 export type QueryComparisonProps = {
     items: readonly QueryComparisonItem[];
+    /**
+     * Shows progress above existing blocks or instead of the empty state.
+     */
+    loading?: boolean;
+    /**
+     * Application-provided error and optional retry UI. Loading takes priority.
+     */
+    error?: ReactNode;
     /** The application owns the right-hand draft. Omit for read-only comparison. */
     onBlockChange?: (id: string, value: string | null) => void;
     readOnly?: boolean;
@@ -46,7 +60,10 @@ export type QueryComparisonProps = {
     defaultMode?: CodeComparisonMode;
     onModeChange?: (mode: CodeComparisonMode) => void;
     versionSelection?: QueryComparisonVersionSelection;
-    actions?: QueryComparisonActions;
+    /**
+     * Pass false to hide all toolbar actions while keeping mode and version controls.
+     */
+    actions?: QueryComparisonActions | false;
     /** Optional custom left-hand content replacing the built-in version selectors. */
     header?: ReactNode;
     maxBlockHeight?: number;

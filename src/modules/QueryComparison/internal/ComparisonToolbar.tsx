@@ -3,7 +3,7 @@ import {Button, Flex, Icon, SegmentedRadioGroup, Select} from '@gravity-ui/uikit
 import {ArrowRightArrowLeft, ArrowRotateLeft, FloppyDisk} from '@gravity-ui/icons';
 import cn from 'bem-cn-lite';
 import type {CodeComparisonMode} from '../../../types/monacoDiffEditor';
-import type {QueryComparisonProps} from '../../../types/queryComparison';
+import type {QueryComparisonActions, QueryComparisonProps} from '../../../types/queryComparison';
 import i18n from '../i18n';
 import './ComparisonToolbar.scss';
 
@@ -16,12 +16,14 @@ type Props = Pick<QueryComparisonProps, 'versionSelection' | 'actions' | 'header
 
 export function ComparisonToolbar({
     versionSelection,
-    actions = {},
+    actions: actionConfig = {},
     header,
     mode,
     onModeChange,
     className,
 }: Props) {
+    const actions: QueryComparisonActions = actionConfig || {visibleActions: []};
+    const {visibleActions = ['reset', 'save', 'createQuery']} = actions;
     const busy = Boolean(actions.pendingAction);
     const actionsDisabled = busy || actions.disabled;
     const versionsDisabled = busy || versionSelection?.disabled;
@@ -112,36 +114,42 @@ export function ComparisonToolbar({
                         {i18n('value_unified')}
                     </SegmentedRadioGroup.Option>
                 </SegmentedRadioGroup>
-                <Button
-                    view="flat"
-                    size="m"
-                    title={i18n('action_reset')}
-                    aria-label={i18n('action_reset')}
-                    disabled={actionsDisabled || !actions.hasChanges || !actions.onReset}
-                    onClick={actions.onReset}
-                >
-                    <Icon data={ArrowRotateLeft} size={16} />
-                </Button>
-                <Button
-                    view="flat"
-                    size="m"
-                    title={i18n('action_save')}
-                    aria-label={i18n('action_save')}
-                    disabled={actionsDisabled || !actions.hasChanges || !actions.onSave}
-                    loading={actions.pendingAction === 'save'}
-                    onClick={actions.onSave}
-                >
-                    <Icon data={FloppyDisk} size={16} />
-                </Button>
-                <Button
-                    view="action"
-                    size="m"
-                    disabled={actionsDisabled || !actions.onCreateQuery}
-                    loading={actions.pendingAction === 'create'}
-                    onClick={actions.onCreateQuery}
-                >
-                    {i18n('action_create-query')}
-                </Button>
+                {visibleActions.includes('reset') && (
+                    <Button
+                        view="flat"
+                        size="m"
+                        title={i18n('action_reset')}
+                        aria-label={i18n('action_reset')}
+                        disabled={actionsDisabled || !actions.hasChanges || !actions.onReset}
+                        onClick={actions.onReset}
+                    >
+                        <Icon data={ArrowRotateLeft} size={16} />
+                    </Button>
+                )}
+                {visibleActions.includes('save') && (
+                    <Button
+                        view="flat"
+                        size="m"
+                        title={i18n('action_save')}
+                        aria-label={i18n('action_save')}
+                        disabled={actionsDisabled || !actions.hasChanges || !actions.onSave}
+                        loading={actions.pendingAction === 'save'}
+                        onClick={actions.onSave}
+                    >
+                        <Icon data={FloppyDisk} size={16} />
+                    </Button>
+                )}
+                {visibleActions.includes('createQuery') && (
+                    <Button
+                        view="action"
+                        size="m"
+                        disabled={actionsDisabled || !actions.onCreateQuery}
+                        loading={actions.pendingAction === 'create'}
+                        onClick={actions.onCreateQuery}
+                    >
+                        {i18n('action_create-query')}
+                    </Button>
+                )}
             </Flex>
         </Flex>
     );

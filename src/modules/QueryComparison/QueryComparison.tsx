@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Flex, Text} from '@gravity-ui/uikit';
+import {Flex, Loader, Text} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import type {QueryComparisonProps} from '../../types/queryComparison';
 import {ComparisonBlock} from './internal/ComparisonBlock';
@@ -11,6 +11,8 @@ const block = cn('qp-query-comparison');
 
 export function QueryComparison({
     items,
+    loading,
+    error,
     onBlockChange,
     readOnly = !onBlockChange,
     mode: controlledMode,
@@ -24,6 +26,9 @@ export function QueryComparison({
 }: QueryComparisonProps) {
     const [localMode, setLocalMode] = useState(defaultMode);
     const mode = controlledMode ?? localMode;
+    const hasError = error !== undefined && error !== null && typeof error !== 'boolean';
+    const isEmpty = !loading && !hasError && items.length === 0;
+
     return (
         <Flex direction="column" gap={3} className={block(null, className)}>
             <ComparisonToolbar
@@ -38,7 +43,13 @@ export function QueryComparison({
                 }}
             />
             <Flex direction="column" gap={3} className={block('list')}>
-                {items.length === 0 && <Text color="secondary">{i18n('value_empty')}</Text>}
+                {loading && (
+                    <Flex justifyContent="center" role="status" aria-label={i18n('value_loading')}>
+                        <Loader size="m" />
+                    </Flex>
+                )}
+                {!loading && hasError && error}
+                {isEmpty && <Text color="secondary">{i18n('value_empty')}</Text>}
                 {items.map((item) => (
                     <ComparisonBlock
                         key={item.id}
