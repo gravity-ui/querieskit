@@ -23,6 +23,20 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.9.0](https://github.com/gravity-ui/querieskit/compare/v5.8.0...v5.9.0) (2026-12-23)
+
+
+### Features
+
+* **QueriesHistory:** share comparison selection and support pinning either side ([e138609](https://github.com/gravity-ui/querieskit/commit/e13860925cd5e92b30fd7c6ccbcae8a43ab45436))
+* **QueryComparison:** configure toolbar actions and display loading and errors ([c1ba337](https://github.com/gravity-ui/querieskit/commit/c1ba337927880d043c5e7a8e7d87fbf86d3ecfb2))
+* **QueryTabs:** support non-closable tabs ([b1a4b07](https://github.com/gravity-ui/querieskit/commit/b1a4b07a47f38d7303656e4b3ac303bf6e8d39f5))
+
+
+### Bug Fixes
+
+* **HistoryComparisonActions:** add localized tooltips and accessible button names ([e2013da](https://github.com/gravity-ui/querieskit/commit/e2013da6910660a5da85323eec1b3401bd0f9e1f))
+
 ## [5.8.0](https://github.com/gravity-ui/querieskit/compare/v5.7.0...v5.8.0) (2026-12-17)
 
 
