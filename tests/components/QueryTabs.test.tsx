@@ -259,6 +259,44 @@ describe('QueryTabs', () => {
         expect(callbacks.onActiveTabChange).not.toHaveBeenCalled();
     });
 
+    it('keeps a permanent editor marked as modified while other tabs can close', () => {
+        render({
+            items: [
+                {
+                    id: 'first',
+                    type: 'query',
+                    title: 'First query',
+                    status: 'draft',
+                    isModified: true,
+                    closable: false,
+                },
+                items[2],
+            ],
+        });
+
+        expect(container.querySelector('[aria-label="Close tab First query"]')).toBeNull();
+        expect(container.querySelector('[title="Query has changes"]')).not.toBeNull();
+        act(() => tabs()[0].focus());
+        key(tabs()[0], 'Delete');
+        expect(callbacks.onCloseTab).not.toHaveBeenCalled();
+
+        act(() => button('Close tab Compare Baseline with Candidate').click());
+        expect(callbacks.onCloseTab).toHaveBeenCalledExactlyOnceWith('comparison');
+    });
+
+    it('can disable closing a comparison tab independently', () => {
+        render({items: [items[0], {...items[2], closable: false}]});
+
+        expect(container.querySelectorAll('button[aria-label^="Close tab"]')).toHaveLength(1);
+        expect(button('Close tab First query')).toBeDefined();
+    });
+
+    it('honors hideCloseOnLastTab even when the item explicitly allows closing', () => {
+        render({items: [{...items[0], closable: true}], hideCloseOnLastTab: true});
+
+        expect(container.querySelector('button[aria-label^="Close tab"]')).toBeNull();
+    });
+
     it.each([items[0], items[2]])(
         'optionally hides the only close button for $type tabs',
         (item) => {
