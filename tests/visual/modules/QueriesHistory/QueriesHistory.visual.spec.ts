@@ -79,3 +79,45 @@ test('horizontal scroll keeps row actions visible and usable', async ({page, ope
     await expect(page.getByText('Duplicate', {exact: true})).toBeVisible();
     await expect(page.locator('#storybook-root')).toHaveScreenshot();
 });
+
+for (const search of [false, true]) {
+    test(`comparison pair in ${search ? 'full text search' : 'history'}`, async ({
+        page,
+        openStory,
+    }) => {
+        await openStory('modules-querieshistory--default');
+        if (search) {
+            await page.getByRole('textbox').fill('test_session');
+            await page.getByRole('button', {name: 'Search in query text'}).click();
+            await expect(page.locator('.monaco-editor .view-lines').first()).toContainText(
+                'SELECT',
+            );
+        }
+
+        const first = page.locator('a[href="/queries/1"]');
+        await first.hover();
+        await first.getByRole('button', {name: 'More actions'}).click();
+        await page.getByText('Compare with baseline', {exact: true}).click();
+        const compare = page.getByRole('button', {name: 'Compare queries'});
+        await expect(compare).toBeDisabled();
+        await expect(
+            page.getByRole('checkbox', {name: 'Query 1 pinned on the right'}),
+        ).toBeChecked();
+        await page.getByRole('checkbox', {name: 'Select Query 2 for comparison'}).click();
+        await expect(compare).toBeEnabled();
+        await page.mouse.move(0, 0);
+        await expect(page.locator('#storybook-root')).toHaveScreenshot();
+        await compare.press('Enter');
+        await expect(first).toBeVisible();
+        await expect(compare).toHaveCount(0);
+
+        await first.hover();
+        await first.getByRole('button', {name: 'More actions'}).click();
+        await page.getByText('Choose as a baseline for comparison', {exact: true}).click();
+        await expect(
+            page.getByRole('checkbox', {name: 'Query 1 pinned on the left'}),
+        ).toBeChecked();
+        await page.getByRole('button', {name: 'Reset selection'}).press('Space');
+        await expect(first).toBeVisible();
+    });
+}

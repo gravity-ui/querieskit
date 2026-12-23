@@ -1,0 +1,7 @@
+{
+    "action_select-for-comparison": "Select {{title}} for comparison",
+    "value_pinned-left": "Pinned left",
+    "value_pinned-right": "Pinned right",
+    "context_pinned-left": "{{title}} pinned on the left",
+    "context_pinned-right": "{{title}} pinned on the right"
+}

@@ -69,6 +69,8 @@ export type QueryPageTab<
 export type QueryPageHistoryActions<T extends QueryHistoryRow = QueryHistoryRow> = {
     onRename?: (item: T, title: string, historyTabId: string) => void;
     onDelete?: (item: T, historyTabId: string) => void;
+    /** Offer both starting sides in the default history menu. */
+    chooseComparisonSide?: boolean;
     /** Append and activate a comparison tab with the selected rows' data. */
     onCompare?: (original: T, modified: T, historyTabId: string) => void;
 };

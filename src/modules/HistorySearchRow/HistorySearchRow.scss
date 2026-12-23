@@ -1,6 +1,19 @@
 .qp-history-search-row {
+  &_compared {
+    background-color: var(--g-color-base-utility-light);
+  }
+
+  &__actions {
+    flex: 0 0 24px;
+    height: 20px;
+    margin-inline-start: auto;
+  }
+
   &__header {
+    // Keep only whole fields on the single line above the query preview.
+    max-height: 20px;
     overflow: hidden;
+    white-space: nowrap;
   }
 
   &__start-time {

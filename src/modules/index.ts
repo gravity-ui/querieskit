@@ -54,8 +54,12 @@ export type {NavigationViewProps, NavigationViewViewConfig} from './NavigationVi
 export {QueryTimeline} from './QueryTimeline';
 export {QueryResults} from './QueryResults';
 export type {QueryResultsProps} from './QueryResults';
-export {QueriesHistory} from './QueriesHistory';
-export type {QueriesHistoryProps} from './QueriesHistory';
+export {QueriesHistory, useQueryComparisonSelection} from './QueriesHistory';
+export type {
+    QueriesHistoryProps,
+    QueryComparisonSelection,
+    QueryComparisonSelectionParams,
+} from './QueriesHistory';
 export {SavedQueries} from './SavedQueries';
 export type {SavedQueriesProps} from './SavedQueries';
 export {TutorialsHistory} from './TutorialsHistory';

@@ -62,9 +62,13 @@ export type QueryListEditingConfig<T extends QueryListRow = QueryListRow> = {
     onCancel?: (item: T) => void;
 };
 
+export type QueryComparisonSide = 'original' | 'modified';
+
 export type QueryListComparisonConfig<T extends QueryListRow = QueryListRow> = {
     enabled: boolean;
     comparedRowIds: T['id'][];
+    /** Optional visual marker. The consumer controls selection and replacement. */
+    pinned?: {id: T['id']; side: QueryComparisonSide};
     onChange: (item: T, selected: boolean) => void;
     onCancel: () => void;
     onCompare: () => void;
@@ -91,6 +95,7 @@ export type QueryListRowRenderData<T extends QueryListRow = QueryListRow> = {
     comparison?: {
         enabled: boolean;
         checked: boolean;
+        pinnedSide?: QueryComparisonSide;
     };
     visibleFields?: QueryListVisibleFieldsConfig<T>;
     actions?: QueryListRowAction<T>[];

@@ -1,5 +1,7 @@
 import type {VcsItem} from '../../../types/queriesVcs';
 import {useEffect, useState} from 'react';
+import {createComparisonSelection} from '../../../helpers/queryComparisonSelection';
+import type {ComparisonState} from '../../../helpers/queryComparisonSelection';
 import type {QueryHistoryRow} from '../../../types/history';
 import type {NavigationCluster, NavigationItem} from '../../../types/navigation';
 import type {QueriesSidebarProps} from '../../../types/queriesSidebar';
@@ -10,7 +12,7 @@ import i18n from '../i18n';
 
 type HistoryState<T extends QueryHistoryRow> = {
     editingId?: T['id'];
-    selected: T[];
+    selection?: ComparisonState<T>;
 };
 
 export function useHistoryActions<
@@ -57,7 +59,7 @@ export function useHistoryActions<
     ) => {
         setStates((current) => ({
             ...current,
-            [id]: update(current[id] ?? {selected: []}),
+            [id]: update(current[id] ?? {}),
         }));
     };
 
@@ -65,14 +67,26 @@ export function useHistoryActions<
         if (tab.type !== 'history' || !tab.props) return tab;
         const {props} = tab;
         const state = states[tab.id];
-        // Prefer refreshed rows, but retain snapshots when search or pagination hides them.
-        const selected = (state?.selected ?? []).map(
-            (row) =>
-                props.items.find(
-                    (item): item is THistory => !('header' in item) && item.id === row.id,
-                ) ?? row,
-        );
-        const resetComparison = () => updateState(tab.id, (value) => ({...value, selected: []}));
+        const onCompare = actions?.onCompare;
+        const selection = createComparisonSelection<THistory>({
+            items: props.items,
+            state: state?.selection ?? null,
+            update: (change) => {
+                updateState(tab.id, (value) => {
+                    let next = change(value.selection ?? null);
+                    // The single-action menu always promotes the remaining row to baseline.
+                    if (next && !actions?.chooseComparisonSide && next.side === 'modified') {
+                        next = {...next, side: 'original'};
+                    }
+
+                    return {...value, selection: next};
+                });
+            },
+            onCompare:
+                !props.comparison && onCompare
+                    ? ({original, modified}) => onCompare(original, modified, tab.id)
+                    : undefined,
+        });
         const resetEditing = () =>
             updateState(tab.id, (value) => ({...value, editingId: undefined}));
         const externalEditing = props.editing?.rowId !== undefined;
@@ -88,7 +102,7 @@ export function useHistoryActions<
                 ...props,
                 getRowActions:
                     props.getRowActions ??
-                    (() => [
+                    ((row: THistory) => [
                         {
                             text: i18n('action_rename'),
                             disabled: !canRename,
@@ -101,15 +115,16 @@ export function useHistoryActions<
                                 }
                             },
                         },
-                        {
-                            text: i18n('action_select-for-compare'),
-                            disabled: Boolean(props.comparison) || !actions?.onCompare,
-                            onClick: (item: THistory) => {
-                                if (!props.comparison && actions?.onCompare) {
-                                    updateState(tab.id, (value) => ({...value, selected: [item]}));
-                                }
-                            },
-                        },
+                        ...(actions?.chooseComparisonSide
+                            ? selection.getComparisonActions(row)
+                            : [
+                                  {
+                                      text: i18n('action_select-for-compare'),
+                                      disabled: Boolean(props.comparison) || !onCompare,
+                                      onClick: (item: THistory) =>
+                                          selection.startComparison(item, 'original'),
+                                  },
+                              ]),
                         {
                             text: i18n('action_delete'),
                             theme: 'danger' as const,
@@ -134,28 +149,7 @@ export function useHistoryActions<
                               resetEditing();
                           },
                       },
-                comparison: props.comparison ?? {
-                    enabled: selected.length > 0,
-                    comparedRowIds: selected.map((row) => row.id),
-                    onChange: (item: THistory, checked: boolean) => {
-                        updateState(tab.id, (value) => {
-                            if (!checked) {
-                                return {
-                                    ...value,
-                                    selected: value.selected.filter((row) => row.id !== item.id),
-                                };
-                            }
-                            if (value.selected.some((row) => row.id === item.id)) return value;
-                            return {...value, selected: [...value.selected.slice(0, 1), item]};
-                        });
-                    },
-                    onCancel: resetComparison,
-                    onCompare: () => {
-                        if (selected.length !== 2 || !actions?.onCompare) return;
-                        actions.onCompare(selected[0], selected[1], tab.id);
-                        resetComparison();
-                    },
-                },
+                comparison: props.comparison ?? selection.comparison,
             },
         };
     });

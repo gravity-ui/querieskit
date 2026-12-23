@@ -1,4 +1,4 @@
-import {
+import type {
     QueryListComparisonConfig,
     QueryListEditingConfig,
     QueryListItem,
@@ -48,6 +48,8 @@ export const prepareRowData = <T extends QueryListRow>({
             ? {
                   enabled: true,
                   checked: comparison.comparedRowIds.includes(item.id),
+                  pinnedSide:
+                      comparison.pinned?.id === item.id ? comparison.pinned.side : undefined,
               }
             : undefined;
 
