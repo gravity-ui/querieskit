@@ -126,6 +126,12 @@ function getEditor(id: string, side: 'original' | 'modified') {
     return result;
 }
 const api = {
+    getValues(id: string) {
+        return {
+            original: getEditor(id, 'original').getValue(),
+            modified: getEditor(id, 'modified').getValue(),
+        };
+    },
     enableHeader() {
         headerEnabled = true;
         render();

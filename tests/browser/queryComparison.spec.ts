@@ -145,6 +145,25 @@ test('native revert transfers a changed fragment to the modified model', async (
     ]);
 });
 
+test('swaps both read-only Monaco models and restores them on a second click', async ({page}) => {
+    await page.evaluate(() => {
+        window.comparisonTest.setReadOnly(true);
+        window.comparisonTest.enableHeader();
+    });
+    const swap = page.getByRole('button', {name: 'Swap versions', exact: true});
+    const values = () =>
+        page.evaluate(() => ['query', 'config'].map(window.comparisonTest.getValues));
+    const initial = await values();
+
+    await swap.click();
+    await expect
+        .poll(values)
+        .toEqual(initial.map(({original, modified}) => ({original: modified, modified: original})));
+    await swap.click();
+    await expect.poll(values).toEqual(initial);
+    expect(await page.evaluate(() => window.comparisonTest.snapshot().changes)).toEqual([]);
+});
+
 test('selects versions and swaps both sides in one controlled update', async ({page}) => {
     await page.evaluate(() => window.comparisonTest.enableHeader());
     await page.getByRole('combobox', {name: 'Baseline', exact: true}).click();
