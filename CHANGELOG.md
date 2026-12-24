@@ -23,6 +23,13 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.9.2](https://github.com/gravity-ui/querieskit/compare/v5.9.1...v5.9.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **HistoryRow:** match sticky actions background to selected row ([2e720d6](https://github.com/gravity-ui/querieskit/commit/2e720d6d90ad473fd9da8b4e648a935766e57537))
+
 ## [5.9.1](https://github.com/gravity-ui/querieskit/compare/v5.9.0...v5.9.1) (2026-12-23)
 
 
