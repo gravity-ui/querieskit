@@ -153,7 +153,7 @@ const operationFilterOptions = [
 export default meta;
 type Story = StoryObj<typeof QueriesHistory>;
 
-const DefaultStory = () => {
+const DefaultStory = ({width = 300}: {width?: number}) => {
     const [items, setItems] = useState([...LINK_ITEMS]);
     const [search, setSearch] = useState({value: '', fullSearch: false});
     const [visibleFields, setVisibleFields] =
@@ -203,7 +203,7 @@ const DefaultStory = () => {
     };
 
     return (
-        <div style={{width: 300, height: 500}}>
+        <div style={{width, height: 500}}>
             <QueriesHistory
                 title="History"
                 items={items}
@@ -392,6 +392,7 @@ const NarrowDurationStory = () => (
 );
 
 export const Default: Story = {render: () => <DefaultStory />};
+export const Narrow: Story = {render: () => <DefaultStory width={240} />};
 
 const comparisonRows = BASE_ITEMS.filter((item): item is QueryHistoryRow => 'id' in item);
 

@@ -1,23 +1,34 @@
 .qp-history-search-row {
+  position: relative;
+
   &_compared {
     background-color: var(--g-color-base-utility-light);
   }
 
   &__actions {
-    flex: 0 0 24px;
-    height: 20px;
-    margin-inline-start: auto;
+    position: absolute;
+    inset-inline-end: var(--g-spacing-1);
+    background-color: var(--g-color-base-simple-hover-solid);
+
+    .g-list__item_selected & {
+      background-color: var(--g-color-base-background);
+      background-image: linear-gradient(var(--g-color-base-selection-hover) 0 100%);
+    }
   }
 
   &__header {
+    position: relative;
     // Keep only whole fields on the single line above the query preview.
     max-height: 20px;
     overflow: hidden;
     white-space: nowrap;
   }
 
-  &__start-time {
-    flex-shrink: 0;
+  // Keep the natural width measurable when a field is out of the flex flow.
+  &__field_hidden {
+    position: absolute;
+    visibility: hidden;
+    width: max-content;
   }
 
   &__icon {

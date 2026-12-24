@@ -41,6 +41,40 @@ test('full text search finds query content', async ({page, openStory}) => {
     await expect(page.locator('#storybook-root')).toHaveScreenshot('fulltext-search.png');
 });
 
+test('narrow full text search keeps the start time visible with actions', async ({
+    page,
+    openStory,
+}) => {
+    await openStory('modules-querieshistory--narrow');
+    await page.getByRole('textbox').fill('test_session');
+    await page.getByRole('button', {name: 'Search in query text'}).click();
+
+    const row = page.locator('a[href="/queries/1"]');
+    const startTime = row.getByText('01.11.2026, 11:58', {exact: true});
+    await expect(startTime).toBeInViewport({ratio: 1});
+    const duration = row.locator('.qp-query-duration');
+    await expect(duration).toBeInViewport({ratio: 1});
+    const durationEnd = await duration.evaluate((element) => element.getBoundingClientRect().right);
+    const initialPosition = await startTime.boundingBox();
+    expect(initialPosition?.x).toBe(durationEnd + 8);
+
+    // Capture the row padding, metadata and gap without measuring the lazy Monaco preview.
+    const clip = await row.evaluate((element) => {
+        const {x, y, width} = element.getBoundingClientRect();
+        return {x, y, width, height: 32};
+    });
+    await expect(page).toHaveScreenshot({clip});
+
+    await startTime.hover();
+    const more = row.getByRole('button', {name: 'More actions'});
+    await expect(more).toBeVisible();
+    await expect(startTime).toBeInViewport({ratio: 1});
+    expect(await startTime.boundingBox()).toEqual(initialPosition);
+    await expect(page).toHaveScreenshot({clip});
+    await more.click();
+    await expect(page.getByText('Edit', {exact: true})).toBeVisible();
+});
+
 test('empty history', async ({page, openStory}) => {
     await openStory('modules-querieshistory--empty');
     await expect(page.getByText('No queries', {exact: true})).toBeVisible();
