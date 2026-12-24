@@ -11,6 +11,7 @@ import {formatTimeCanonical} from '../../helpers/time';
 import type {QueryHistoryRow} from '../../types/history';
 import type {HistorySearchRowProps as Props} from '../../types/historySearchRowProps';
 import {HistoryComparisonCheckbox} from '../HistoryRow';
+import {useMetadataLayout} from './useMetadataLayout';
 import {resolveMonacoLanguage} from './helpers/resolveMonacoLanguage';
 import './HistorySearchRow.scss';
 export type {HistorySearchRowProps as Props} from '../../types/historySearchRowProps';
@@ -28,7 +29,19 @@ export const HistorySearchRow = <T extends QueryHistoryRow>({
 }: Props<T>) => {
     const {href, status, startTime, endTime, engine, mode, isPrivate, query, previewLineNumber} =
         item;
-    const hasMenu = Boolean(actions?.length) && !comparison?.enabled;
+    const showMenu = isActive && Boolean(actions?.length) && !comparison?.enabled;
+
+    const showDuration =
+        startTime !== undefined && isFieldVisible<QueryHistoryRow>(visibleFields, 'duration');
+    const showStartTime =
+        startTime !== undefined && isFieldVisible<QueryHistoryRow>(visibleFields, 'startTime');
+    const showMode = Boolean(mode) && isFieldVisible<QueryHistoryRow>(visibleFields, 'mode');
+    const {headerRef, startTimeRef, hideDuration, hideMode} = useMetadataLayout({
+        status,
+        showDuration,
+        showStartTime,
+        showMode,
+    });
 
     return (
         <SearchRowLayout
@@ -42,25 +55,36 @@ export const HistorySearchRow = <T extends QueryHistoryRow>({
             header={
                 <>
                     <HistoryComparisonCheckbox title={item.title} comparison={comparison} />
-                    <Flex gap={2} alignItems="center" wrap="wrap" className={block('header')}>
+                    <Flex
+                        ref={headerRef}
+                        grow={1}
+                        gap={2}
+                        alignItems="center"
+                        wrap="wrap"
+                        className={block('header')}
+                    >
                         <QueryStatusIcon status={status} className={block('icon')} />
-                        {isFieldVisible<QueryHistoryRow>(visibleFields, 'duration') &&
-                            startTime !== undefined && (
-                                <QueryDuration
-                                    status={status}
-                                    startTime={startTime}
-                                    endTime={endTime}
-                                />
-                            )}
-                        {isFieldVisible<QueryHistoryRow>(visibleFields, 'mode') && mode && (
-                            <Text color="complementary">{mode}</Text>
+                        {showDuration && (
+                            <QueryDuration
+                                className={block('field', {hidden: hideDuration})}
+                                status={status}
+                                startTime={startTime}
+                                endTime={endTime}
+                            />
                         )}
-                        {isFieldVisible<QueryHistoryRow>(visibleFields, 'startTime') &&
-                            startTime !== undefined && (
-                                <Text color="complementary" className={block('start-time')}>
-                                    {formatTimeCanonical(startTime)}
-                                </Text>
-                            )}
+                        {showMode && (
+                            <Text
+                                color="complementary"
+                                className={block('field', {hidden: hideMode})}
+                            >
+                                {mode}
+                            </Text>
+                        )}
+                        {showStartTime && (
+                            <Text color="complementary" ref={startTimeRef}>
+                                {formatTimeCanonical(startTime)}
+                            </Text>
+                        )}
                         {isFieldVisible<QueryHistoryRow>(visibleFields, 'engine') && engine && (
                             <Text color="complementary">{engine}</Text>
                         )}
@@ -68,10 +92,10 @@ export const HistorySearchRow = <T extends QueryHistoryRow>({
                             <HistoryPrivateIcon isPrivate={isPrivate} />
                         )}
                     </Flex>
-                    {hasMenu && (
-                        <Flex alignItems="center" className={block('actions')}>
-                            {isActive && <RowActionsMenu item={item} actions={actions} size="s" />}
-                        </Flex>
+                    {showMenu && (
+                        <div className={block('actions')}>
+                            <RowActionsMenu item={item} actions={actions} size="s" />
+                        </div>
                     )}
                 </>
             }
