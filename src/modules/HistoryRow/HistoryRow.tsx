@@ -31,7 +31,7 @@ export const HistoryRow = <T extends QueryHistoryRow>({
     const isEditing = Boolean(editing?.enabled);
     const isComparisonMode = Boolean(comparison?.enabled);
     const isChecked = Boolean(comparison?.checked);
-    const hasMenu = Boolean(actions?.length) && !isComparisonMode;
+    const showMenu = isActive && Boolean(actions?.length) && !isComparisonMode;
 
     return (
         <RowLink
@@ -46,17 +46,19 @@ export const HistoryRow = <T extends QueryHistoryRow>({
             <Flex direction="column" className={block('right-column')}>
                 <Flex gap={1} alignItems="center" className={block('header')}>
                     <HistoryComparisonCheckbox title={item.title} comparison={comparison} />
-                    <Flex
-                        className={block('title')}
-                        title={stickyActions && !isEditing ? item.title : undefined}
-                    >
-                        <EditableRowTitle item={item} editing={editing} />
-                    </Flex>
-                    {hasMenu && (
-                        <div className={block('actions', {sticky: stickyActions && isActive})}>
-                            {isActive && <RowActionsMenu item={item} actions={actions} size="s" />}
-                        </div>
-                    )}
+                    <div className={block('content', {editing: isEditing})}>
+                        <Flex
+                            className={block('title')}
+                            title={stickyActions && !isEditing ? item.title : undefined}
+                        >
+                            <EditableRowTitle item={item} editing={editing} />
+                        </Flex>
+                        {showMenu && (
+                            <div className={block('actions', {sticky: stickyActions})}>
+                                <RowActionsMenu item={item} actions={actions} size="s" />
+                            </div>
+                        )}
+                    </div>
                 </Flex>
                 <div className={block('data')}>
                     {isFieldVisible<QueryHistoryRow>(visibleFields, 'duration') &&

@@ -15,6 +15,38 @@ test('completed failed and running queries', async ({page, openStory}) => {
     await expect(page.locator('#storybook-root')).toHaveScreenshot('statuses.png');
 });
 
+test('row actions overlay the full title width until editing starts', async ({page, openStory}) => {
+    await openStory('modules-querieshistory--narrow');
+    const row = page.locator('a[href="/queries/1"]');
+    const title = row.locator('.qp-history-row__title');
+    const more = row.getByRole('button', {name: 'More actions'});
+    await expect(title).toBeVisible();
+    await expect(more).toHaveCount(0);
+    const initialPosition = await title.boundingBox();
+    const headerEnd = await row
+        .locator('.qp-history-row__header')
+        .evaluate((element) => element.getBoundingClientRect().right);
+    expect(await title.evaluate((element) => element.getBoundingClientRect().right)).toBe(
+        headerEnd,
+    );
+
+    await row.hover();
+    await expect(more).toBeVisible();
+    expect(await title.boundingBox()).toEqual(initialPosition);
+    await more.click();
+    await page.getByText('Edit', {exact: true}).click();
+    const editingRow = page.locator('.qp-history-row').filter({has: page.getByRole('textbox')});
+    const editor = editingRow.getByRole('textbox');
+    await expect(editor).toHaveValue('Query 1');
+    await expect(editor).toBeFocused();
+    await editor.hover();
+    const actions = editingRow.getByRole('button', {name: 'More actions'});
+    const actionsStart = await actions.evaluate((element) => element.getBoundingClientRect().left);
+    expect(
+        await editor.evaluate((element) => element.getBoundingClientRect().right),
+    ).toBeLessThanOrEqual(actionsStart);
+});
+
 test('ordinary title search', async ({page, openStory}) => {
     await openStory('modules-querieshistory--default');
     await page.getByRole('textbox').fill('Query 2');

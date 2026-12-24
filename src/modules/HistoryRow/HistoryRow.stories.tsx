@@ -59,7 +59,7 @@ export const Default: Story = {
     },
 };
 
-/** Actions keep their space next to a truncated title in a narrow sidebar. */
+/** Actions overlay the end of a long title in a narrow sidebar. */
 export const Narrow: Story = {
     args: {
         item: makeRow({title: 'Query with a long title in a narrow history sidebar'}),

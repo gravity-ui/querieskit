@@ -24,26 +24,42 @@
         flex-shrink: 0;
     }
 
-    &__title {
+    &__content {
         flex: 1 1 0;
         min-width: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+
+        // Keep the text cursor clear of the menu while renaming.
+        &_editing {
+            column-gap: var(--g-spacing-1);
+
+            .qp-history-row__actions {
+                grid-column: 2;
+            }
+        }
+    }
+
+    &__title,
+    &__actions {
+        grid-area: 1 / 1;
     }
 
     &__actions {
-        flex: 0 0 24px;
+        justify-self: end;
+        margin-inline-end: calc(-1 * var(--g-spacing-2));
+        padding-inline: var(--g-spacing-1);
+        background-color: var(--g-color-base-simple-hover-solid);
 
         &_sticky {
             position: sticky;
             inset-inline-end: 0;
-            margin-inline: calc(-1 * var(--g-spacing-1)) calc(-1 * var(--g-spacing-2));
-            padding-inline: var(--g-spacing-1) var(--g-spacing-2);
-            background-color: var(--g-color-base-simple-hover-solid);
+        }
 
-            .g-list__item_selected & {
-                // Keep the scrolling title behind the translucent selection color.
-                background-color: var(--g-color-base-background);
-                background-image: linear-gradient(var(--g-color-base-selection-hover) 0 100%);
-            }
+        .g-list__item_selected & {
+            background-color: var(--g-color-base-background);
+            background-image: linear-gradient(var(--g-color-base-selection-hover) 0 100%);
         }
     }
 
