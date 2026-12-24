@@ -38,6 +38,12 @@
             margin-inline: calc(-1 * var(--g-spacing-1)) calc(-1 * var(--g-spacing-2));
             padding-inline: var(--g-spacing-1) var(--g-spacing-2);
             background-color: var(--g-color-base-simple-hover-solid);
+
+            .g-list__item_selected & {
+                // Keep the scrolling title behind the translucent selection color.
+                background-color: var(--g-color-base-background);
+                background-image: linear-gradient(var(--g-color-base-selection-hover) 0 100%);
+            }
         }
     }
 
