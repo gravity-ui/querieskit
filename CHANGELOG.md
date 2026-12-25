@@ -23,6 +23,15 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.9.3](https://github.com/gravity-ui/querieskit/compare/v5.9.2...v5.9.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* configure trusted publishing ([5973ca4](https://github.com/gravity-ui/querieskit/commit/5973ca43c41e5d90fe6c9bf891924f2939acfb9f))
+* **HistoryRow:** overlay actions without reserving title space ([e2bab10](https://github.com/gravity-ui/querieskit/commit/e2bab101ec4ef48f4fbd3b782caaad2797fdf9af))
+* **HistorySearchRow:** keep start time visible on narrow panels ([2006b0f](https://github.com/gravity-ui/querieskit/commit/2006b0f1b145df920e5a0423ffc3d62aaae6bc5f))
+
 ## [5.9.2](https://github.com/gravity-ui/querieskit/compare/v5.9.1...v5.9.2) (2026-12-24)
 
 
