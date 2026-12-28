@@ -193,6 +193,8 @@ export type QueryResultsPagination = {
 };
 
 export type QueryResultsColumnVisibility = {
+    /** Enables reset to this ordered selection. */
+    defaultValue?: string[];
     /** Undefined shows all current columns; [] explicitly hides every column. */
     value?: string[];
     onChange: (value: string[]) => void;

@@ -13,6 +13,7 @@ const [columns, setColumns] = useState(['name']);
     {id: 'status', title: <StatusHeading />, searchText: 'Status'},
   ]}
   value={columns}
+  defaultValue={['name']}
   onChange={setColumns}
   applyMode="explicit"
   searchable
@@ -26,6 +27,13 @@ const [columns, setColumns] = useState(['name']);
 Cancel, Escape, outside dismissal and closing the trigger discard the draft. A change to
 the content or order of the external `value` replaces the draft; an equivalent new array
 does not. Reopening always starts from the current props.
+
+Pass `defaultValue` to enable **Reset to defaults**. The trigger highlights an applied
+selection that differs from the defaults, including a different order. Comparison and
+reset ignore unavailable IDs and duplicates, preserving the first occurrence of each ID.
+Search does not restrict the reset. In explicit mode reset only changes the draft until
+Apply. In immediate mode it calls `onChange` directly. An empty array resets to no fields.
+Changing `defaultValue` does not replace the controlled selection.
 
 Search is case-insensitive and uses `searchText`, string `title`, or the ID, in that order.
 Filtering never clears selection. Fields removed from `fields` are omitted on explicit

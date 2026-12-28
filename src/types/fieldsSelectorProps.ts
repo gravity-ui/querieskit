@@ -11,6 +11,11 @@ export type FieldsSelectorOption<K extends string = string> = {
 export type FieldsSelectorProps<K extends string = string> = {
     fields: FieldsSelectorOption<K>[];
     value: K[];
+    /**
+     * Enables reset and highlights differences from this ordered selection.
+     * Does not initialize or replace the controlled value.
+     */
+    defaultValue?: K[];
     onChange: (value: K[]) => void;
     buttonLabel?: string;
     buttonView?: ButtonProps['view'];
