@@ -28,6 +28,17 @@ export type QueryResultSchemaType = {
 };
 
 export type QueryResultFormatterSettings = {
+    numberFormat?: {
+        /** Maximum fraction digits, from 0 to 20. Omit to preserve precision. */
+        precision?: number;
+        useGrouping?: boolean;
+        notation?: 'standard' | 'scientific';
+        locale?: string;
+    };
+    /** Default alignment of numeric columns. Explicit column.align takes precedence. */
+    numberAlign?: 'left' | 'right';
+    formatJsonStrings?: boolean;
+    copyMode?: 'original' | 'formatted';
     escapeWhitespace?: boolean;
     decodeUTF8?: boolean;
     showDecoded?: boolean;

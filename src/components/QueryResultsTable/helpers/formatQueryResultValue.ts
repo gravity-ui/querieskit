@@ -5,6 +5,9 @@ import type {
     QueryResultFormattedValue,
     QueryResultFormatterSettings,
 } from '../../../types/queryResults';
+import {formatJsonString} from './formatJsonString';
+import {isQueryResultNumericType} from './formatQueryResultType';
+import {formatResultNumber} from './formatResultNumber';
 
 const formatter = unipika();
 
@@ -20,6 +23,7 @@ export type FormattedQueryResultValue =
     | {
           html: string;
           fullHtml?: string;
+          displayText: string;
           text: string;
           error: false;
           isIncomplete: boolean;
@@ -93,11 +97,85 @@ function formatPreparedValue(
     return {
         html: hidden ? '' : prepared.html,
         fullHtml: hidden ? undefined : prepared.fullHtml,
+        displayText: prepared.text,
         text: options?.copyText ?? prepared.text,
         error: false,
         isIncomplete,
         tag,
         isTooLarge,
+    };
+}
+
+function getScalarText(
+    node: ReturnType<typeof formatter.converters.yql>,
+    type: QueryResultDataType,
+) {
+    if (node.$tag || node.$binary || node.$incomplete) {
+        return undefined;
+    }
+
+    const value = node.$value;
+    if (node.$type === 'yql.string' || node.$type === 'yql.utf8') {
+        return typeof value === 'string' ? value : undefined;
+    }
+
+    if (
+        (typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') &&
+        isQueryResultNumericType(type)
+    ) {
+        return String(value);
+    }
+
+    return undefined;
+}
+
+function escapeText(text: string) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatCell(
+    node: ReturnType<typeof formatter.converters.yql>,
+    type: QueryResultDataType,
+    settings: QueryResultFormatterSettings,
+) {
+    const {numberFormat, formatJsonStrings, copyMode} = settings;
+    const original =
+        numberFormat || formatJsonStrings || copyMode === 'original'
+            ? getScalarText(node, type)
+            : undefined;
+
+    if (original !== undefined) {
+        const isString = node.$type === 'yql.string' || node.$type === 'yql.utf8';
+        const json = isString && formatJsonStrings ? formatJsonString(original) : undefined;
+        if (json !== undefined) {
+            return {
+                text: json,
+                copy: copyMode === 'formatted' ? json : original,
+                html: () => escapeText(json),
+            };
+        }
+
+        if (!isString && numberFormat) {
+            const text = formatResultNumber(original, numberFormat);
+
+            return {
+                text,
+                copy: copyMode === 'formatted' ? text : original,
+                html: () =>
+                    formatter.format(
+                        {...node, $value: escapeText(text)},
+                        {...settings, asHTML: true},
+                    ),
+            };
+        }
+    }
+
+    const text = formatter.format(node, {...settings, asHTML: false});
+
+    return {
+        text,
+        copy: copyMode === 'original' ? (original ?? text) : text,
+        html: () => formatter.format(node, {...settings, asHTML: true}),
     };
 }
 
@@ -131,21 +209,19 @@ export function formatQueryResultValue(
                 ? resolveCompleteness(input, node, flags, hasLimits, copySettings)
                 : {isIncomplete: options.isIncomplete, fullNode: undefined};
         const tag = options?.tag ?? node.$tag;
-        const formattedText = formatter.format(node, {...formatterSettings, asHTML: false});
-        const isTooLarge = exceedsInlineLimit(formattedText, tag, maxInlineTextLength);
-        let text = options?.copyText ?? formattedText;
+        const display = formatCell(node, type, formatterSettings);
+        const isTooLarge = exceedsInlineLimit(display.text, tag, maxInlineTextLength);
+        let text = options?.copyText ?? display.copy;
 
         if (options?.copyText === undefined && !isIncomplete && hasLimits) {
             // An explicit completeness override must still copy all available input.
             const copyNode = fullNode ?? formatter.converters.yql(input, {...copySettings});
-            text = formatter.format(copyNode, {...copySettings, asHTML: false});
+            text = formatCell(copyNode, type, copySettings).copy;
         }
 
         return {
-            html:
-                isTooLarge || (isIncomplete && tag !== undefined)
-                    ? ''
-                    : formatter.format(node, {...formatterSettings, asHTML: true}),
+            html: isTooLarge || (isIncomplete && tag !== undefined) ? '' : display.html(),
+            displayText: display.text,
             text,
             error: false,
             isIncomplete,

@@ -45,6 +45,7 @@ export function formatQueryResultType(type: QueryResultDataType): string {
 }
 
 const NUMERIC_TYPES = new Set([
+    'Decimal',
     'Double',
     'Float',
     'Int64',

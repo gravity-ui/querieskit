@@ -69,6 +69,31 @@ describe('NavigationPreview integration', () => {
         expect(container.textContent).toContain('plain');
         expect(container.textContent).toContain('typed match');
     });
+    it.each([undefined, 'original', 'formatted'] as const)(
+        'searches the displayed number with copy mode %s',
+        (copyMode) => {
+            const rows = [{amount: '12345.6789'}];
+            const columns = [{name: 'amount', type: ['DataType', 'Double'] as const}];
+            const view = {
+                formatterSettings: {
+                    numberFormat: {locale: 'en-US', useGrouping: true, precision: 2},
+                    copyMode,
+                },
+            };
+            expect(filterPreviewRows(rows, columns, '12,345.68', view)).toStrictEqual(rows);
+            expect(filterPreviewRows(rows, columns, '12345.6789', view)).toStrictEqual([]);
+        },
+    );
+    it('searches prepared text independently of literal clipboard overrides', () => {
+        const rows = [{value: 'raw'}];
+        const columns = [{name: 'value', type: ['DataType', 'Utf8'] as const}];
+        const view = {
+            getFormattedValue: () => ({html: '<b>prepared</b>', text: 'prepared'}),
+            getCellOptions: () => ({copyText: 'clipboard'}),
+        };
+        expect(filterPreviewRows(rows, columns, 'prepared', view)).toStrictEqual(rows);
+        expect(filterPreviewRows(rows, columns, 'clipboard', view)).toStrictEqual([]);
+    });
     it('isolates accessor failures in search and preserves legacy and custom-renderer search', () => {
         const rows = [
             {value: 'broken', neighbor: 'match'},
