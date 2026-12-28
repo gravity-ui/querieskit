@@ -31,6 +31,7 @@ export function QueryResults<TRow extends Record<string, unknown>>({
     stripedRows,
     stickyHead,
     formatterSettings,
+    formatterControls,
     maxVisibleLines,
     collapseAfterLines,
     maxInlineTextLength,
@@ -139,6 +140,8 @@ export function QueryResults<TRow extends Record<string, unknown>>({
             hideRowCount={hideRowCount}
             toolbarContent={toolbarContent}
             pagination={pagination}
+            formatterSettings={formatterSettings}
+            formatterControls={formatterControls}
             actions={actions}
             transposed={transposed}
             onTransposedChange={onTransposedChange}

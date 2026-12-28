@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React, {act} from 'react';
-import {createRoot, type Root} from 'react-dom/client';
+import {type Root, createRoot} from 'react-dom/client';
 import {ThemeProvider, configure} from '@gravity-ui/uikit';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {QueryResults} from '../../src/modules/QueryResults';
@@ -25,6 +25,7 @@ describe('QueryResults controls', () => {
     afterEach(() => {
         act(() => root.unmount());
         container.remove();
+        vi.unstubAllGlobals();
     });
     function render(props: Partial<QueryResultsProps<Row>> = {}) {
         act(() =>
@@ -100,5 +101,33 @@ describe('QueryResults controls', () => {
         expect(onChange).not.toHaveBeenCalled();
         act(() => button('Apply')!.click());
         expect(onChange).toHaveBeenCalledWith(['second']);
+    });
+    it('requests formatter updates and keeps application settings controlled', () => {
+        const onChange = vi.fn();
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                public observe() {}
+                public unobserve() {}
+                public disconnect() {}
+            },
+        );
+        const props: Partial<QueryResultsProps<Row>> = {
+            formatterSettings: {numberFormat: {precision: 2}, maxListSize: 8},
+            formatterControls: {onChange, groups: ['numbers']},
+        };
+        render(props);
+        act(() => button('Result formatting')!.click());
+        expect(document.body.textContent).not.toContain('Copy formatted values');
+        const grouping = Array.from(document.querySelectorAll('label')).find(
+            (label) => label.textContent === 'Group digits',
+        );
+        act(() => grouping!.click());
+        expect(onChange).toHaveBeenCalledWith({
+            numberFormat: {precision: 2, useGrouping: true},
+            maxListSize: 8,
+        });
+        render({...props, view: 'schema'});
+        expect(button('Result formatting')).toBeUndefined();
     });
 });

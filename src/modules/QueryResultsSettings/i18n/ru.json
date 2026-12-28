@@ -1,0 +1,19 @@
+{
+  "title_format": "Форматирование результата",
+  "field_precision": "Знаков после запятой",
+  "field_grouping": "Разделять разряды",
+  "field_scientific": "Экспоненциальная запись",
+  "field_align": "Выравнивать числа по правому краю",
+  "field_json": "Форматировать JSON в строках",
+  "field_null": "Скрывать поля со значением null",
+  "field_binary": "Двоичные строки в формате HEX",
+  "field_whitespace": "Экранировать пробельные символы",
+  "field_characters": "Длина строки",
+  "field_items": "Длина списка",
+  "field_copy": "Копирование",
+  "value_copy-default": "По умолчанию",
+  "value_copy-original": "Копировать исходные значения",
+  "value_copy-formatted": "Копировать с форматированием",
+  "value_auto": "Авто",
+  "value_unlimited": "Без лимита"
+}

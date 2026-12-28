@@ -14,5 +14,7 @@ export type {
     QueryResultSchemaType,
     QueryResultSortOrder,
     QueryResultsPagination,
+    QueryResultsFormatterControls,
+    QueryResultsSettingsProps,
     QueryResultsColumnVisibility,
 } from '../../types/queryResults';
