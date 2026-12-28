@@ -23,6 +23,17 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.10.0](https://github.com/gravity-ui/querieskit/compare/v5.9.3...v5.10.0) (2026-12-28)
+
+
+### Features
+
+* **CellChart:** add expandable chart previews and histograms for table cells ([522325c](https://github.com/gravity-ui/querieskit/commit/522325c7270e8463adcd84bc32237618e53eaa8e))
+* **FieldsSelector:** reset column selection to application defaults ([ff42a07](https://github.com/gravity-ui/querieskit/commit/ff42a0780fd009a9453faca7cc679edc1fde2272))
+* **QueryResults:** add controlled formatting settings to the toolbar ([3b166af](https://github.com/gravity-ui/querieskit/commit/3b166affebdcc924175358b929c6945ef61d44ab))
+* **QueryResults:** support numbered pages alongside load-more pagination ([8f46d30](https://github.com/gravity-ui/querieskit/commit/8f46d30e2fe3ee4d73f9c8c1f3647ca68d13fce0))
+* **QueryResultsTable:** format numbers and JSON and separate display from copy text ([66c3209](https://github.com/gravity-ui/querieskit/commit/66c32098d395036b3b9684aa5ec4b06f3e43b633))
+
 ## [5.9.3](https://github.com/gravity-ui/querieskit/compare/v5.9.2...v5.9.3) (2026-12-25)
 
 
