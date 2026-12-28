@@ -1,0 +1,138 @@
+import React, {useMemo, useState} from 'react';
+import {Flex, Text} from '@gravity-ui/uikit';
+import type {Meta, StoryObj} from '@storybook/react';
+import {QueryResults} from '../../modules/QueryResults';
+import type {QueryResultColumn, QueryResultSortOrder} from '../../types/queryResults';
+import {CellChart} from './CellChart';
+
+const meta: Meta<typeof CellChart> = {
+    title: 'Components/CellChart',
+    component: CellChart,
+    parameters: {layout: 'padded'},
+};
+export default meta;
+type Story = StoryObj<typeof CellChart>;
+
+const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const series = [
+    {name: 'This week', data: [352, 410, 532, 477, 490, 180, 122]},
+    {name: 'Last week', data: [297, 397, 406, 450, 435, 201, 111]},
+];
+
+export const WeeklyTraffic: Story = {
+    args: {type: 'line', title: 'Daily visitors', series, categories: week},
+};
+
+export const UnequalIntervals: Story = {
+    args: {
+        type: 'histogram',
+        title: 'Response time (ms)',
+        series: [
+            {
+                name: 'Search',
+                data: [
+                    {from: 0, to: 10, count: 53},
+                    {from: 10, to: 20, count: 82},
+                    {from: 20, to: 40, count: 46},
+                    {from: 40, to: 80, count: 4},
+                    {from: 80, to: 160, count: 0},
+                ],
+            },
+            {
+                name: 'Checkout',
+                data: [
+                    {from: 0, to: 10, count: 27},
+                    {from: 10, to: 20, count: 71},
+                    {from: 20, to: 40, count: 108},
+                    {from: 40, to: 80, count: 42},
+                    {from: 80, to: 160, count: 5},
+                ],
+            },
+        ],
+    },
+};
+
+export const PresentationModes: Story = {
+    render: () => (
+        <Flex direction="column" gap={4}>
+            <Text variant="subheader-2">Weekly traffic</Text>
+            <Text color="secondary">
+                Click a preview or press Enter to inspect the daily values.
+            </Text>
+            <Flex gap={5} wrap="wrap">
+                {(['line', 'area', 'bar'] as const).map((type) => (
+                    <Flex key={type} direction="column" gap={1}>
+                        <Text>{type}</Text>
+                        <CellChart
+                            type={type}
+                            series={series}
+                            categories={week}
+                            title="Daily visitors"
+                        />
+                    </Flex>
+                ))}
+            </Flex>
+        </Flex>
+    ),
+};
+
+const hosts = Array.from({length: 1000}, (_, i) => ({
+    host: 'worker-' + String(i + 1).padStart(4, '0'),
+    load: Array.from({length: 24}, (_value, hour) =>
+        Math.round(44 + 21 * Math.sin(hour / 3 + i) + 13 * Math.cos(i * hour)),
+    ),
+}));
+const columns: QueryResultColumn<(typeof hosts)[number]>[] = [
+    {name: 'host', header: 'Host', type: ['DataType', 'Utf8'], sortable: true},
+    {name: 'load', header: 'CPU (%) · 24 h', type: ['ListType', ['DataType', 'Int32']]},
+];
+
+const Hosts = () => {
+    const [transposed, setTransposed] = useState(false);
+    const [sortOrder, setSortOrder] = useState<QueryResultSortOrder[]>([]);
+    const rows = useMemo(
+        () => (sortOrder[0]?.order === -1 ? [...hosts].reverse() : hosts),
+        [sortOrder],
+    );
+
+    return (
+        <Flex direction="column" gap={3}>
+            <Text variant="subheader-2">CPU history across 1,000 hosts</Text>
+            <Text color="secondary">
+                Scroll to load previews, sort hosts or transpose the result. Copy a cell to get all
+                24 readings.
+            </Text>
+            <QueryResults
+                columns={columns}
+                rows={rows}
+                rowKey={(row) => row.host}
+                sortOrder={sortOrder}
+                onSort={setSortOrder}
+                transposed={transposed}
+                onTransposedChange={setTransposed}
+                getFormattedValue={({row, column}) => {
+                    if (column.name === 'load') {
+                        const text = JSON.stringify(row.load);
+                        return {text, html: text};
+                    }
+                    return undefined;
+                }}
+                renderCellContent={({row, column, defaultContent}) => {
+                    if (column.name === 'load') {
+                        return (
+                            <CellChart
+                                type="area"
+                                title={row.host}
+                                series={[{name: 'CPU (%)', data: row.load}]}
+                                fallback={defaultContent}
+                            />
+                        );
+                    }
+                    return undefined;
+                }}
+            />
+        </Flex>
+    );
+};
+
+export const ThousandRows: Story = {render: () => <Hosts />};

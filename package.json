@@ -616,6 +616,16 @@
         "default": "./build/cjs/components/Dashboard/index.js"
       }
     },
+    "./components/CellChart": {
+      "import": {
+        "types": "./build/esm/components/CellChart/index.d.ts",
+        "default": "./build/esm/components/CellChart/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/components/CellChart/index.d.ts",
+        "default": "./build/cjs/components/CellChart/index.js"
+      }
+    },
     "./components/Chart": {
       "import": {
         "types": "./build/esm/components/Chart/index.d.ts",

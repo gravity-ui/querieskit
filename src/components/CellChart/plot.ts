@@ -1,0 +1,72 @@
+import type {CellChartProps} from '../../types/cellChart';
+
+export type HistogramProps = Extract<CellChartProps, {type: 'histogram'}>;
+export type TrendProps = Exclude<CellChartProps, HistogramProps>;
+
+export function getIsValid(props: CellChartProps) {
+    if (props.series.length === 0) {
+        return false;
+    }
+
+    if (props.type === 'histogram') {
+        return props.series.every(
+            ({data}) =>
+                data.length > 0 &&
+                data.every(
+                    ({from, to, count}, index) =>
+                        Number.isFinite(to - from) &&
+                        to > from &&
+                        count >= 0 &&
+                        Number.isFinite(count) &&
+                        Number.isFinite(count / (to - from)) &&
+                        (!index || data[index - 1].to <= from),
+                ),
+        );
+    }
+
+    const size = props.categories?.length ?? props.series[0].data.length;
+    return (
+        size > 0 &&
+        props.series.every(({data}) => data.length === size && data.every(Number.isFinite))
+    );
+}
+
+export function getColor(index: number) {
+    const colors = ['#5282db', '#e58a32', '#21a58d', '#a16eda', '#de5372'];
+    return colors[index % colors.length];
+}
+
+/** Both the thumbnail and expanded plots share domains across series. */
+export function getHistogram(series: HistogramProps['series'], relative: boolean, log: boolean) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let maxY = 0;
+    let minPositive = Infinity;
+    const rows = series.map(({name, data}) => {
+        const total = data.reduce((sum, bin) => sum + bin.count, 0);
+        const bins = data.map(({from, to, count}) => {
+            const frequency = relative && total > 0 ? count / total : count;
+            const density = frequency / (to - from);
+            minX = Math.min(minX, from);
+            maxX = Math.max(maxX, to);
+            maxY = Math.max(maxY, density);
+            if (density > 0) {
+                minPositive = Math.min(minPositive, density);
+            }
+            return {from, to, count, frequency, density};
+        });
+        return {name, bins};
+    });
+    const minY = log && maxY > 0 ? minPositive / 10 : 0;
+    const x = (value: number) => (value - minX) / (maxX - minX);
+    const height = (value: number) => {
+        if (!value) {
+            return 0;
+        }
+        if (log) {
+            return (Math.log(value) - Math.log(minY)) / (Math.log(maxY) - Math.log(minY));
+        }
+        return value / maxY;
+    };
+    return {rows, minX, maxX, minY, maxY, x, height};
+}
