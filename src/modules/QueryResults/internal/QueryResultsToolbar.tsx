@@ -78,6 +78,7 @@ function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
                         searchText: typeof column.header === 'string' ? column.header : column.name,
                     }))}
                     value={columnVisibility.value ?? columns.map((column) => column.name)}
+                    defaultValue={columnVisibility.defaultValue}
                     onChange={columnVisibility.onChange}
                     buttonLabel={columnVisibility.buttonLabel}
                     applyMode="explicit"

@@ -3,6 +3,8 @@
   "field_search": "Поиск полей",
   "context_selected": "Выбрано",
   "context_no-fields": "Поля не найдены",
+  "context_modified": "Набор полей отличается от исходного",
+  "action_reset": "Вернуть исходный набор",
   "action_apply": "Применить",
   "action_cancel": "Отмена"
 }

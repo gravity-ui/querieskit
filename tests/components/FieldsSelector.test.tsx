@@ -8,11 +8,11 @@ import {setLang} from '../../src/i18n';
 
 vi.mock('@gravity-ui/uikit', () => ({
     Button: React.forwardRef(function MockButton(
-        {children, view: _view, size: _size, ...props}: any,
+        {children, view: _view, size: _size, selected, ...props}: any,
         ref: any,
     ) {
         return (
-            <button ref={ref} {...props}>
+            <button ref={ref} data-selected={selected} {...props}>
                 {children}
             </button>
         );
@@ -100,8 +100,42 @@ describe('FieldsSelector', () => {
     it('preserves immediate defaults and selected order', () => {
         render({value: ['c', 'a']});
         open();
+        expect(container.textContent).not.toContain('Reset to defaults');
         toggle('Beta');
         expect(onChange).toHaveBeenCalledExactlyOnceWith(['c', 'a', 'b']);
+    });
+    it('resets the order immediately and ignores duplicate and unavailable fields', () => {
+        const defaultValue = ['c', 'missing', 'a', 'c'];
+        render({value: ['a', 'c'], defaultValue});
+        expect(button('Configure visible fields').dataset.selected).toBe('true');
+        open();
+        click(button('Reset to defaults'));
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(['c', 'a']);
+
+        render({value: ['c', 'a', 'removed'], defaultValue});
+        expect(button('Configure visible fields').dataset.selected).toBe('false');
+        expect(button('Reset to defaults').disabled).toBe(true);
+    });
+    it('resets the whole draft under search and waits for Apply to change the selection', () => {
+        render({applyMode: 'explicit', searchable: true, defaultValue: ['c', 'b']});
+        open();
+        search('alpha');
+        click(button('Reset to defaults'));
+        expect(button('Reset to defaults').disabled).toBe(true);
+        expect(button('Configure visible fields').dataset.selected).toBe('true');
+        expect(onChange).not.toHaveBeenCalled();
+        click(button('Apply'));
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(['c', 'b']);
+    });
+    it('allows cancelling a reset to an empty selection', () => {
+        render({applyMode: 'explicit', defaultValue: []});
+        open();
+        click(button('Reset to defaults'));
+        expect(container.querySelector('[aria-checked=true]')).toBeNull();
+        click(button('Cancel'));
+        expect(onChange).not.toHaveBeenCalled();
+        open();
+        expect(container.querySelector('[aria-checked=true]')?.textContent).toBe('Alpha');
     });
     it('emits one ordered change only on Apply', () => {
         render({applyMode: 'explicit'});

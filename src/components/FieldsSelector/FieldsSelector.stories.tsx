@@ -47,6 +47,32 @@ export const Controlled: Story = {
     },
 };
 
+/** Switch applyMode to compare immediate reset with a cancellable draft. */
+export const ResetToDefaults: Story = {
+    args: {
+        fields,
+        defaultValue: ['id', 'status'],
+        buttonContent: 'Columns',
+        applyMode: 'explicit',
+        searchable: true,
+        showSelectedCount: true,
+    },
+    render: function ResettableFieldsSelector(args) {
+        const [values, setValues] = useState(['title', 'author', 'status']);
+
+        return (
+            <FieldsSelector
+                {...args}
+                value={values}
+                onChange={(next) => {
+                    logOnChange(next);
+                    setValues(next);
+                }}
+            />
+        );
+    },
+};
+
 export const ExplicitWideTable: Story = {
     render: function WideTableFields() {
         const [values, setValues] = useState<string[]>(['column-0', 'column-1']);

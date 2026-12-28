@@ -3,6 +3,8 @@
   "field_search": "Search fields",
   "context_selected": "Selected",
   "context_no-fields": "No fields found",
+  "context_modified": "Field selection differs from the default",
+  "action_reset": "Reset to defaults",
   "action_apply": "Apply",
   "action_cancel": "Cancel"
 }

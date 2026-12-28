@@ -10,9 +10,14 @@ export type {FieldsSelectorOption, FieldsSelectorProps} from '../../types/fields
 
 const block = cn('qp-fields-selector');
 
+function hasSameOrder(first: string[], second: string[]) {
+    return first.length === second.length && first.every((id, index) => id === second[index]);
+}
+
 export const FieldsSelector = <K extends string = string>({
     fields,
     value,
+    defaultValue,
     onChange,
     buttonLabel = i18n('action_configure-visible-fields'),
     buttonView = 'normal',
@@ -28,8 +33,7 @@ export const FieldsSelector = <K extends string = string>({
     const previousValue = useRef([...value]);
 
     useEffect(() => {
-        const previous = previousValue.current;
-        if (previous.length !== value.length || previous.some((id, index) => id !== value[index])) {
+        if (!hasSameOrder(previousValue.current, value)) {
             previousValue.current = [...value];
             setDraft(value);
         }
@@ -42,7 +46,14 @@ export const FieldsSelector = <K extends string = string>({
     };
     const selected = applyMode === 'explicit' ? draft : value;
     const availableIds = new Set(fields.map((field) => field.id));
-    const selectedCount = selected.filter((id) => availableIds.has(id)).length;
+    const getAvailable = (ids: K[]) => {
+        const available = ids.filter((id) => availableIds.has(id));
+        return defaultValue ? [...new Set(available)] : available;
+    };
+    const applied = getAvailable(value);
+    const availableSelection = selected === value ? applied : getAvailable(selected);
+    const defaults = defaultValue && getAvailable(defaultValue);
+    const isModified = defaults && !hasSameOrder(applied, defaults);
     const query = search.toLocaleLowerCase();
     const visibleFields = fields.filter(
         (field) =>
@@ -68,9 +79,11 @@ export const FieldsSelector = <K extends string = string>({
                 onClick={() => changeOpen(!open)}
                 aria-label={buttonLabel}
                 aria-expanded={open}
+                selected={isModified}
+                title={isModified ? i18n('context_modified') : undefined}
             >
                 {buttonContent ?? <Icon data={GearIcon} size={16} />}
-                {showSelectedCount && ` (${value.filter((id) => availableIds.has(id)).length})`}
+                {showSelectedCount && ` (${applied.length})`}
             </Button>
             <Popup
                 anchorElement={buttonElement}
@@ -92,7 +105,7 @@ export const FieldsSelector = <K extends string = string>({
                     )}
                     {showSelectedCount && (
                         <Text aria-live="polite">
-                            {i18n('context_selected')} {selectedCount}
+                            {i18n('context_selected')} {availableSelection.length}
                         </Text>
                     )}
                     <Flex
@@ -141,6 +154,21 @@ export const FieldsSelector = <K extends string = string>({
                         })}
                         {visibleFields.length === 0 && <Text>{i18n('context_no-fields')}</Text>}
                     </Flex>
+                    {defaults && (
+                        <Button
+                            view="flat"
+                            disabled={hasSameOrder(availableSelection, defaults)}
+                            onClick={() => {
+                                if (applyMode === 'explicit') {
+                                    setDraft(defaults);
+                                } else {
+                                    onChange(defaults);
+                                }
+                            }}
+                        >
+                            {i18n('action_reset')}
+                        </Button>
+                    )}
                     {applyMode === 'explicit' && (
                         <Flex gap={2}>
                             <Button
