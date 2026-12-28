@@ -203,6 +203,16 @@ export type QueryResultsPagination = {
     buttonLabel?: string;
 };
 
+export type QueryResultsFormatterControls = {
+    onChange: (value: QueryResultFormatterSettings) => void;
+    /** Show only the groups supported by the host formatter. */
+    groups?: Array<'numbers' | 'strings' | 'limits' | 'copy'>;
+};
+
+export type QueryResultsSettingsProps = QueryResultsFormatterControls & {
+    value?: QueryResultFormatterSettings;
+};
+
 export type QueryResultsColumnVisibility = {
     /** Enables reset to this ordered selection. */
     defaultValue?: string[];
@@ -230,6 +240,8 @@ export type QueryResultsProps<TRow extends Record<string, unknown>> =
         toolbarContent?: ReactNode;
         actions?: ReactNode;
         pagination?: QueryResultsPagination;
+        /** Optional toolbar controls bound to formatterSettings. */
+        formatterControls?: QueryResultsFormatterControls;
         columnVisibility?: QueryResultsColumnVisibility;
         /** Shows the Result toolbar toggle. The application must update transposed to accept changes. */
         onTransposedChange?: (transposed: boolean) => void;

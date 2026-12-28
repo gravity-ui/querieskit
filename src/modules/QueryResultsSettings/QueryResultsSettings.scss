@@ -1,0 +1,7 @@
+.qp-query-results-settings {
+    box-sizing: border-box;
+    width: min(360px, 95vw);
+    max-height: 80vh;
+    overflow: auto;
+    padding: var(--g-spacing-4);
+}

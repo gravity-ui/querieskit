@@ -52,6 +52,7 @@ export type {NavigationMetaProps, NavigationMetaViewConfig} from './NavigationMe
 export {NavigationView, buildViewColumns} from './NavigationView';
 export type {NavigationViewProps, NavigationViewViewConfig} from './NavigationView';
 export {QueryTimeline} from './QueryTimeline';
+export {QueryResultsSettings} from './QueryResultsSettings';
 export {QueryResults} from './QueryResults';
 export type {QueryResultsProps} from './QueryResults';
 export {QueriesHistory, useQueryComparisonSelection} from './QueriesHistory';

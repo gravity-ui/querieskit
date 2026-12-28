@@ -1,0 +1,19 @@
+{
+  "title_format": "Result formatting",
+  "field_precision": "Max decimal places",
+  "field_grouping": "Group digits",
+  "field_scientific": "Use scientific notation",
+  "field_align": "Right-align numbers",
+  "field_json": "Format JSON in strings",
+  "field_null": "Hide null fields in structures",
+  "field_binary": "Show binary strings as hex",
+  "field_whitespace": "Escape whitespace",
+  "field_characters": "String length",
+  "field_items": "Items per list",
+  "field_copy": "Copy mode",
+  "value_copy-default": "Default",
+  "value_copy-original": "Copy original values",
+  "value_copy-formatted": "Copy formatted values",
+  "value_auto": "Auto",
+  "value_unlimited": "Unlimited"
+}

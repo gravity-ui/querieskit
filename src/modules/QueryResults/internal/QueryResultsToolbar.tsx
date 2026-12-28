@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Flex, Icon, SegmentedRadioGroup, Text, Tooltip} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
+import {QueryResultsSettings} from '../../QueryResultsSettings';
 import {FieldsSelector} from '../../../components/FieldsSelector';
 import type {QueryResultsProps, QueryResultsView} from '../../../types/queryResults';
 import {TransposeIcon} from './TransposeIcon';
@@ -17,6 +18,8 @@ type QueryResultsToolbarProps<TRow extends Record<string, unknown>> = Pick<
     | 'hideRowCount'
     | 'toolbarContent'
     | 'pagination'
+    | 'formatterControls'
+    | 'formatterSettings'
     | 'actions'
     | 'transposed'
     | 'onTransposedChange'
@@ -43,9 +46,16 @@ function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
     visibleRows,
     footerRows,
     hasVisibleColumns,
+    formatterControls,
+    formatterSettings,
     columnVisibility,
 }: QueryResultsToolbarProps<TRow>) {
-    if (!actions && !(view === 'result' && (onTransposedChange || columnVisibility))) return null;
+    if (
+        !actions &&
+        !(view === 'result' && (onTransposedChange || columnVisibility || formatterControls))
+    ) {
+        return null;
+    }
 
     return (
         <Flex gap={2} alignItems="center" className={block('actions')}>
@@ -69,6 +79,9 @@ function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
                         <Icon data={TransposeIcon} size={16} />
                     </Button>
                 </Tooltip>
+            )}
+            {view === 'result' && formatterControls && (
+                <QueryResultsSettings {...formatterControls} value={formatterSettings} />
             )}
             {view === 'result' && columnVisibility && (
                 <FieldsSelector
