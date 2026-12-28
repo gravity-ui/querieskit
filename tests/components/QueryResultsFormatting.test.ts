@@ -221,3 +221,105 @@ describe('query result formatting', () => {
         });
     });
 });
+
+describe('formatQueryResultValue', () => {
+    const numberFormat = {locale: 'en-US', useGrouping: true, precision: 2};
+    const doubleType: QueryResultDataType = ['DataType', 'Double'];
+
+    it('rounds an optional number for display without changing the clipboard', () => {
+        const result = format(['12345.6789'], ['OptionalType', doubleType], {numberFormat});
+        expect(result.html).toContain('>12,345.68<');
+        expect(result.displayText).toBe('12,345.68');
+        expect(result.text).toBe('12345.6789');
+    });
+
+    it.each([
+        ['Int64', '-9223372036854775808', '-9,223,372,036,854,775,808'],
+        ['Uint64', '18446744073709551615', '18,446,744,073,709,551,615'],
+    ])('groups %s without losing digits', (type, input, grouped) => {
+        const result = format(input, ['DataType', type], {numberFormat, copyMode: 'formatted'});
+        expect(result.html).toContain(grouped);
+        expect(result.text).toBe(grouped);
+    });
+
+    it('rounds a decimal from its exact string', () => {
+        const result = format('9007199254740993.125', ['DataType', 'Decimal', 19, 3], {
+            numberFormat,
+            copyMode: 'formatted',
+        });
+        expect(result.text).toBe('9,007,199,254,740,993.13');
+    });
+
+    it.each(['9007199254740993.1234567890123456789', '0.1234567890123456789012345'])(
+        'keeps all digits of %s without an explicit precision',
+        (value) => {
+            const result = format(value, ['DataType', 'Decimal', 35, value.split('.')[1].length], {
+                numberFormat: {locale: 'en-US', useGrouping: false},
+                copyMode: 'formatted',
+            });
+            expect(result.text).toBe(value);
+            expect(result.html).toContain(value);
+        },
+    );
+
+    it('supports scientific notation and measures the displayed text', () => {
+        const result = format(
+            '123456.78',
+            doubleType,
+            {
+                numberFormat: {...numberFormat, notation: 'scientific'},
+                copyMode: 'formatted',
+            },
+            undefined,
+            7,
+        );
+        expect(result.text).toBe('1.23E5');
+        expect(result.isTooLarge).toBe(false);
+    });
+
+    it('allows original string copy without quotes or escaping', () => {
+        expect(format('a"b', stringType, {copyMode: 'original'}).text).toBe('a"b');
+        expect(format('abc', stringType, {copyMode: 'formatted'}).text).toBe('"abc"');
+    });
+
+    it('keeps literal copy overrides for formatted numbers', () => {
+        const result = format(
+            '12345.6789',
+            doubleType,
+            {numberFormat, copyMode: 'formatted'},
+            {copyText: ''},
+        );
+        expect(result.displayText).toBe('12,345.68');
+        expect(result.text).toBe('');
+    });
+
+    it('indents JSON without reserializing numbers or interpreting markup', () => {
+        const input = '{"id":18446744073709551615,"name":"<b>&</b>","data":[{},[]]}';
+        const result = format(input, ['DataType', 'Utf8'], {formatJsonStrings: true});
+        expect(result.text).toBe(input);
+        expect(result.displayText).toContain('\n  "id": 18446744073709551615,');
+        expect(result.html).toContain('\n  "id": 18446744073709551615,');
+        expect(result.html).toContain('&lt;b&gt;&amp;&lt;/b&gt;');
+        expect(result.html).not.toContain('<b>');
+    });
+
+    it('copies formatted JSON including escaped delimiters', () => {
+        const result = format('["a, b: \\"x\\"", { "k": [ ] }]', stringType, {
+            formatJsonStrings: true,
+            copyMode: 'formatted',
+        });
+        expect(result.text).toBe('[\n  "a, b: \\"x\\"",\n  {\n    "k": []\n  }\n]');
+    });
+
+    it('keeps invalid JSON on the regular string path', () => {
+        expect(format('{"a":', stringType, {formatJsonStrings: true})).toStrictEqual(
+            format('{"a":', stringType),
+        );
+    });
+
+    it('does not reformat truncated JSON as a shorter valid value', () => {
+        const result = format('12345', stringType, {formatJsonStrings: true, maxStringSize: 2});
+        expect(result.isIncomplete).toBe(true);
+        expect(result.html).toContain('quote');
+    });
+});

@@ -33,12 +33,11 @@ export function filterPreviewRows<TRow extends Record<string, unknown>>(
                     context.value,
                     type,
                     settings?.formatterSettings,
-                    // Clipboard overrides are not the displayed value.
-                    {...options, copyText: undefined},
+                    options,
                     0,
                     settings?.getFormattedValue?.({...context, type}),
                 );
-                return !formatted.error && formatted.text.toLowerCase().includes(query);
+                return !formatted.error && formatted.displayText.toLowerCase().includes(query);
             } catch {
                 return false;
             }

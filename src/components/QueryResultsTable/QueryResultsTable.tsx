@@ -181,7 +181,9 @@ function QueryResultsTableContent<TRow extends Record<string, unknown>>({
             width: column.width,
             align:
                 column.align ??
-                (isQueryResultNumericType(column.type) ? BaseDataTable.LEFT : undefined),
+                (isQueryResultNumericType(column.type)
+                    ? (formatterSettings?.numberAlign ?? BaseDataTable.LEFT)
+                    : undefined),
             sortable: column.sortable === true,
             headerTitle: renderColumnHeader ? undefined : formatQueryResultType(column.type),
             header: renderHeader(column),
@@ -215,6 +217,7 @@ function QueryResultsTableContent<TRow extends Record<string, unknown>>({
         return result;
     }, [
         columns,
+        formatterSettings?.numberAlign,
         renderHeader,
         renderColumnHeader,
         renderCell,
