@@ -12,5 +12,17 @@
   "context_rows-info": {
     "one": "{{visible}} of {{total}} row",
     "other": "{{visible}} of {{total}} rows"
+  },
+  "context_rows": {
+    "one": "{{count}} row",
+    "other": "{{count}} rows"
+  },
+  "context_rows-loaded": {
+    "one": "Loaded {{count}} row",
+    "other": "Loaded {{count}} rows"
+  },
+  "context_rows-range": {
+    "one": "{{first}}–{{last}} of {{total}} row",
+    "other": "{{first}}–{{last}} of {{total}} rows"
   }
 }

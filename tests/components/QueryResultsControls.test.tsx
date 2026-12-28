@@ -102,6 +102,58 @@ describe('QueryResults controls', () => {
         act(() => button('Apply')!.click());
         expect(onChange).toHaveBeenCalledWith(['second']);
     });
+    it('treats a legacy cursor with page metadata as load more only', () => {
+        const pagination = {page: 3, pageSize: 20, hasMore: true, onLoadMore: vi.fn()};
+        render({pagination, displayIndices: true, totalRows: 100});
+        expect(container.querySelector('tbody td')?.textContent).toBe('0');
+        expect(container.querySelector('input[placeholder="Page #"]')).toBeNull();
+        act(() => button('Load more')?.click());
+        expect(pagination.onLoadMore).toHaveBeenCalledOnce();
+    });
+
+    it('distinguishes an unknown total from a fully loaded result', () => {
+        render();
+        expect(container.textContent).toContain('1 row');
+        expect(container.textContent).not.toContain('1 of 1');
+        const pagination = {mode: 'load-more' as const, hasMore: true, onLoadMore: vi.fn()};
+        render({pagination});
+        expect(container.textContent).toContain('Loaded 1 row');
+        render({pagination, totalRows: 100});
+        expect(container.textContent).toContain('1 of 100 rows');
+    });
+
+    it('counts source rows on a partial last page in both orientations', () => {
+        const pagination = {mode: 'pages' as const, page: 3, pageSize: 10, onChange: vi.fn()};
+        const rows = [
+            {first: 'alpha', second: 'beta'},
+            {first: 'gamma', second: 'delta'},
+        ];
+        render({rows, pagination, totalRows: 22});
+        expect(container.textContent).toContain('21–22 of 22 rows');
+        render({rows, pagination, totalRows: 22, transposed: true, startIndex: 300});
+        expect(container.textContent).toContain('21–22 of 22 rows');
+    });
+
+    it('requests a source page without changing supplied rows or labels', () => {
+        const onChange = vi.fn();
+        const pagination = {mode: 'pages' as const, page: 2, pageSize: 10, onChange};
+        const props = {pagination, totalRows: 35, displayIndices: true};
+        render(props);
+        expect(container.querySelector('tbody tr')?.textContent).toContain('10');
+        act(() => button('3')!.click());
+        expect(onChange).toHaveBeenCalledWith(3, 10);
+        expect(container.textContent).toContain('alpha');
+        render({...props, transposed: true});
+        expect(container.querySelector('thead')?.textContent).toContain('10');
+        render({...props, transposed: true, startIndex: 101});
+        expect(container.querySelector('thead')?.textContent).toContain('101');
+        render({...props, pagination: {...pagination, loading: true}});
+        expect(container.textContent).toContain('alpha');
+        expect(button('3')).toBeUndefined();
+        render({...props, view: 'schema'});
+        expect(button('3')).toBeUndefined();
+    });
+
     it('requests formatter updates and keeps application settings controlled', () => {
         const onChange = vi.fn();
         vi.stubGlobal(

@@ -14,5 +14,23 @@
     "few": "{{visible}} из {{total}} строк",
     "many": "{{visible}} из {{total}} строк",
     "other": "{{visible}} из {{total}} строки"
+  },
+  "context_rows": {
+    "one": "{{count}} строка",
+    "few": "{{count}} строки",
+    "many": "{{count}} строк",
+    "other": "{{count}} строки"
+  },
+  "context_rows-loaded": {
+    "one": "Загружено {{count}} строка",
+    "few": "Загружено {{count}} строки",
+    "many": "Загружено {{count}} строк",
+    "other": "Загружено {{count}} строки"
+  },
+  "context_rows-range": {
+    "one": "{{first}}–{{last}} из {{total}} строки",
+    "few": "{{first}}–{{last}} из {{total}} строк",
+    "many": "{{first}}–{{last}} из {{total}} строк",
+    "other": "{{first}}–{{last}} из {{total}} строки"
   }
 }

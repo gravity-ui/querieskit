@@ -21,7 +21,7 @@ consumers keep unsortable columns, zero-based indices and the ordinary orientati
 | `column.sortable` | Defaults to `false`. The application enables sorting for supported field types. |
 | `sortOrder` | Ordered `QueryResultSortOrder[]`: `{columnId: string, order: 1 \| -1}`. `1` means ascending, `-1` descending. `[]` clears sorting. |
 | `onSort` | Receives the requested array; the application updates `sortOrder` and supplies sorted `rows`. |
-| `startIndex` | Defaults to `0`. The displayed row label is `startIndex + index` without an override. |
+| `startIndex` | Defaults to the source page offset in numbered mode and `0` otherwise. The displayed row label is `startIndex + index` without an override. |
 | `visibleRowIndex` | `(row, index) => number \| string`, returning the final label. `startIndex` is not added to it. |
 | `transposed` | Defaults to `false`. Displays source fields as rows and source rows as columns. |
 
@@ -517,7 +517,7 @@ Sorting, slicing pages, loading and aggregate calculation remain outside the
 library. Sort the complete local result before slicing a page, retain stable
 source row identities, and supply aggregates separately. For server pagination,
 continue using the application's offset/limit or cursor requests. `footerContent`
-does not change `pagination`: the latter remains the existing Load more contract.
+does not change `pagination`: choose either a built-in control or a custom footer for page navigation.
 
 When migrating YQL, retain unique internal column keys independently of display
 names, since result columns can have duplicate labels. Connect existing presets,
@@ -525,6 +525,75 @@ download/export actions, number/JSON/YSON formatting settings and full-result
 navigation in the application adapter. Keep scalar/untyped results in their
 existing view. The library does not import YQL services, user settings or chart
 runtimes.
+
+## Numbered pages, formatting and default columns
+
+**Modules/QueryResults/Pagination/SwitchModes** switches between all rows,
+incremental loading and numbered pages for the same orders. Choose the UI
+through the `pagination` prop (type `QueryResultsPaginationConfig`).
+
+| Configuration | Rows supplied by the application | Controls |
+| --- | --- | --- |
+| Omitted | All rows, or an application-managed subset | No built-in navigation. Use `footerContent` for custom actions. |
+| `mode: 'load-more'` or no mode | Accumulated rows, with optional `totalRows` | Load more while `hasMore` is true. |
+| `mode: 'pages'` | One page, with `totalRows` | Page numbers, direct entry with Enter, optional page size selector. |
+
+`QueryResultsPagination` retains the load-more contract. Existing callers can
+omit `mode`, even when their cursor also contains `page` or `pageSize`. Only
+`mode: 'pages'` opts into `QueryResultsNumberedPagination`. When reading a generic
+configuration, check its mode before calling a mode-specific handler.
+
+The toolbar shows a count for complete results, the number loaded for an unknown
+total, and a one-based range for numbered pages. The range describes positions
+in the result independently of row labels, hidden columns and aggregate rows.
+
+See **Modules/QueryResults/Analytics** for a local result and a simulated server.
+Both use the same controlled page navigation, sorting and formatting.
+
+```tsx
+<QueryResults
+    columns={columns}
+    rows={pageRows}
+    totalRows={totalRows}
+    pagination={{mode: 'pages', page, pageSize, pageSizeOptions: [10, 25, 50], loading: pending, onChange: requestPage}}
+    formatterSettings={settings}
+    formatterControls={{onChange: setSettings}}
+    columnVisibility={{value: fields, defaultValue: defaultFields, onChange: setFields}}
+/>
+```
+
+Pass a one-based page number and the total count of source rows. The application
+receives `onChange(page, pageSize)` and supplies the next page. Keep the current
+rows while `pagination.loading` is true. Labels start at `(page - 1) * pageSize`
+in both orientations. Explicit `startIndex` or `visibleRowIndex` takes precedence.
+With an unknown total use the existing `hasMore` and `onLoadMore` contract.
+The field selector resets its draft to the available default IDs in order.
+Apply commits the draft. The application owns persistence and schema matching.
+
+The optional formatter button changes settings immediately through
+`formatterControls.onChange`. Pass `groups` to show a subset of `numbers`,
+`strings`, `limits` and `copy`. The standalone `QueryResultsSettings` module
+accepts the same controls plus `value`. See **Modules/QueryResultsSettings/PrecisionAndCopy**.
+
+- `numberFormat` supports `locale`, `useGrouping`, `notation` (standard or scientific)
+  and `precision` (maximum fractional digits, 0 to 20). Pass exact integers and
+  decimals as strings. If the runtime cannot format a decimal string exactly or
+  more than 20 fractional digits are needed without explicit rounding, the
+  formatter retains the original representation. Explicit column alignment
+  overrides `numberAlign` in the regular orientation.
+- `formatJsonStrings` indents valid JSON in plain String and Utf8 values,
+  retaining numeric tokens. Invalid JSON keeps its ordinary string presentation.
+- Newly formatted numbers and JSON copy their original values by default.
+  `copyMode: 'formatted'` copies the formatted text. Explicit `'original'` also
+  removes the outer formatting quotes from plain strings. These options target
+  scalar cells. Prepared values keep their supplied text and `copyText` wins.
+  Choose Default to restore the formatter's original copy behavior, including
+  quotes on ordinary strings. Navigation preview searches the displayed text
+  independently of the selected copy mode. Update worker-generated content in
+  the application when settings change.
+
+For charts, see [CellChart](../../components/CellChart/README.md). Import it
+separately and return it from `renderCellContent` to retain standard cell actions.
 
 ## Embedded spacing
 

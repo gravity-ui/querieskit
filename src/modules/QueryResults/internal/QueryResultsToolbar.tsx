@@ -18,6 +18,7 @@ type QueryResultsToolbarProps<TRow extends Record<string, unknown>> = Pick<
     | 'hideRowCount'
     | 'toolbarContent'
     | 'pagination'
+    | 'totalRows'
     | 'formatterControls'
     | 'formatterSettings'
     | 'actions'
@@ -31,9 +32,31 @@ type QueryResultsToolbarProps<TRow extends Record<string, unknown>> = Pick<
     view: QueryResultsView;
     onViewChange: (view: string) => void;
     visibleRows: number;
-    totalRows: number;
     hasVisibleColumns: boolean;
 };
+
+function getRowCountLabel<TRow extends Record<string, unknown>>({
+    pagination,
+    visibleRows,
+    totalRows,
+}: QueryResultsToolbarProps<TRow>) {
+    if (totalRows === undefined) {
+        return i18n(pagination ? 'context_rows-loaded' : 'context_rows', {count: visibleRows});
+    }
+    if (pagination?.mode === 'pages' && visibleRows > 0) {
+        const offset = (pagination.page - 1) * pagination.pageSize;
+        return i18n('context_rows-range', {
+            count: totalRows,
+            first: offset + 1,
+            last: offset + visibleRows,
+            total: totalRows,
+        });
+    }
+    if (visibleRows === totalRows) {
+        return i18n('context_rows', {count: totalRows});
+    }
+    return i18n('context_rows-info', {count: totalRows, visible: visibleRows, total: totalRows});
+}
 
 function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
     columns,
@@ -106,16 +129,7 @@ function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
 export function QueryResultsToolbar<TRow extends Record<string, unknown>>(
     props: QueryResultsToolbarProps<TRow>,
 ) {
-    const {
-        view,
-        onViewChange,
-        visibleRows,
-        totalRows,
-        hideViewSwitcher,
-        hideRowCount,
-        toolbarContent,
-        pagination,
-    } = props;
+    const {view, onViewChange, hideViewSwitcher, hideRowCount, toolbarContent, pagination} = props;
 
     return (
         <>
@@ -137,15 +151,11 @@ export function QueryResultsToolbar<TRow extends Record<string, unknown>>(
             )}
             {!hideRowCount && (
                 <Text color="secondary" className={block('rows-info')}>
-                    {i18n('context_rows-info', {
-                        count: totalRows,
-                        visible: visibleRows,
-                        total: totalRows,
-                    })}
+                    {getRowCountLabel(props)}
                 </Text>
             )}
             {toolbarContent && <div className={block('content')}>{toolbarContent}</div>}
-            {view === 'result' && pagination?.hasMore && (
+            {view === 'result' && pagination?.mode !== 'pages' && pagination?.hasMore && (
                 <Button
                     loading={pagination.loading}
                     disabled={pagination.loading}
