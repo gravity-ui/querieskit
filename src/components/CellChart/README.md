@@ -1,0 +1,44 @@
+# CellChart
+
+Use a `CellChart` anywhere a compact preview is useful. Activation with a click,
+Enter or Space opens the detailed view. The component observes visibility to
+mount only the thumbnails near the user. It does not virtualize table rows.
+
+```tsx
+<QueryResults
+    columns={columns}
+    rows={rows}
+    renderCellContent={({row, column, defaultContent, isIncomplete}) => {
+        if (column.name !== 'visitors' || isIncomplete) return undefined;
+        return (
+            <CellChart
+                type="line"
+                title={row.site}
+                categories={['Mon', 'Tue', 'Wed']}
+                series={[{name: 'Visitors', data: row.visitors}]}
+                fallback={defaultContent}
+            />
+        );
+    }}
+/>
+```
+
+The example assumes the source column contains a list of numbers understood by
+the table formatter. For a custom payload supply `getFormattedValue` with
+escaped HTML and complete clipboard text. The standard cell retains control of
+copy, truncation and preview. `fallback` handles invalid inputs and renderer errors.
+
+Line, area and bar series share ordered categories with equal lengths. The
+default labels start at 1. If any labels repeat, the expanded chart prefixes
+each label with its one-based position to keep the categories distinct.
+Each thumbnail uses its own vertical domain.
+
+Histogram series contain ordered non-overlapping intervals `{from, to, count}`.
+The horizontal axis preserves interval widths. On a linear axis the area
+represents frequency, so the height is frequency divided by interval width.
+Relative mode divides each count by the corresponding series total first.
+The logarithmic axis omits empty bins, and an all-zero series remains empty.
+Hover or focus an interval for bounds and frequency.
+
+See **Components/CellChart** for presentation modes, unequal intervals and
+1,000 sortable rows with a transpose control.

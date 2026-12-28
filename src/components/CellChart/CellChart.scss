@@ -1,0 +1,19 @@
+.qp-cell-chart {
+    display: block;
+    cursor: zoom-in;
+    border: 0;
+    border-radius: var(--g-border-radius-s);
+    padding: var(--g-spacing-1);
+    width: 136px;
+    height: 36px;
+    background: transparent;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--g-color-base-simple-hover);
+    }
+
+    &__expanded {
+        height: min(440px, 60vh);
+    }
+}

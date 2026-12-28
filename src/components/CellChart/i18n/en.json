@@ -1,0 +1,10 @@
+{
+  "action_expand": "Open chart",
+  "field_grid": "Grid",
+  "field_log": "Logarithmic scale",
+  "field_relative": "Relative frequencies",
+  "context_density": "Height shows frequency divided by interval width.",
+  "context_relative": "Each frequency is divided by its series total and interval width.",
+  "context_log": "Zero frequencies are omitted on the logarithmic scale.",
+  "value_empty": "No data"
+}
