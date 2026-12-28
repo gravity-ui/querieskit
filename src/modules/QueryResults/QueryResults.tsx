@@ -1,8 +1,12 @@
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Flex, Text} from '@gravity-ui/uikit';
+import {Flex, Pagination, Spin, Text} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import {QueryResultsTable} from '../../components/QueryResultsTable';
-import type {QueryResultsProps, QueryResultsView} from '../../types/queryResults';
+import type {
+    QueryResultsNumberedPagination,
+    QueryResultsProps,
+    QueryResultsView,
+} from '../../types/queryResults';
 import {QueryResultsSchema} from './internal/QueryResultsSchema';
 import {QueryResultsToolbar} from './internal/QueryResultsToolbar';
 
@@ -12,10 +16,49 @@ const block = cn('qp-query-results');
 
 export type {QueryResultsProps} from '../../types/queryResults';
 
+type ResultsFooterProps = {
+    pages?: QueryResultsNumberedPagination;
+    totalRows?: number;
+    loading?: boolean;
+    children?: React.ReactNode;
+};
+
+const ResultsFooter = ({pages, totalRows, loading, children}: ResultsFooterProps) => {
+    const pending = Boolean(loading || pages?.loading);
+
+    return (
+        <>
+            {pages && (
+                <Flex className={block('footer')} alignItems="center" aria-busy={pending}>
+                    {pending ? (
+                        <Spin size="s" />
+                    ) : (
+                        <Pagination
+                            showInput
+                            page={pages.page}
+                            pageSize={pages.pageSize}
+                            pageSizeOptions={pages.pageSizeOptions}
+                            total={totalRows}
+                            onUpdate={pages.onChange}
+                        />
+                    )}
+                </Flex>
+            )}
+            {children !== null && children !== undefined && (
+                <div className={block('footer')}>{children}</div>
+            )}
+        </>
+    );
+};
+
+function getPageOffset(pages?: QueryResultsNumberedPagination) {
+    return pages ? (pages.page - 1) * pages.pageSize : 0;
+}
+
 export function QueryResults<TRow extends Record<string, unknown>>({
     columns,
     rows,
-    totalRows = rows.length,
+    totalRows,
     loading,
     errorContent,
     rowKey,
@@ -80,6 +123,7 @@ export function QueryResults<TRow extends Record<string, unknown>>({
         [controlledView, onViewChange],
     );
 
+    const pages = pagination?.mode === 'pages' ? pagination : undefined;
     const schema = renderSchema?.({columns});
     let content: React.ReactNode;
 
@@ -108,7 +152,7 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                 renderColumnHeader={renderColumnHeader}
                 sortOrder={sortOrder}
                 onSort={onSort}
-                startIndex={startIndex}
+                startIndex={startIndex ?? getPageOffset(pages)}
                 visibleRowIndex={visibleRowIndex}
                 transposed={transposed}
                 displayIndices={displayIndices}
@@ -186,12 +230,11 @@ export function QueryResults<TRow extends Record<string, unknown>>({
                 </Flex>
             )}
             <div className={block('content')}>{content}</div>
-            {view === 'result' &&
-                !errorContent &&
-                footerContent !== null &&
-                footerContent !== undefined && (
-                    <div className={block('footer')}>{footerContent}</div>
-                )}
+            {view === 'result' && !errorContent && (
+                <ResultsFooter pages={pages} totalRows={totalRows} loading={loading}>
+                    {footerContent}
+                </ResultsFooter>
+            )}
         </Flex>
     );
 }

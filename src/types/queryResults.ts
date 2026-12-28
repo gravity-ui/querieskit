@@ -197,11 +197,29 @@ export type QueryResultsSchemaRenderContext<TRow extends Record<string, unknown>
 };
 
 export type QueryResultsPagination = {
+    /** Omitted by existing consumers of the Load more control. */
+    mode?: 'load-more';
     hasMore: boolean;
     loading?: boolean;
     onLoadMore: () => void;
     buttonLabel?: string;
 };
+
+export type QueryResultsNumberedPagination = {
+    mode: 'pages';
+    /** Exclude load-more actions while allowing consumers to read the legacy fields. */
+    hasMore?: never;
+    onLoadMore?: never;
+    buttonLabel?: never;
+    /** One-based source page. Provide totalRows on QueryResults. */
+    page: number;
+    pageSize: number;
+    pageSizeOptions?: number[];
+    loading?: boolean;
+    onChange: (page: number, pageSize: number) => void;
+};
+
+export type QueryResultsPaginationConfig = QueryResultsPagination | QueryResultsNumberedPagination;
 
 export type QueryResultsFormatterControls = {
     onChange: (value: QueryResultFormatterSettings) => void;
@@ -239,7 +257,7 @@ export type QueryResultsProps<TRow extends Record<string, unknown>> =
         footerContent?: ReactNode;
         toolbarContent?: ReactNode;
         actions?: ReactNode;
-        pagination?: QueryResultsPagination;
+        pagination?: QueryResultsPaginationConfig;
         /** Optional toolbar controls bound to formatterSettings. */
         formatterControls?: QueryResultsFormatterControls;
         columnVisibility?: QueryResultsColumnVisibility;

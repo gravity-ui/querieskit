@@ -88,3 +88,73 @@ test('results header stays below the toolbar before and after scrolling', async 
         })
         .toBeLessThan(1);
 });
+
+test('numbered pages show the same source records after transpose', async ({page, openStory}) => {
+    await openStory('modules-queryresults-analytics--server-pages');
+    const chart = (region: string) =>
+        page.getByRole('button', {name: 'Open chart Search · ' + region + ' · Hourly requests'});
+    await expect(chart('Dublin')).toBeVisible();
+    await page.getByRole('button', {name: '2', exact: true}).click();
+    await expect(chart('Tokyo')).toBeVisible();
+    await page.getByRole('button', {name: 'Transpose', exact: true}).click();
+    await expect(chart('Tokyo').locator('svg')).toBeVisible();
+    await page.getByRole('button', {name: 'Result formatting'}).click();
+    await expect(page.getByText('Group digits')).toBeVisible();
+});
+
+test('analytics combines charts with local pages and column defaults', async ({
+    page,
+    openStory,
+}) => {
+    await openStory('modules-queryresults-analytics--local-pages');
+    const result = page.locator('#storybook-root');
+    await expect(result.locator('.qp-cell-chart svg')).toHaveCount(12);
+    await expect(result).toHaveScreenshot();
+    await page.getByRole('button', {name: 'Configure visible fields'}).click();
+    await page.getByRole('checkbox', {name: 'Region'}).click();
+    await page.getByRole('button', {name: 'Apply'}).click();
+    await expect(page.getByText('Region', {exact: true})).toHaveCount(0);
+    await page.getByRole('button', {name: 'Configure visible fields'}).click();
+    await page.getByRole('button', {name: /Reset/}).click();
+    await page.getByRole('button', {name: 'Apply'}).click();
+    await expect(page.getByText('Region', {exact: true}).first()).toBeVisible();
+});
+
+test('jump to a distant page by entering its number', async ({page, openStory}) => {
+    await openStory('modules-queryresults-pagination--large-dataset');
+    const input = page.getByPlaceholder('Page #');
+    await input.fill('500');
+    await input.press('Enter');
+    await expect(page.locator('#storybook-root tbody tr').first()).toContainText('ORD-004991');
+    await expect(page.getByText('4991–5000 of 10000 rows')).toBeVisible();
+});
+
+test('switches navigation without mixing load more and page controls', async ({
+    page,
+    openStory,
+}) => {
+    await openStory('modules-queryresults-pagination--switch-modes');
+    const input = page.getByPlaceholder('Page #');
+    const more = page.getByRole('button', {name: 'Load more'});
+    await expect(input).toBeVisible();
+    await page.getByRole('radio', {name: 'Append rows'}).check();
+    await expect(input).toHaveCount(0);
+    await more.click();
+    await expect(page.getByText('10 of 23 rows')).toBeVisible();
+    await page.getByRole('radio', {name: 'All rows'}).check();
+    await expect(more).toHaveCount(0);
+    await expect(page.getByText('23 rows', {exact: true})).toBeVisible();
+    await page.getByRole('radio', {name: 'Numbered pages'}).check();
+    await expect(page.getByText('1–5 of 23 rows')).toBeVisible();
+});
+
+test('retry keeps the previous page until the new rows arrive', async ({page, openStory}) => {
+    await openStory('modules-queryresults-pagination--loading-and-retry');
+    await page.getByRole('button', {name: '2', exact: true}).click();
+    await expect(page.getByText('Failed to load page 2')).toBeVisible();
+    const first = page.locator('#storybook-root tbody tr').first();
+    await expect(first).toContainText('ORD-000001');
+    await page.getByRole('button', {name: 'Retry'}).click();
+    await expect(first).toContainText('ORD-000006');
+    await expect(page.getByText('6–10 of 23 rows')).toBeVisible();
+});

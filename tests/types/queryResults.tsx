@@ -3,6 +3,7 @@ import {
     QueryResults,
     type QueryResultsColumnVisibility,
     type QueryResultsPagination,
+    type QueryResultsPaginationConfig,
 } from '../../src/modules/QueryResults';
 import {NavigationPreview} from '../../src/modules/NavigationPreview';
 import {QueryExecutionPanel} from '../../src/widgets/QueryExecutionPanel';
@@ -58,6 +59,19 @@ const props: QueryResultsProps<Row> = {
     columnVisibility,
     ...settings,
 };
+
+checkType<boolean | undefined>(props.pagination?.hasMore);
+if (props.pagination?.hasMore) {
+    props.pagination.onLoadMore();
+}
+const legacyCursor = {page: 3, pageSize: 20, hasMore: true, onLoadMore: () => {}};
+checkType<QueryResultsPaginationConfig>(legacyCursor);
+const pages = {mode: 'pages' as const, page: 1, pageSize: 10, onChange: () => {}};
+checkType<QueryResultsPaginationConfig>(pages);
+// @ts-expect-error Pages and load-more actions cannot be combined.
+checkType<QueryResultsPaginationConfig>({...pages, ...pagination, mode: 'pages'});
+// @ts-expect-error Numbered navigation requires an explicit mode.
+checkType<QueryResultsPaginationConfig>({page: 1, pageSize: 10, onChange: () => {}});
 
 export const results = <QueryResults {...props} />;
 export const table = <QueryResultsTable {...props} />;
