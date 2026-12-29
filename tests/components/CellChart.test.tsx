@@ -105,6 +105,73 @@ describe('CellChart', () => {
         );
     }
 
+    it.each([{data: []}, {data: [null, null]}, {data: [1, null, NaN]}, {data: [Infinity, 2]}])(
+        'falls back for invalid or missing values $data',
+        ({data}) => {
+            render({type: 'line', series: [{name: 'Visits', data}]});
+            expect(container.textContent).toBe('Raw values');
+        },
+    );
+
+    it('preserves category positions and ignores gaps in the line domain', () => {
+        render({
+            type: 'line',
+            series: [
+                {name: 'North', data: [null, 10, 20, null, null]},
+                {name: 'South', data: [20, null, null, 10, 20]},
+                {name: 'West', data: [null, null, null, null, null]},
+            ],
+        });
+
+        const lines = container.querySelectorAll('polyline');
+        expect(Array.from(lines, (line) => line.getAttribute('points'))).toStrictEqual([
+            '32,27 64,1',
+            '96,27 128,1',
+        ]);
+        expect(container.querySelector('circle')?.getAttribute('cx')).toBe('0');
+    });
+
+    it('closes the fill at the edges of each continuous area', () => {
+        render({type: 'area', series: [{name: 'Visits', data: [5, 10, null, 10, 5]}]});
+
+        const fills = container.querySelectorAll('polygon');
+        expect(Array.from(fills, (fill) => fill.getAttribute('points'))).toStrictEqual([
+            '0,27 0,14 32,1 32,27',
+            '96,27 96,1 128,14 128,27',
+        ]);
+        expect(container.querySelectorAll('polyline')).toHaveLength(2);
+    });
+
+    it('leaves gaps between bars without dropping zero values', () => {
+        render({type: 'bar', series: [{name: 'Visits', data: [0, null, 10, null]}]});
+
+        const bars = container.querySelectorAll('rect');
+        expect(Array.from(bars, (bar) => bar.getAttribute('x'))).toStrictEqual(['0', '64']);
+    });
+
+    it.each(['line', 'area'] as const)('shows isolated %s points in both views', (type) => {
+        render({type, series: [{name: 'Visits', data: [null, 7, null]}]});
+        expect(container.querySelector('circle')?.getAttribute('cx')).toBe('64');
+
+        act(() => container.querySelector('button')?.click());
+        expect(chart.mock.lastCall?.[0].data).toMatchObject({
+            xAxis: {categories: ['1', '2', '3']},
+            series: {
+                data: [
+                    {
+                        type,
+                        nullMode: 'skip',
+                        data: [
+                            {x: 0, y: null},
+                            {x: 1, y: 7, marker: {states: {normal: {enabled: true}}}},
+                            {x: 2, y: null},
+                        ],
+                    },
+                ],
+            },
+        });
+    });
+
     it('falls back to the cell text for overlapping intervals', () => {
         render({
             type: 'histogram',

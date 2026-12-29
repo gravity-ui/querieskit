@@ -23,6 +23,38 @@ export const WeeklyTraffic: Story = {
     args: {type: 'line', title: 'Daily visitors', series, categories: week},
 };
 
+export const MissingValues: Story = {
+    render: () => (
+        <Flex direction="column" gap={3}>
+            <Text variant="subheader-2">Hourly change in requests</Text>
+            <Text color="secondary">
+                Gaps mark missing readings. Open a chart to compare both services by hour.
+            </Text>
+            <Flex gap={5} wrap="wrap">
+                {(['line', 'area', 'bar'] as const).map((type) => (
+                    <Flex key={type} direction="column" gap={1}>
+                        <Text>{type}</Text>
+                        <CellChart
+                            type={type}
+                            title={`Hourly change in requests (${type})`}
+                            series={[
+                                {
+                                    name: 'Search',
+                                    data: [0, 7, -5, null, -12, 8, 5, -11, null, 12, -10, 1],
+                                },
+                                {
+                                    name: 'Checkout',
+                                    data: [null, 3, 5, 6, null, 9, null, 1, 4, 7, 8, null],
+                                },
+                            ]}
+                        />
+                    </Flex>
+                ))}
+            </Flex>
+        </Flex>
+    ),
+};
+
 export const UnequalIntervals: Story = {
     args: {
         type: 'histogram',

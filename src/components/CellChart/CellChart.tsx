@@ -25,6 +25,22 @@ function getCategories({series, categories}: TrendProps) {
     return [...categories];
 }
 
+function getPoints(type: TrendProps['type'], data: readonly (number | null)[]) {
+    return data.map((y, x) => {
+        const isIsolated =
+            type !== 'bar' &&
+            y !== null &&
+            (x === 0 || data[x - 1] === null) &&
+            (x === data.length - 1 || data[x + 1] === null);
+
+        if (isIsolated) {
+            return {x, y, marker: {states: {normal: {enabled: true}}}};
+        }
+
+        return {x, y};
+    });
+}
+
 const Trend = (props: TrendProps) => (
     <div className={block('expanded')}>
         <Chart
@@ -40,7 +56,8 @@ const Trend = (props: TrendProps) => (
                         type: props.type === 'bar' ? 'bar-x' : props.type,
                         name,
                         color: getColor(index),
-                        data: data.map((y, x) => ({x, y})),
+                        nullMode: 'skip' as const,
+                        data: getPoints(props.type, data),
                     })),
                 },
             }}
