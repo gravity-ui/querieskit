@@ -120,6 +120,7 @@ function QueryResultsToolbarActions<TRow extends Record<string, unknown>>({
                     applyMode="explicit"
                     searchable
                     showSelectedCount
+                    showButtonCount={columnVisibility.showSelectedCount}
                 />
             )}
         </Flex>

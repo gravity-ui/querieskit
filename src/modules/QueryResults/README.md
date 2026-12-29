@@ -374,7 +374,9 @@ Schema completeness depends on the supplied `columns`: pass the full list and us
 ## Controlled result controls
 
 `columnVisibility={{value, onChange}}` enables the built-in searchable selector
-with explicit Apply and a selected count. `value: undefined` shows all current
+with explicit Apply and a selected count. Set `columnVisibility.showSelectedCount`
+to `false` to hide the count on the button while keeping the draft count in the
+popup. By default both counts are visible. `value: undefined` shows all current
 columns; `[]` is an explicitly empty selection. Column names in `value` define
 the display order. Unknown names are ignored for display without emitting a
 change; they can become visible again when the columns return. Apply commits

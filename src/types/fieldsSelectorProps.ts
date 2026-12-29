@@ -24,4 +24,6 @@ export type FieldsSelectorProps<K extends string = string> = {
     applyMode?: 'immediate' | 'explicit';
     searchable?: boolean;
     showSelectedCount?: boolean;
+    /** Overrides showSelectedCount for the button only. */
+    showButtonCount?: boolean;
 };

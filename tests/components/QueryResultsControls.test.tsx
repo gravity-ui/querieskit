@@ -89,6 +89,22 @@ describe('QueryResults controls', () => {
         render({pagination, view: 'schema'});
         expect(button('Next page')).toBeUndefined();
     });
+    it('can hide the button count while retaining the live draft count', () => {
+        const columnVisibility = {onChange: vi.fn(), buttonLabel: 'Choose columns'};
+        render({columnVisibility});
+        expect(button('Choose columns')?.textContent).toContain('(2)');
+
+        render({columnVisibility: {...columnVisibility, showSelectedCount: false}});
+        const trigger = button('Choose columns');
+        expect(trigger?.textContent).not.toContain('(2)');
+        act(() => trigger?.click());
+        expect(document.body.textContent).toContain('Selected 2');
+        act(() =>
+            document.querySelector<HTMLElement>('[role="checkbox"][aria-label="first"]')?.click(),
+        );
+        expect(document.body.textContent).toContain('Selected 1');
+    });
+
     it('applies visibility only after explicit Apply', () => {
         const onChange = vi.fn();
         render({columnVisibility: {onChange, buttonLabel: 'Choose columns'}});

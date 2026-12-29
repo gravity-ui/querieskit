@@ -25,6 +25,7 @@ export const FieldsSelector = <K extends string = string>({
     applyMode = 'immediate',
     searchable = false,
     showSelectedCount = false,
+    showButtonCount = showSelectedCount,
 }: FieldsSelectorProps<K>) => {
     const [buttonElement, setButtonElement] = useState<HTMLButtonElement | null>(null);
     const [open, setOpen] = useState(false);
@@ -83,7 +84,7 @@ export const FieldsSelector = <K extends string = string>({
                 title={isModified ? i18n('context_modified') : undefined}
             >
                 {buttonContent ?? <Icon data={GearIcon} size={16} />}
-                {showSelectedCount && ` (${applied.length})`}
+                {showButtonCount && ` (${applied.length})`}
             </Button>
             <Popup
                 anchorElement={buttonElement}
