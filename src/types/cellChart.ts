@@ -11,8 +11,8 @@ export type CellChartProps = {
 } & (
     | {
           type: 'line' | 'area' | 'bar';
-          /** Values share a category axis, ordered by position. */
-          series: readonly {name: string; data: readonly number[]}[];
+          /** Values share a category axis, ordered by position. A null keeps its position as a gap. */
+          series: readonly {name: string; data: readonly (number | null)[]}[];
           categories?: readonly string[];
       }
     | {

@@ -37,6 +37,12 @@ default labels start at 1. If any labels repeat, the expanded chart prefixes
 each label with its one-based position to keep the categories distinct.
 Each thumbnail uses its own vertical domain.
 
+Use `null` for missing readings, for example `data: [3, 5, null, 0, 7]`.
+The third category keeps its position and contributes nothing to the vertical
+domain. Lines and filled areas break at gaps, and bars leave the slot empty.
+Each series can have different gaps. The chart uses `fallback` when no series
+contains a number. See **Components/CellChart/Missing Values**.
+
 Histogram series contain ordered non-overlapping intervals `{from, to, count}`.
 The horizontal axis preserves interval widths. On a linear axis the area
 represents frequency, so the height is frequency divided by interval width.
@@ -46,3 +52,8 @@ Hover or focus an interval for bounds and frequency.
 
 See **Components/CellChart** for presentation modes, unequal intervals and
 1,000 sortable rows with a transpose control.
+
+## TypeScript migration from 5.11.0
+
+Existing numeric arrays remain valid inputs. Code that reads numeric series
+from `CellChartProps` must handle `null` before doing arithmetic.

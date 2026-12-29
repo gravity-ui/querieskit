@@ -25,10 +25,23 @@ export function getIsValid(props: CellChartProps) {
     }
 
     const size = props.categories?.length ?? props.series[0].data.length;
-    return (
-        size > 0 &&
-        props.series.every(({data}) => data.length === size && data.every(Number.isFinite))
-    );
+    let hasValue = false;
+    for (const {data} of props.series) {
+        if (data.length !== size) {
+            return false;
+        }
+        for (const value of data) {
+            if (value === null) {
+                continue;
+            }
+            if (!Number.isFinite(value)) {
+                return false;
+            }
+            hasValue = true;
+        }
+    }
+
+    return hasValue;
 }
 
 export function getColor(index: number) {
