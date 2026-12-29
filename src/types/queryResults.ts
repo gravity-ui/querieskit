@@ -238,6 +238,8 @@ export type QueryResultsColumnVisibility = {
     value?: string[];
     onChange: (value: string[]) => void;
     buttonLabel?: string;
+    /** Show the applied count on the button. Defaults to true. The popup always shows the draft count. */
+    showSelectedCount?: boolean;
 };
 
 export type QueryResultsProps<TRow extends Record<string, unknown>> =

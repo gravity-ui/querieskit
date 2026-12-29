@@ -40,7 +40,9 @@ Filtering never clears selection. Fields removed from `fields` are omitted on ex
 Apply without an automatic change event. Empty selection is supported.
 The popup displays a scrollable list; the count includes only available selected fields.
 
-`searchable` and `showSelectedCount` default to false. `buttonLabel` remains the accessible
+`searchable` and `showSelectedCount` default to false. `showButtonCount` defaults to
+`showSelectedCount` and overrides the count on the button independently of the popup.
+`buttonLabel` remains the accessible
 name even with custom `buttonContent`. For non-string titles, `searchText` also supplies
 the accessible option name.
 
