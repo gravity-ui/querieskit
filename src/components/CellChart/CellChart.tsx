@@ -141,7 +141,7 @@ export class CellChart extends React.Component<CellChartProps> {
         }
     }
 
-    public render() {
+    public render(): React.ReactNode {
         if (this.state.failed) {
             return this.props.fallback ?? i18n('value_empty');
         }
