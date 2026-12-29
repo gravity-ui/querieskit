@@ -137,6 +137,8 @@ export type * from './types/tabularChartSource';
 export type * from './types/chartDefinitions';
 export type * from './types/chartConfiguration';
 export {validateChartConfiguration} from './helpers/validateChartConfiguration';
+export {convertPerspectiveChart} from './helpers/convertPerspectiveChart';
+export type {PerspectiveChartResult} from './types/perspectiveChart';
 export {createTabularChartSource} from './helpers/createTabularChartSource';
 export {
     validateChartDefinition,

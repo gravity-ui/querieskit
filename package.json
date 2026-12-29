@@ -946,6 +946,16 @@
         "default": "./build/cjs/modules/QueriesVcs/index.js"
       }
     },
+    "./helpers/convertPerspectiveChart": {
+      "import": {
+        "types": "./build/esm/helpers/convertPerspectiveChart.d.ts",
+        "default": "./build/esm/helpers/convertPerspectiveChart.js"
+      },
+      "require": {
+        "types": "./build/cjs/helpers/convertPerspectiveChart.d.ts",
+        "default": "./build/cjs/helpers/convertPerspectiveChart.js"
+      }
+    },
     "./helpers/createTabularChartSource": {
       "import": {
         "types": "./build/esm/helpers/createTabularChartSource.d.ts",

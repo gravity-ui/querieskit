@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Flex, Text} from '@gravity-ui/uikit';
 import type {Meta, StoryObj} from '@storybook/react';
+import {convertPerspectiveChart} from '../../helpers/convertPerspectiveChart';
 import {QueryResults} from '../../modules/QueryResults';
 import type {QueryResultColumn, QueryResultSortOrder} from '../../types/queryResults';
 import {CellChart} from './CellChart';
@@ -168,3 +169,112 @@ const Hosts = () => {
 };
 
 export const ThousandRows: Story = {render: () => <Hosts />};
+
+const examples = [
+    {
+        plugin: 'X/Y Line',
+        payload: [
+            {x: 1, y: 3},
+            {x: 2, y: 7},
+            {x: 3, y: 5},
+            {x: 4, y: 9},
+            {x: 5, y: 6},
+        ],
+    },
+    {
+        plugin: 'X Bar',
+        payload: [
+            {x: 'А', y: 42},
+            {x: 'Б', y: 78},
+            {x: 'В', y: 15},
+        ],
+    },
+    {
+        plugin: 'X/Y Scatter',
+        payload: [
+            {x: 10, y: 20},
+            {x: 20, y: 45},
+            {x: 30, y: 35},
+            {x: 40, y: 60},
+        ],
+    },
+    {
+        plugin: 'Y Area',
+        payload: [
+            {x: 1, y: 10},
+            {x: 2, y: 25},
+            {x: 3, y: 18},
+            {x: 4, y: 40},
+        ],
+    },
+    {
+        plugin: 'Pie',
+        payload: [
+            {category: 'A', value: 30},
+            {category: 'B', value: 50},
+            {category: 'C', value: 20},
+        ],
+    },
+    {
+        plugin: 'Heatmap',
+        payload: [
+            {value: 10, x: 1, y: 1},
+            {value: 5, x: 2, y: 1},
+            {value: 8, x: 1, y: 2},
+            {value: 3, x: 2, y: 2},
+        ],
+    },
+].map(({plugin, payload}) => {
+    const chart = {config: JSON.stringify({plugin}), payload};
+    return {plugin, chart, result: convertPerspectiveChart(chart)};
+});
+
+export const PerspectiveCharts: Story = {
+    render: () => (
+        <Flex direction="column" gap={3}>
+            <Text variant="subheader-2">Charts from tagged result cells</Text>
+            <Text color="secondary">
+                Open each preview to inspect its data. Copy a chart cell to get the original config
+                and payload.
+            </Text>
+            <QueryResults
+                rows={examples}
+                rowKey={(row) => row.plugin}
+                columns={[
+                    {name: 'plugin', header: 'Perspective plugin', type: ['DataType', 'Utf8']},
+                    {name: 'chart', header: 'Chart', type: ['DataType', 'Json']},
+                ]}
+                getCellOptions={({column, row}) => ({
+                    disableTextExpansion: column.name === 'chart' && row.result.status === 'ready',
+                })}
+                getFormattedValue={({column, value}) => {
+                    if (column.name !== 'chart') {
+                        return undefined;
+                    }
+                    const text = JSON.stringify(value, null, 2);
+                    return {
+                        text,
+                        html: text.replace(/&/g, '&amp;').replace(/</g, '&lt;'),
+                        tag: 'perspective.chart',
+                    };
+                }}
+                renderCellContent={({tag, isIncomplete, row, defaultContent}) => {
+                    if (
+                        tag !== 'perspective.chart' ||
+                        isIncomplete ||
+                        row.result.status !== 'ready'
+                    ) {
+                        return undefined;
+                    }
+                    return (
+                        <CellChart
+                            {...row.result.chart}
+                            title={row.plugin}
+                            fallback={defaultContent}
+                        />
+                    );
+                }}
+            />
+        </Flex>
+    ),
+};
