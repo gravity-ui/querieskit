@@ -147,11 +147,13 @@ const Analytics = ({remote = false}: {remote?: boolean}) => {
                     if (column.name !== 'latency' && column.name !== 'traffic') {
                         return undefined;
                     }
-                    // A single line keeps the text expander out of the preview.
                     // Both example payloads contain only fixed keys and numbers.
                     const text = JSON.stringify(row[column.name]);
                     return {html: text, text};
                 }}
+                getCellOptions={({column}) => ({
+                    disableTextExpansion: column.name === 'traffic' || column.name === 'latency',
+                })}
                 renderCellContent={renderCellContent}
             />
         </Flex>
@@ -166,3 +168,32 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const LocalPages: Story = {};
 export const ServerPages: Story = {args: {remote: true}};
+
+export const PerCellTextExpansion: Story = {
+    render: () => (
+        <Flex direction="column" gap={3}>
+            <Text color="secondary">
+                Open the Search chart or expand the Checkout list. Both cells copy all 24 readings.
+            </Text>
+            <QueryResults
+                columns={columns.filter(({name}) => name === 'service' || name === 'traffic')}
+                rows={source.slice(0, 2)}
+                rowKey={(row) => row.id}
+                maxVisibleLines={2}
+                getFormattedValue={({row, column}) => {
+                    if (column.name !== 'traffic') {
+                        return undefined;
+                    }
+                    const text = JSON.stringify(row.traffic, null, 2);
+                    return {html: text, text};
+                }}
+                getCellOptions={({row, column}) => ({
+                    disableTextExpansion: column.name === 'traffic' && row.service === 'Search',
+                })}
+                renderCellContent={(context) =>
+                    context.row.service === 'Search' ? renderCellContent(context) : undefined
+                }
+            />
+        </Flex>
+    ),
+};

@@ -8,6 +8,9 @@ mount only the thumbnails near the user. It does not virtualize table rows.
 <QueryResults
     columns={columns}
     rows={rows}
+    getCellOptions={({column}) => ({
+        disableTextExpansion: column.name === 'visitors',
+    })}
     renderCellContent={({row, column, defaultContent, isIncomplete}) => {
         if (column.name !== 'visitors' || isIncomplete) return undefined;
         return (
@@ -25,8 +28,9 @@ mount only the thumbnails near the user. It does not virtualize table rows.
 
 The example assumes the source column contains a list of numbers understood by
 the table formatter. For a custom payload supply `getFormattedValue` with
-escaped HTML and complete clipboard text. The standard cell retains control of
-copy, truncation and preview. `fallback` handles invalid inputs and renderer errors.
+escaped HTML and complete clipboard text. The visitors column opts out of text
+expansion while retaining copy and preview. This also applies to the cell's
+textual fallback if chart data is invalid or the renderer fails.
 
 Line, area and bar series share ordered categories with equal lengths. The
 default labels start at 1. If any labels repeat, the expanded chart prefixes

@@ -17,6 +17,11 @@ import './QueryResultCell.scss';
 
 const block = cn('qp-query-result-cell');
 
+const formattingFailure = {
+    formatted: {error: true, html: '', text: ''},
+    disableTextExpansion: false,
+} as const;
+
 function cellMetadata(formatted: FormattedQueryResultValue) {
     return formatted.error ? {isIncomplete: false, tag: undefined} : formatted;
 }
@@ -26,6 +31,7 @@ function getCellPresentation(
     expanded: boolean,
     maxVisibleLines: number,
     collapseAfterLines: number,
+    disableTextExpansion: boolean,
 ) {
     if (formatted.error) {
         return {html: '', fullHtml: undefined, placeholder: false, hasMore: false};
@@ -34,6 +40,7 @@ function getCellPresentation(
     const placeholder =
         formatted.isTooLarge || (formatted.isIncomplete && formatted.tag !== undefined);
     const hasMore =
+        !disableTextExpansion &&
         !placeholder &&
         ((fullHtml !== undefined && fullHtml !== formatted.html) ||
             formatted.html.split('\n').length > Math.max(maxVisibleLines, collapseAfterLines));
@@ -70,7 +77,7 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
     onCellPreview,
 }: QueryResultCellProps<TRow>) {
     const contentId = useId();
-    const [expanded, setExpanded] = useState(false);
+    const [isTextExpanded, setIsTextExpanded] = useState(false);
     const [loading, setLoading] = useState(false);
     const [previewError, setPreviewError] = useState(false);
     const request = useRef<object | null>(null);
@@ -97,19 +104,28 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
         }
     }, [context, getCellType, column.type]);
     const {type} = resolvedType;
-    const formatted = useMemo<FormattedQueryResultValue>(() => {
-        if (!context || resolvedType.error) return {error: true, html: '', text: ''};
+    const {formatted, disableTextExpansion} = useMemo(() => {
+        if (!context || resolvedType.error) {
+            return formattingFailure;
+        }
+
         try {
-            return formatQueryResultValue(
+            const options = getCellOptions?.(context);
+            const formattedValue = formatQueryResultValue(
                 context.value,
                 type,
                 formatterSettings,
-                getCellOptions?.(context),
+                options,
                 maxInlineTextLength,
                 getFormattedValue?.({...context, type}),
             );
+
+            return {
+                formatted: formattedValue,
+                disableTextExpansion: options?.disableTextExpansion ?? false,
+            };
         } catch {
-            return {error: true as const, html: '', text: ''};
+            return formattingFailure;
         }
     }, [
         type,
@@ -121,11 +137,13 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
         maxInlineTextLength,
     ]);
     const {isIncomplete, tag} = cellMetadata(formatted);
+    const expanded = isTextExpanded && !disableTextExpansion;
     const {fullHtml, html, placeholder, hasMore} = getCellPresentation(
         formatted,
         expanded,
         maxVisibleLines,
         collapseAfterLines,
+        disableTextExpansion,
     );
     const renderedContent = useMemo(() => {
         if (formatted.error || !context || placeholder) return {error: false, content: null};
@@ -164,7 +182,13 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
     const columnTypeKey = JSON.stringify(type);
 
     useLayoutEffect(() => {
-        setExpanded(false);
+        if (disableTextExpansion) {
+            setIsTextExpanded(false);
+        }
+    }, [disableTextExpansion]);
+
+    useLayoutEffect(() => {
+        setIsTextExpanded(false);
         setLoading(false);
         setPreviewError(false);
         request.current = null;
@@ -287,7 +311,7 @@ export function QueryResultCell<TRow extends Record<string, unknown>>({
                     className={block('show-more')}
                     aria-expanded={expanded}
                     aria-controls={contentId}
-                    onClick={() => setExpanded((current) => !current)}
+                    onClick={() => setIsTextExpanded((current) => !current)}
                 >
                     {i18n(expanded ? 'action_show-less' : 'action_show-more')}
                 </Button>
