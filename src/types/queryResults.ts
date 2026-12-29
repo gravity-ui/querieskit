@@ -86,6 +86,8 @@ export type QueryResultCellRenderContext<TRow extends Record<string, unknown>> =
 export type QueryResultCellOptions = {
     isIncomplete?: boolean;
     tag?: string;
+    /** Skip line clipping and Show more/less for this cell. Preview and copy are unchanged. */
+    disableTextExpansion?: boolean;
     /** Literal clipboard text; an empty string is a valid override. */
     copyText?: string;
     /** Overrides table settings. An explicit undefined removes a limit. */

@@ -341,6 +341,53 @@ describe.each(['table', 'results', 'navigation'] as const)('%s standard cells', 
             expect(preview).not.toHaveBeenCalled();
         },
     );
+    it('lets custom content handle expansion while adjacent text still collapses', async () => {
+        const value = '7\n12\n9';
+        const openChart = vi.fn();
+        render({
+            rows: [{value}, {value: 'one\ntwo\nthree'}],
+            formatterSettings: {copyMode: 'original'},
+            maxVisibleLines: 1,
+            getCellOptions: ({index}) => ({disableTextExpansion: index === 0}),
+            renderCellContent: ({index}) =>
+                index === 0 ? <button onClick={openChart}>Open chart</button> : undefined,
+        });
+
+        const chartRow = button('Open chart')?.closest('tr');
+        expect(chartRow?.textContent).not.toContain('Show more');
+        expect(chartRow?.querySelector('.qp-query-result-cell__content_collapsed')).toBeNull();
+        await click('Open chart');
+        expect(openChart).toHaveBeenCalledOnce();
+        await click('Copy');
+        expect(copied).toHaveBeenCalledWith(value);
+        await click('Show more');
+        expect(button('Show less')?.closest('tr')?.textContent).toContain('three');
+    });
+    it('resets local HTML expansion when text expansion is disabled', async () => {
+        const getFormattedValue = () => ({html: 'Short', fullHtml: 'Complete', text: 'Complete'});
+        render({getFormattedValue});
+        await click('Show more');
+        expect(container.textContent).toContain('Complete');
+
+        render({getFormattedValue, getCellOptions: () => ({disableTextExpansion: true})});
+        expect(container.textContent).toContain('Short');
+        expect(button('Show less')).toBeUndefined();
+        expect(button('Show more')).toBeUndefined();
+
+        render({getFormattedValue});
+        expect(button('Show more')).toBeDefined();
+    });
+    it('retains Preview for incomplete cells with text expansion disabled', async () => {
+        const onCellPreview = vi.fn();
+        render({
+            getCellOptions: () => ({disableTextExpansion: true, isIncomplete: true}),
+            onCellPreview,
+        });
+
+        await click('Preview');
+        expect(onCellPreview).toHaveBeenCalledOnce();
+        expect(button('Copy')).toBeUndefined();
+    });
     it.each(['', 'href override'])('copies literal override %j', async (copyText) => {
         render({getCellOptions: () => ({copyText})});
         await click('Copy');

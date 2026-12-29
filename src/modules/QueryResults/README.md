@@ -289,6 +289,19 @@ and string limits; server-truncated data cannot be recovered locally.
 `maxVisibleLines`; with **5/8**, up to eight lines remain visible and nine or more
 collapse to five. Expanding a value is local and never calls preview.
 
+When custom content handles its own expansion, opt out of the line limit and
+the **Show more** / **Show less** buttons for that cell:
+
+```tsx
+getCellOptions={({row, column}) => ({
+    disableTextExpansion: isChartCell(row, column),
+})}
+```
+
+The option defaults to `false`. It applies to the entire cell, including any
+text fallback. Copying, `maxInlineTextLength` and Preview keep their usual
+behavior. See **Modules/QueryResults/Analytics/Per Cell Text Expansion**.
+
 `maxInlineTextLength` has **no default limit**. At or above the configured text
 length, a placeholder replaces HTML; complete values still support copying and
 preview. URL and `audio/`, `video/`, `image/` tags bypass this limit. Explicit
