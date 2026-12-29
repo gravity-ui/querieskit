@@ -23,6 +23,13 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.11.0](https://github.com/gravity-ui/querieskit/compare/v5.10.0...v5.11.0) (2026-12-29)
+
+
+### Features
+
+* **QueryResults:** allow hiding the selected column count on the button ([8f0a25d](https://github.com/gravity-ui/querieskit/commit/8f0a25d4b4d232ad477b0f524d5c58ee4c0b1a3d))
+
 ## [5.10.0](https://github.com/gravity-ui/querieskit/compare/v5.9.3...v5.10.0) (2026-12-28)
 
 
