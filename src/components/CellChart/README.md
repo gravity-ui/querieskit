@@ -78,3 +78,67 @@ Existing numeric arrays remain valid inputs. Code that reads numeric series
 from `CellChartProps` must handle `null` before doing arithmetic. To read
 category labels, narrow with `'categories' in props`. Excluding histograms
 alone also leaves pie charts and heatmaps in the union.
+
+## Importing Perspective charts
+
+`convertPerspectiveChart` reads a decoded `{config, payload}` object.
+`config` may be a JSON string or an object. `payload` is an array of records.
+The application identifies the `perspective.chart` tag and decodes wire values.
+The helper has no runtime dependency on Perspective or React.
+
+```tsx
+import {convertPerspectiveChart} from '@gravity-ui/querieskit/helpers/convertPerspectiveChart';
+import {CellChart} from '@gravity-ui/querieskit/components/CellChart';
+
+const result = convertPerspectiveChart({
+    config: '{"plugin":"X/Y Line"}',
+    payload: [{x: 1, y: 3}, {x: 2, y: 7}, {x: 100, y: 5}],
+});
+
+if (result.status === 'ready') {
+    return <CellChart {...result.chart} title="Latency" fallback={defaultContent} />;
+}
+return defaultContent;
+```
+
+The root package also exports the helper and the types `PerspectiveChartResult`
+and `CellChartData`. The latter contains just the chart type, series and
+coordinates. Supply the title, class and fallback at render time.
+
+| Plugin | CellChart | Default fields | Explicit selection |
+| --- | --- | --- | --- |
+| `X/Y Line`, `X/Y Scatter` | `line`, `scatter` | numeric `x`, `y` | `columns: [xField, yField]` |
+| `Y Line`, `Y Area`, `X Bar`, `Y Bar` | `line`, `area`, `bar-y`, `bar` | category `x`, measure `y` | `group_by: [categoryField]`, `columns: [measure, ...]` |
+| `Pie` | `pie` | `category`, `value` | `columns: [labelField, valueField]` |
+| `Heatmap` | `heatmap` | `x`, `y`, `value` | `columns: [xField, yField, valueField]` |
+
+Categorical charts support one group field. Each group must be unique unless
+a single `split_by` field and a single explicit measure are supplied. In that
+case provide exactly one row per group and series pair. Use an explicit
+`null` for missing readings. For example, the following configuration expects
+one record per day and region.
+
+```json
+{
+    "plugin": "Y Line",
+    "group_by": ["day"],
+    "split_by": ["region"],
+    "columns": ["sales"],
+    "sort": [["day", "asc"]]
+}
+```
+
+Each `group_by` or `split_by` field must consistently contain either numbers
+or strings. Mixing types in one field returns `invalid-data` so numeric and
+text keys such as `1` and `"1"` cannot merge into a single label.
+
+Input order is preserved unless a single `asc` or `desc` sort is specified.
+Sort by a selected field containing only numbers or only strings. With
+`split_by`, sort by the group field. The helper does not aggregate, filter
+or evaluate expressions.
+
+Keep standard cell rendering for incomplete values and for any status other
+than `ready` (`invalid-config`, `invalid-data`, `empty-data`, `unsupported-plugin`
+or `unsupported-configuration`). Only set `disableTextExpansion` for cells
+rendered as charts. See **Components/CellChart/Perspective Charts** for a
+table with all six example payloads.
