@@ -5,7 +5,7 @@ import type {CellChartProps} from '../../types/cellChart';
 import {Chart, type ChartProps} from '../Chart';
 import {Histogram} from './Histogram';
 import {Thumbnail} from './Thumbnail';
-import {type TrendProps, getColor, getIsValid} from './plot';
+import {type TrendProps, getColor, getHeatmap, getIsValid} from './plot';
 import i18n from './i18n';
 
 import './CellChart.scss';
@@ -13,7 +13,7 @@ import './CellChart.scss';
 const block = cn('qp-cell-chart');
 
 function getSeriesCoordinates(props: CellChartProps) {
-    if (props.type === 'histogram') {
+    if (props.type === 'histogram' || props.type === 'heatmap' || props.type === 'pie') {
         return undefined;
     }
 
@@ -51,6 +51,22 @@ function getPoints({type, xValues}: TrendProps, data: readonly (number | null)[]
 }
 
 function getChartData(props: Exclude<CellChartProps, {type: 'histogram'}>): ChartProps['data'] {
+    if (props.type === 'pie') {
+        const {data} = props.series[0];
+        const slices = data.map((point, index) => ({...point, color: getColor(index)}));
+        return {legend: {enabled: true}, series: {data: [{type: 'pie', data: slices}]}};
+    }
+
+    if (props.type === 'heatmap') {
+        const {name, data} = props.series[0];
+        const {xs, ys, cells} = getHeatmap(data);
+        return {
+            xAxis: {type: 'category', categories: xs},
+            yAxis: [{type: 'category', categories: ys}],
+            series: {data: [{type: 'heatmap', name, data: cells}]},
+        };
+    }
+
     const legend = {enabled: props.series.length > 1};
     if (props.type === 'bar-y') {
         return {

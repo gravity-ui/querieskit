@@ -1,7 +1,7 @@
 import type {CellChartProps} from '../../types/cellChart';
 
 export type HistogramProps = Extract<CellChartProps, {type: 'histogram'}>;
-export type TrendProps = Exclude<CellChartProps, HistogramProps>;
+export type TrendProps = Exclude<CellChartProps, {type: 'histogram' | 'pie' | 'heatmap'}>;
 
 export function getIsValid(props: CellChartProps) {
     if (props.series.length === 0) {
@@ -21,6 +21,34 @@ export function getIsValid(props: CellChartProps) {
                         Number.isFinite(count / (to - from)) &&
                         (!index || data[index - 1].to <= from),
                 ),
+        );
+    }
+
+    if (props.type === 'pie') {
+        const {data} = props.series[0];
+        const total = data.reduce((sum, {value}) => sum + value, 0);
+        return (
+            props.series.length === 1 &&
+            Number.isFinite(total) &&
+            total > 0 &&
+            data.every(({value}) => Number.isFinite(value) && value >= 0)
+        );
+    }
+
+    if (props.type === 'heatmap') {
+        const {data} = props.series[0];
+        const positions = new Set<string>();
+        return (
+            props.series.length === 1 &&
+            data.length > 0 &&
+            data.every(({x, y, value}) => {
+                const position = JSON.stringify([x, y]);
+                if (positions.has(position) || !Number.isFinite(value)) {
+                    return false;
+                }
+                positions.add(position);
+                return true;
+            })
         );
     }
 
@@ -98,4 +126,35 @@ export function getHistogram(series: HistogramProps['series'], relative: boolean
         return value / maxY;
     };
     return {rows, minX, maxX, minY, maxY, x, height};
+}
+
+function getCategoryIndex(categories: Map<string, number>, label: string) {
+    const index = categories.get(label);
+    if (index !== undefined) {
+        return index;
+    }
+    const next = categories.size;
+    categories.set(label, next);
+    return next;
+}
+
+export function getHeatmap(data: readonly {x: string; y: string; value: number}[]) {
+    const xs = new Map<string, number>();
+    const ys = new Map<string, number>();
+    let min = Infinity;
+    let max = -Infinity;
+    for (const {value} of data) {
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+    }
+    const cells = data.map(({x, y, value}) => {
+        const intensity = max === min ? 1 : (value - min) / (max - min);
+        return {
+            x: getCategoryIndex(xs, x),
+            y: getCategoryIndex(ys, y),
+            value,
+            color: `rgba(46, 108, 210, ${0.18 + 0.82 * intensity})`,
+        };
+    });
+    return {xs: Array.from(xs.keys()), ys: Array.from(ys.keys()), cells};
 }

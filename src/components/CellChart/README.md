@@ -56,6 +56,12 @@ first two.
 <CellChart type="scatter" xValues={[1, 2, 100]} series={[{name: 'Latency', data: [7, 9, 15]}]} />
 ```
 
+Pie charts take a single series of `{name, value}` slices with non-negative
+values and a positive total. Heatmaps take a single series of `{x, y, value}`
+cells. Each pair of category labels must be unique. Categories appear in
+first-seen order, with the first Y label at the bottom. Color intensity
+tracks the range of values in the cell.
+
 Histogram series contain ordered non-overlapping intervals `{from, to, count}`.
 The horizontal axis preserves interval widths. On a linear axis the area
 represents frequency, so the height is frequency divided by interval width.
@@ -69,4 +75,6 @@ See **Components/CellChart** for presentation modes, unequal intervals and
 ## TypeScript migration from 5.11.0
 
 Existing numeric arrays remain valid inputs. Code that reads numeric series
-from `CellChartProps` must handle `null` before doing arithmetic.
+from `CellChartProps` must handle `null` before doing arithmetic. To read
+category labels, narrow with `'categories' in props`. Excluding histograms
+alone also leaves pie charts and heatmaps in the union.

@@ -1,6 +1,6 @@
 import React from 'react';
 import type {CellChartProps} from '../../types/cellChart';
-import {type TrendProps, getColor, getHistogram} from './plot';
+import {type TrendProps, getColor, getHeatmap, getHistogram} from './plot';
 
 function getXScale({type, series, xValues}: TrendProps) {
     if (!xValues) {
@@ -135,7 +135,62 @@ function renderTrend(props: TrendProps) {
     });
 }
 
+function renderPie({series}: Extract<CellChartProps, {type: 'pie'}>) {
+    const {data} = series[0];
+    const total = data.reduce((sum, slice) => sum + slice.value, 0);
+    let offset = 0;
+
+    // A stroke twice the radius fills the disk. Use fractions of one full turn.
+    return data.map(({value}, index) => {
+        if (value === 0) {
+            return null;
+        }
+        const start = offset;
+        const fraction = value / total;
+        offset += fraction;
+
+        return (
+            <circle
+                key={index}
+                cx={64}
+                cy={14}
+                r={7}
+                fill="none"
+                stroke={getColor(index)}
+                strokeWidth={14}
+                pathLength={1}
+                strokeDasharray={`${fraction} 1`}
+                strokeDashoffset={-start}
+                transform="rotate(-90 64 14)"
+            />
+        );
+    });
+}
+
+function renderHeatmap({series}: Extract<CellChartProps, {type: 'heatmap'}>) {
+    const {xs, ys, cells} = getHeatmap(series[0].data);
+    const width = 128 / xs.length;
+    const height = 28 / ys.length;
+
+    return cells.map(({x, y, color}) => (
+        <rect
+            key={y * xs.length + x}
+            x={x * width}
+            y={(ys.length - y - 1) * height}
+            width={width}
+            height={height}
+            fill={color}
+        />
+    ));
+}
+
 function renderChart(props: CellChartProps) {
+    if (props.type === 'pie') {
+        return renderPie(props);
+    }
+    if (props.type === 'heatmap') {
+        return renderHeatmap(props);
+    }
     if (props.type !== 'histogram') {
         return renderTrend(props);
     }

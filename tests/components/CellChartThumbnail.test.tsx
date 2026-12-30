@@ -75,4 +75,53 @@ describe('Thumbnail', () => {
             ['32', '7', '96'],
         ]);
     });
+
+    it('allocates pie sectors proportionally and skips zero slices', () => {
+        const chart = render({
+            type: 'pie',
+            series: [
+                {
+                    name: 'Requests',
+                    data: [
+                        {name: 'Cached', value: 30},
+                        {name: 'Failed', value: 0},
+                        {name: 'Fetched', value: 90},
+                    ],
+                },
+            ],
+        });
+
+        const slices = chart.querySelectorAll('circle');
+        expect(Array.from(slices, (slice) => slice.getAttribute('stroke-dasharray'))).toStrictEqual(
+            ['0.25 1', '0.75 1'],
+        );
+        expect(slices[1].getAttribute('stroke-dashoffset')).toBe('-0.25');
+    });
+
+    it('orders heatmap categories by first appearance from the bottom left and leaves holes', () => {
+        const chart = render({
+            type: 'heatmap',
+            series: [
+                {
+                    name: 'Requests',
+                    data: [
+                        {x: 'Tue', y: 'West', value: 10},
+                        {x: 'Mon', y: 'East', value: 100},
+                        {x: 'Mon', y: 'West', value: 10},
+                    ],
+                },
+            ],
+        });
+
+        const cells = chart.querySelectorAll('rect');
+        expect(
+            Array.from(cells, (cell) => [cell.getAttribute('x'), cell.getAttribute('y')]),
+        ).toStrictEqual([
+            ['0', '14'],
+            ['64', '0'],
+            ['64', '14'],
+        ]);
+        expect(cells[0].getAttribute('fill')).toBe(cells[2].getAttribute('fill'));
+        expect(cells[0].getAttribute('fill')).not.toBe(cells[1].getAttribute('fill'));
+    });
 });
