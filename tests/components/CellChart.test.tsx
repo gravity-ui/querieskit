@@ -286,9 +286,79 @@ describe('CellChart', () => {
         });
     });
 
+    it('keeps heatmap coordinates aligned across repeated labels', () => {
+        render({
+            type: 'heatmap',
+            series: [
+                {
+                    name: 'Sales',
+                    data: [
+                        {x: 'Mon', y: 'A', value: 1},
+                        {x: 'Tue', y: 'A', value: 2},
+                        {x: 'Mon', y: 'B', value: 3},
+                    ],
+                },
+            ],
+        });
+        act(() => container.querySelector('button')?.click());
+        expect(chart.mock.lastCall?.[0].data).toMatchObject({
+            xAxis: {categories: ['Mon', 'Tue']},
+            yAxis: [{categories: ['A', 'B']}],
+            series: {
+                data: [
+                    {
+                        type: 'heatmap',
+                        data: [
+                            {x: 0, y: 0, value: 1},
+                            {x: 1, y: 0, value: 2},
+                            {x: 0, y: 1, value: 3},
+                        ],
+                    },
+                ],
+            },
+        });
+    });
+
+    it('passes named slices to the expanded pie chart', () => {
+        const data = [
+            {name: 'A', value: 30},
+            {name: 'B', value: 70},
+        ];
+        render({type: 'pie', series: [{name: 'Sales', data}]});
+        act(() => container.querySelector('button')?.click());
+        expect(chart.mock.lastCall?.[0].data).toMatchObject({
+            series: {data: [{type: 'pie', data}]},
+        });
+    });
+
     it.each([
         {type: 'line', xValues: [1, 2], series: [{name: 'Sales', data: [4]}]},
         {type: 'scatter', xValues: [NaN], series: [{name: 'Sales', data: [4]}]},
+        {type: 'pie', series: [{name: 'Sales', data: [{name: 'A', value: 0}]}]},
+        {
+            type: 'pie',
+            series: [
+                {
+                    name: 'Sales',
+                    data: [
+                        {name: 'A', value: -1},
+                        {name: 'B', value: 2},
+                    ],
+                },
+            ],
+        },
+        {
+            type: 'heatmap',
+            series: [
+                {
+                    name: 'Sales',
+                    data: [
+                        {x: 'A', y: 'B', value: 1},
+                        {x: 'A', y: 'B', value: 2},
+                    ],
+                },
+            ],
+        },
     ] satisfies CellChartProps[])('falls back for invalid $type data', (props) => {
         render(props);
         expect(container.textContent).toBe('Raw values');

@@ -21,6 +21,14 @@ export type CellChartData =
           categories?: never;
       }
     | {
+          type: 'pie';
+          series: readonly [{name: string; data: readonly {name: string; value: number}[]}];
+      }
+    | {
+          type: 'heatmap';
+          series: readonly [{name: string; data: readonly {x: string; y: string; value: number}[]}];
+      }
+    | {
           type: 'histogram';
           /** Intervals within each series must be ordered and non-overlapping. */
           series: readonly {name: string; data: readonly CellChartBin[]}[];
