@@ -12,7 +12,25 @@ import type {
 import {setLang} from '../../../src/i18n';
 import '@gravity-ui/uikit/styles/styles.css';
 
-self.MonacoEnvironment = {getWorker: () => new EditorWorker()};
+let pendingDiffs: Array<() => void> | undefined;
+self.MonacoEnvironment = {
+    getWorker: () => {
+        const worker = new EditorWorker();
+        worker.addEventListener(
+            'message',
+            (event) => {
+                // Delay only diff results, leaving Monaco's worker initialization and RPC intact.
+                if (!pendingDiffs || !event.data?.res?.changes) return;
+                event.stopImmediatePropagation();
+                pendingDiffs.push(() =>
+                    worker.dispatchEvent(new MessageEvent('message', {data: event.data})),
+                );
+            },
+            true,
+        );
+        return worker;
+    },
+};
 configure({lang: 'en'});
 setLang('en');
 
@@ -126,6 +144,14 @@ function getEditor(id: string, side: 'original' | 'modified') {
     return result;
 }
 const api = {
+    holdDiffs() {
+        pendingDiffs = [];
+    },
+    releaseDiffs() {
+        const replies = pendingDiffs;
+        pendingDiffs = undefined;
+        replies?.forEach((reply) => reply());
+    },
     getValues(id: string) {
         return {
             original: getEditor(id, 'original').getValue(),
@@ -184,6 +210,7 @@ const api = {
             selection,
             selections,
             actionCalls,
+            pendingDiffCount: pendingDiffs?.length ?? 0,
             modelCount: monaco.editor.getModels().length,
             uris: monaco.editor.getModels().map((model: editor.ITextModel) => model.uri.toString()),
         };
