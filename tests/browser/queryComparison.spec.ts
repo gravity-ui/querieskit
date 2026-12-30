@@ -63,6 +63,10 @@ test('external values do not echo changes and removed blocks dispose their model
         .poll(() => page.evaluate(() => window.comparisonTest.snapshot().modelCount))
         .toBe(2);
     expect(await page.evaluate(() => window.comparisonTest.snapshot().changes)).toEqual([]);
+    await page.evaluate(() => window.comparisonTest.undo('query'));
+    await expect
+        .poll(() => page.evaluate(() => window.comparisonTest.snapshot().items[0].modified))
+        .toBe('SELECT 2;');
     await page.evaluate(() => window.comparisonTest.setMounted(false));
     await expect
         .poll(() => page.evaluate(() => window.comparisonTest.snapshot().modelCount))
@@ -71,7 +75,9 @@ test('external values do not echo changes and removed blocks dispose their model
     await expect
         .poll(() => page.evaluate(() => window.comparisonTest.snapshot().modelCount))
         .toBe(2);
-    expect(await page.evaluate(() => window.comparisonTest.snapshot().changes)).toEqual([]);
+    expect(await page.evaluate(() => window.comparisonTest.snapshot().changes)).toEqual([
+        {id: 'query', value: 'SELECT 2;'},
+    ]);
 });
 
 test('remaining editor can open its context menu after another diff editor is removed', async ({
@@ -146,7 +152,10 @@ test('native revert transfers a changed fragment to the modified model', async (
 });
 
 test('swaps both read-only Monaco models and restores them on a second click', async ({page}) => {
+    const config = page.getByRole('region', {name: 'Configuration', exact: true});
+    await expect(page.locator('.qp-comparison-block__added')).toHaveText(['+1', '+1']);
     await page.evaluate(() => {
+        window.comparisonTest.holdDiffs();
         window.comparisonTest.setReadOnly(true);
         window.comparisonTest.enableHeader();
     });
@@ -154,13 +163,21 @@ test('swaps both read-only Monaco models and restores them on a second click', a
     const values = () =>
         page.evaluate(() => ['query', 'config'].map(window.comparisonTest.getValues));
     const initial = await values();
+    const uris = await page.evaluate(() => window.comparisonTest.snapshot().uris);
 
     await swap.click();
     await expect
         .poll(values)
         .toEqual(initial.map(({original, modified}) => ({original: modified, modified: original})));
+    await expect
+        .poll(() => page.evaluate(() => window.comparisonTest.snapshot().pendingDiffCount))
+        .toBeGreaterThanOrEqual(2);
     await swap.click();
     await expect.poll(values).toEqual(initial);
+    await page.evaluate(() => window.comparisonTest.releaseDiffs());
+    await expect(config.locator('.qp-comparison-block__added')).toHaveText('+1');
+    await expect(config.locator('.qp-comparison-block__removed')).toHaveText('−0');
+    expect(await page.evaluate(() => window.comparisonTest.snapshot().uris)).toEqual(uris);
     expect(await page.evaluate(() => window.comparisonTest.snapshot().changes)).toEqual([]);
 });
 

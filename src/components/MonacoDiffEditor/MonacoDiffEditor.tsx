@@ -47,7 +47,7 @@ export function MonacoDiffEditor({
     const isReadOnly = readOnly ?? !onChange;
     const containerRef = useRef<HTMLDivElement>(null);
     const editorRef = useRef<editor.IStandaloneDiffEditor | null>(null);
-    const modelsRef = useRef<editor.IDiffEditorModel | null>(null);
+    const viewModelRef = useRef<editor.IDiffEditorViewModel | null>(null);
     const syncingRef = useRef(false);
     const callbacksRef = useRef({onChange, onDiffChange});
     callbacksRef.current = {onChange, onDiffChange};
@@ -82,11 +82,10 @@ export function MonacoDiffEditor({
         });
         restoreHoverDelegateFactory();
         editorRef.current = instance;
-        modelsRef.current = models;
         // Own the view model explicitly so pending worker computations are cancelled
         // before either text model is released, including during StrictMode cleanup.
-        const viewModel = instance.createViewModel(models);
-        instance.setModel(viewModel);
+        viewModelRef.current = instance.createViewModel(models);
+        instance.setModel(viewModelRef.current);
 
         // Apply tokens directly to both Monaco roots: theme variables are defined there,
         // so inherited wrapper variables would lose to Monaco's generated theme rules.
@@ -162,11 +161,11 @@ export function MonacoDiffEditor({
             // Detach both models while the diff editor's reactive consumers are still alive.
             instance.setModel(null);
             instance.dispose();
-            viewModel.dispose();
+            viewModelRef.current?.dispose();
             models.original.dispose();
             models.modified.dispose();
             editorRef.current = null;
-            modelsRef.current = null;
+            viewModelRef.current = null;
         };
         // Models and the editor live for the lifetime of the component.
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,30 +182,41 @@ export function MonacoDiffEditor({
     }, [isReadOnly, mode, maxHeight]);
 
     useEffect(() => {
-        const models = modelsRef.current;
-        if (!models) return;
+        const instance = editorRef.current;
+        const viewModel = viewModelRef.current;
+        if (!instance || !viewModel) return;
+        const models = viewModel.model;
+        const originalChanged = models.original.getValue() !== original;
+        const modifiedChanged = models.modified.getValue() !== modified;
+        if (!originalChanged && !modifiedChanged) return;
+
         syncingRef.current = true;
         try {
-            if (models.original.getValue() !== original) models.original.setValue(original);
-            if (models.modified.getValue() === modified) return;
-            if (isReadOnly) {
+            if (originalChanged) models.original.setValue(original);
+            if (modifiedChanged && isReadOnly) {
                 // Monaco rejects executeEdits in read-only mode.
                 models.modified.setValue(modified);
-            } else {
-                const modifiedEditor = editorRef.current?.getModifiedEditor();
-                modifiedEditor?.pushUndoStop();
-                modifiedEditor?.executeEdits('external-value', [
+            } else if (modifiedChanged) {
+                const modifiedEditor = instance.getModifiedEditor();
+                modifiedEditor.pushUndoStop();
+                modifiedEditor.executeEdits('external-value', [
                     {range: models.modified.getFullModelRange(), text: modified},
                 ]);
-                modifiedEditor?.pushUndoStop();
+                modifiedEditor.pushUndoStop();
             }
+            // Cancel pending diffs before stale line ranges can reach the new text.
+            // Keep the text models and their undo history across version changes.
+            const next = instance.createViewModel(models);
+            instance.setModel(next);
+            viewModelRef.current = next;
+            viewModel.dispose();
         } finally {
             syncingRef.current = false;
         }
     }, [original, modified, isReadOnly]);
 
     useEffect(() => {
-        const models = modelsRef.current;
+        const models = viewModelRef.current?.model;
         if (!models) return;
         monaco.editor.setModelLanguage(models.original, language);
         monaco.editor.setModelLanguage(models.modified, language);
