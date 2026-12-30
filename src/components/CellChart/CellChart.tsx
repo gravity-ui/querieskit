@@ -2,7 +2,7 @@ import React, {useEffect, useId, useRef, useState} from 'react';
 import {Dialog} from '@gravity-ui/uikit';
 import cn from 'bem-cn-lite';
 import type {CellChartProps} from '../../types/cellChart';
-import {Chart} from '../Chart';
+import {Chart, type ChartProps} from '../Chart';
 import {Histogram} from './Histogram';
 import {Thumbnail} from './Thumbnail';
 import {type TrendProps, getColor, getIsValid} from './plot';
@@ -11,6 +11,14 @@ import i18n from './i18n';
 import './CellChart.scss';
 
 const block = cn('qp-cell-chart');
+
+function getSeriesCoordinates(props: CellChartProps) {
+    if (props.type === 'histogram') {
+        return undefined;
+    }
+
+    return props.xValues ?? props.categories;
+}
 
 function getCategories({series, categories}: TrendProps) {
     if (!categories) {
@@ -25,13 +33,14 @@ function getCategories({series, categories}: TrendProps) {
     return [...categories];
 }
 
-function getPoints(type: TrendProps['type'], data: readonly (number | null)[]) {
-    return data.map((y, x) => {
+function getPoints({type, xValues}: TrendProps, data: readonly (number | null)[]) {
+    return data.map((y, index) => {
+        const x = xValues?.[index] ?? index;
         const isIsolated =
             type !== 'bar' &&
             y !== null &&
-            (x === 0 || data[x - 1] === null) &&
-            (x === data.length - 1 || data[x + 1] === null);
+            (index === 0 || data[index - 1] === null) &&
+            (index === data.length - 1 || data[index + 1] === null);
 
         if (isIsolated) {
             return {x, y, marker: {states: {normal: {enabled: true}}}};
@@ -41,29 +50,45 @@ function getPoints(type: TrendProps['type'], data: readonly (number | null)[]) {
     });
 }
 
-const Trend = (props: TrendProps) => (
-    <div className={block('expanded')}>
-        <Chart
-            controlsVisibility="hover"
-            data={{
-                xAxis: {
-                    type: 'category',
-                    categories: getCategories(props),
-                },
-                legend: {enabled: props.series.length > 1},
-                series: {
-                    data: props.series.map(({name, data}, index) => ({
-                        type: props.type === 'bar' ? 'bar-x' : props.type,
-                        name,
-                        color: getColor(index),
-                        nullMode: 'skip' as const,
-                        data: getPoints(props.type, data),
-                    })),
-                },
-            }}
-        />
-    </div>
-);
+function getChartData(props: Exclude<CellChartProps, {type: 'histogram'}>): ChartProps['data'] {
+    const legend = {enabled: props.series.length > 1};
+    if (props.type === 'bar-y') {
+        return {
+            legend,
+            yAxis: [{type: 'category', categories: getCategories(props)}],
+            series: {
+                data: props.series.map(({name, data}, index) => ({
+                    type: 'bar-y' as const,
+                    name,
+                    color: getColor(index),
+                    data: data.map((x, y) => ({x, y})),
+                })),
+            },
+        };
+    }
+
+    const {type, xValues} = props;
+    return {
+        legend,
+        xAxis: xValues ? {type: 'linear'} : {type: 'category', categories: getCategories(props)},
+        series: {
+            data: props.series.map(({name, data}, index) => {
+                const color = getColor(index);
+                if (type === 'scatter') {
+                    const points = data.flatMap((y, i) => (y === null ? [] : [{x: xValues[i], y}]));
+                    return {type, name, color, data: points};
+                }
+                return {
+                    type: type === 'bar' ? 'bar-x' : type,
+                    name,
+                    color,
+                    nullMode: 'skip' as const,
+                    data: getPoints(props, data),
+                };
+            }),
+        },
+    };
+}
 
 // All cells share one observer. Keep the button mounted to preserve row geometry and focus.
 const visibleCallbacks = new WeakMap<Element, (visible: boolean) => void>();
@@ -124,7 +149,9 @@ const CellChartView = (props: CellChartProps) => {
                         {props.type === 'histogram' ? (
                             <Histogram {...props} />
                         ) : (
-                            <Trend {...props} />
+                            <div className={block('expanded')}>
+                                <Chart controlsVisibility="hover" data={getChartData(props)} />
+                            </div>
                         )}
                     </Dialog.Body>
                 </Dialog>
@@ -150,9 +177,7 @@ export class CellChart extends React.Component<CellChartProps> {
         if (
             previous.type !== current.type ||
             previous.series !== current.series ||
-            (previous.type !== 'histogram' &&
-                current.type !== 'histogram' &&
-                previous.categories !== current.categories)
+            getSeriesCoordinates(previous) !== getSeriesCoordinates(current)
         ) {
             this.setState({failed: false});
         }
