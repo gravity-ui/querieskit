@@ -23,6 +23,23 @@
 
 - Share cell and table settings across results and navigation, including preview callbacks, per-cell metadata, row keys, indices, stripes, and sticky headers. Add `resolvePreviewView` to `createTableDetailConfig`.
 
+## [5.12.0](https://github.com/gravity-ui/querieskit/compare/v5.11.0...v5.12.0) (2026-12-30)
+
+
+### Features
+
+* **CellChart:** preserve gaps for null values in numeric series ([5686b8a](https://github.com/gravity-ui/querieskit/commit/5686b8a4d9fe84997903deb90868e2e4ba4d2a18))
+* **CellChart:** support numeric axes, scatter and horizontal bars ([8e175ff](https://github.com/gravity-ui/querieskit/commit/8e175ffe453698d61adb8d37aa55a85389a61cc2))
+* **CellChart:** support pie charts and heatmaps ([51de044](https://github.com/gravity-ui/querieskit/commit/51de0440433f8b063662986aecf536e0f6e42652))
+* **helpers:** convert Perspective chart payloads to CellChart data ([7b56acc](https://github.com/gravity-ui/querieskit/commit/7b56acc9c0f518d7389f7cb70559dee1fcd324bb))
+* **QueryResultsTable:** allow disabling text expansion per cell ([2099d73](https://github.com/gravity-ui/querieskit/commit/2099d73339f82e7cd2768eb655325d0f0e6a717d))
+
+
+### Bug Fixes
+
+* **CellChart:** preserve React 18 compatibility in published render types ([9f6b896](https://github.com/gravity-ui/querieskit/commit/9f6b8960921218f90612ba8dcc51741e7a26d2da))
+* **MonacoDiffEditor:** cancel stale diffs when switching versions ([da782bb](https://github.com/gravity-ui/querieskit/commit/da782bbc44a4f2322c7a08515a38a1094d5e11b8))
+
 ## [5.11.0](https://github.com/gravity-ui/querieskit/compare/v5.10.0...v5.11.0) (2026-12-29)
 
 
