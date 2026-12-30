@@ -83,7 +83,7 @@ export type {
 } from './ChartEditorForm';
 export * from './Dashboard';
 export {CellChart} from './CellChart';
-export type {CellChartProps, CellChartBin} from './CellChart';
+export type {CellChartProps, CellChartData, CellChartBin} from './CellChart';
 export {Chart} from './Chart';
 export type {ChartAction, ChartProps} from './Chart';
 export {ErrorTree} from './ErrorTree';

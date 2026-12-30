@@ -43,6 +43,19 @@ domain. Lines and filled areas break at gaps, and bars leave the slot empty.
 Each series can have different gaps. The chart uses `fallback` when no series
 contains a number. See **Components/CellChart/Missing Values**.
 
+Use `bar` for vertical bars and `bar-y` for horizontal bars. For a linear
+horizontal axis, supply `xValues` instead of `categories`. Each series must
+have one reading per coordinate. Scatter plots require `xValues`. Line and
+area plots accept either axis. Numeric X coordinates for an area must be
+strictly increasing. Repeated or decreasing coordinates trigger `fallback`.
+Scatter plots derive their horizontal range from points with a reading in at
+least one series. The final two points below are much farther apart than the
+first two.
+
+```tsx
+<CellChart type="scatter" xValues={[1, 2, 100]} series={[{name: 'Latency', data: [7, 9, 15]}]} />
+```
+
 Histogram series contain ordered non-overlapping intervals `{from, to, count}`.
 The horizontal axis preserves interval widths. On a linear axis the area
 represents frequency, so the height is frequency divided by interval width.

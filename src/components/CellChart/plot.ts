@@ -24,7 +24,23 @@ export function getIsValid(props: CellChartProps) {
         );
     }
 
-    const size = props.categories?.length ?? props.series[0].data.length;
+    return getIsValidTrend(props);
+}
+
+function getIsValidTrend(props: TrendProps) {
+    if (props.xValues) {
+        // Gravity Charts sorts area points by X and keeps only the last value at each X.
+        const valid = props.xValues.every((x, index, values) => {
+            return (
+                Number.isFinite(x) &&
+                (props.type !== 'area' || index === 0 || x > values[index - 1])
+            );
+        });
+        if (!valid) {
+            return false;
+        }
+    }
+    const size = props.xValues?.length ?? props.categories?.length ?? props.series[0].data.length;
     let hasValue = false;
     for (const {data} of props.series) {
         if (data.length !== size) {

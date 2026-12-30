@@ -7,7 +7,10 @@ import {CellChart, type CellChartProps} from '../../src/components/CellChart';
 import {getHistogram} from '../../src/components/CellChart/plot';
 
 const chart = vi.hoisted(() =>
-    vi.fn(({data}: {data: {xAxis: {categories: string[]}}}) => data.xAxis.categories.join(' / ')),
+    vi.fn(
+        ({data}: {data: {xAxis?: {categories?: string[]}}}) =>
+            data.xAxis?.categories?.join(' / ') ?? null,
+    ),
 );
 
 vi.mock('@gravity-ui/charts', () => ({Chart: chart}));
@@ -195,6 +198,100 @@ describe('CellChart', () => {
         expect(container.textContent).toBe('Raw values');
         render({type: 'histogram', series});
         expect(container.querySelector('button')).toBeTruthy();
+    });
+
+    it.each(['line', 'area', 'scatter'] as const)(
+        'uses numeric X coordinates in expanded %s charts',
+        (type) => {
+            render({type, xValues: [1, 2, 100], series: [{name: 'Visits', data: [4, null, 9]}]});
+            act(() => container.querySelector('button')?.click());
+            const points =
+                type === 'scatter'
+                    ? [
+                          {x: 1, y: 4},
+                          {x: 100, y: 9},
+                      ]
+                    : [
+                          {x: 1, y: 4},
+                          {x: 2, y: null},
+                          {x: 100, y: 9},
+                      ];
+            expect(chart.mock.lastCall?.[0].data).toMatchObject({
+                xAxis: {type: 'linear'},
+                series: {data: [{type, data: points}]},
+            });
+        },
+    );
+
+    it.each([
+        {xValues: [1, 3, 2], data: [10, 30, null]},
+        {xValues: [1, 1, 2], data: [5, 9, 10]},
+    ])('falls back for an area with non-increasing X coordinates $xValues', ({xValues, data}) => {
+        render({type: 'area', xValues, series: [{name: 'Sales', data}]});
+        expect(container.textContent).toBe('Raw values');
+    });
+
+    it('keeps unordered and repeated numeric X coordinates for scatter', () => {
+        render({type: 'scatter', xValues: [2, 1, 2], series: [{name: 'Sales', data: [5, 9, 10]}]});
+        expect(container.querySelectorAll('circle')).toHaveLength(3);
+    });
+
+    it('uses the same scatter points for both X ranges when the outer readings are missing', () => {
+        render({
+            type: 'scatter',
+            xValues: [0, 10, 11, 14, 100],
+            series: [
+                {name: 'North', data: [null, 8, 3, null, null]},
+                {name: 'South', data: [null, null, null, 4, null]},
+            ],
+        });
+        const points = container.querySelectorAll('circle');
+        expect(Array.from(points, (point) => point.getAttribute('cx'))).toStrictEqual([
+            '0',
+            '32',
+            '128',
+        ]);
+        act(() => container.querySelector('button')?.click());
+        expect(chart.mock.lastCall?.[0].data).toMatchObject({
+            series: {
+                data: [
+                    {
+                        data: [
+                            {x: 10, y: 8},
+                            {x: 11, y: 3},
+                        ],
+                    },
+                    {data: [{x: 14, y: 4}]},
+                ],
+            },
+        });
+    });
+
+    it('uses the vertical axis for horizontal bar labels', () => {
+        render({type: 'bar-y', categories: ['A', 'B'], series: [{name: 'Sales', data: [10, 20]}]});
+        act(() => container.querySelector('button')?.click());
+        expect(chart.mock.lastCall?.[0].data).toMatchObject({
+            yAxis: [{type: 'category', categories: ['A', 'B']}],
+            series: {
+                data: [
+                    {
+                        type: 'bar-y',
+                        data: [
+                            {x: 10, y: 0},
+                            {x: 20, y: 1},
+                        ],
+                    },
+                ],
+            },
+        });
+    });
+
+    it.each([
+        {type: 'line', xValues: [1, 2], series: [{name: 'Sales', data: [4]}]},
+        {type: 'scatter', xValues: [NaN], series: [{name: 'Sales', data: [4]}]},
+    ] satisfies CellChartProps[])('falls back for invalid $type data', (props) => {
+        render(props);
+        expect(container.textContent).toBe('Raw values');
     });
 
     it('keeps repeated categories distinct when expanded', () => {

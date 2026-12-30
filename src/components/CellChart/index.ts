@@ -1,2 +1,2 @@
 export {CellChart} from './CellChart';
-export type {CellChartProps, CellChartBin} from '../../types/cellChart';
+export type {CellChartProps, CellChartData, CellChartBin} from '../../types/cellChart';
